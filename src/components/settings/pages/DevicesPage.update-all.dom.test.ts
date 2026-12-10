@@ -9,7 +9,7 @@ import type { CompanionState } from "@/lib/companion-types";
 import { setLocale } from "@/lib/i18n";
 import { forgetSharedSession } from "@/lib/session-reuse";
 import { initialState, StoreContext } from "@/state/store";
-import type { UpdaterState } from "@/types/ogb";
+import type { UpdaterState } from "@/types/omini";
 import { fullContext } from "../settings-index";
 import { SettingsShellContext, type SettingsShell } from "../settings-shell";
 import { DevicesPage } from "./DevicesPage";
@@ -45,7 +45,7 @@ function install() {
     retry: vi.fn(async () => ({ running: true, rows: { vps: { phase: "updating", since: NOW, latest: "0.1.175" } } })),
     onState: vi.fn((cb: (view: UpdateAllView) => void) => { pushView = cb; return () => { pushView = null; }; }),
   };
-  (window as unknown as { ogb: unknown }).ogb = {
+  (window as unknown as { omini: unknown }).omini = {
     platform: "darwin", app: { version: "0.1.180" },
     companion: { state: async () => companion },
     companionAccount: { state: async () => ({ available: true, status: "ready", email: "ada@example.com", ...(retired ? { tunnelRetired: true } : {}) }) },
@@ -75,7 +75,7 @@ beforeEach(() => {
     servers: [
       { id: "vps", plan: { updates: true, current: "0.1.170", latest: "0.1.175", activeTurns: 1 } },
       { id: "nuc", plan: { updates: false, why: "admin-only", current: "0.1.170", latest: "0.1.175" } },
-      { id: "npm", plan: { updates: false, why: "by-hand", command: "npm install -g openmausbot@0.1.175" } },
+      { id: "npm", plan: { updates: false, why: "by-hand", command: "npm install -g ominibot@0.1.175" } },
     ],
     app: null, view: idle,
   };
@@ -98,7 +98,7 @@ afterEach(() => {
   act(() => root.unmount());
   host.remove();
   document.body.innerHTML = "";
-  delete (window as unknown as { ogb?: unknown }).ogb;
+  delete (window as unknown as { omini?: unknown }).omini;
   vi.unstubAllGlobals();
 });
 
@@ -169,7 +169,7 @@ describe("Update all on the Devices page", () => {
     expect(skipped).toEqual({
       "place:home": "Ada’s Cloud · Updates by itself",
       "place:nuc": "Garage NUC · Sign in there as an admin",
-      "place:npm": "Office box · Update it by handnpm install -g openmausbot@0.1.175",
+      "place:npm": "Office box · Update it by handnpm install -g ominibot@0.1.175",
       "phone:pixel": "Pixel 9 · Update from the app store",
     });
     expect(dialog.querySelectorAll("table, p table, details")).toHaveLength(0);

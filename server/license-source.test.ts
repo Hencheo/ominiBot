@@ -9,7 +9,7 @@ import { LICENSE_REREAD_MS, licenseFilePath, readLicenseFile, startLicenseRefres
 
 const dirs: string[] = [];
 const temp = () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-license-source-"));
+  const dir = mkdtempSync(join(tmpdir(), "omini-license-source-"));
   dirs.push(dir);
   return dir;
 };

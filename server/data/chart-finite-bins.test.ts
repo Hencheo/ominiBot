@@ -10,10 +10,10 @@ import { chartRenderer } from "./render.ts";
 import { dataRpc, type DataRpcDeps } from "./rpc.ts";
 import { DataSheetStore } from "./sheet.ts";
 import { type DataToolResult, renderCard } from "./tools.ts";
-import type { OmbChartSpec } from "./types.ts";
+import type { OminiChartSpec } from "./types.ts";
 import { validateVegaLite } from "./vega-lite-validator.ts";
 
-const root = mkdtempSync(join(tmpdir(), "omb-chart-finite-"));
+const root = mkdtempSync(join(tmpdir(), "omini-chart-finite-"));
 const engine = createDataEngine({ botFolder: (id) => join(root, id), dataDir: join(root, "data") });
 const connection = "bot" as const;
 afterAll(async () => {
@@ -21,7 +21,7 @@ afterAll(async () => {
   await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
-async function chart(sql: string, spec: OmbChartSpec) {
+async function chart(sql: string, spec: OminiChartSpec) {
   const database = await engine.forBot("bins");
   const columns = (await database.run(`SELECT * FROM (${sql}) LIMIT 0`, { connection })).columns;
   const compiled = compileChart(spec, columns, `(${sql})`);
@@ -92,7 +92,7 @@ describe("numeric chart bins with nonfinite query results", () => {
     deps.sheet = new DataSheetStore({ botId, dir });
     const card = deps.sheet.card(id)!;
     expect(card).toMatchObject({ status: "ready", reduction: { inputRows: 4 }, chart: { type: "histogram" } });
-    const saved = await database.page(`omb_results."${card.result}"`, { offset: 0, limit: 10 });
+    const saved = await database.page(`omini_results."${card.result}"`, { offset: 0, limit: 10 });
     expect(saved.rows).toEqual([[1, 1.5, "1"], [1.5, 2, "1"], [null, null, "2"]]);
     const svg = String(await renderCard({ ...deps, by: "bot", connection }, card, "svg"));
     expect(svg.match(/aria-roledescription="bar"/g)).toHaveLength(2);

@@ -124,29 +124,29 @@ describe("ChatMoreMenu, the round ⋯ for the bot panel", () => {
   });
 
   it("starts a new thread with the bot and displays the platform shortcut hint", () => {
-    const win = globalThis.window as { ogb?: { platform?: string } };
+    const win = globalThis.window as { omini?: { platform?: string } };
     try {
       for (const [platform, expected] of [["darwin", "⌘ ⇧ N"], ["win32", "Ctrl Shift N"], ["linux", "Ctrl Shift N"]] as const) {
-        win.ogb = { platform };
+        win.omini = { platform };
         const menu = menuOf(createElement(ChatMoreMenu, { bot }));
         const newThread = menu.items.find((item) => item.key === "new-thread")!;
         expect(renderToStaticMarkup(createElement("div", null, newThread.trailing))).toContain(expected);
       }
     } finally {
-      delete win.ogb;
+      delete win.omini;
     }
   });
 
   it("shows the platform Start fresh chord beside the menu item", () => {
-    const win = globalThis.window as { ogb?: { platform?: string } };
+    const win = globalThis.window as { omini?: { platform?: string } };
     try {
       for (const [platform, expected] of [["darwin", "⌘ ⇧ K"], ["win32", "Ctrl Shift K"]] as const) {
-        win.ogb = { platform };
+        win.omini = { platform };
         const item = menuOf(createElement(ChatMoreMenu, { bot })).items.find((one) => one.key === "start-fresh")!;
         expect(renderToStaticMarkup(createElement("div", null, item.trailing))).toContain(expected);
       }
     } finally {
-      delete win.ogb;
+      delete win.omini;
     }
   });
 
@@ -317,7 +317,7 @@ describe("sharing the conversation on screen, on a team", () => {
     expect(shareKeys(withSide({ shared: true, sharedWith: { name: "Rui" } }))).toEqual([]);
     expect(shareKeys(withSide({ shared: true }))).toEqual([]);
     expect(shareKeys(withSide({}))).toEqual([]);
-    expect(shareKeys({ ...withSide({ private: true }), defaultBot: { person: "rui@acme.test" } } as Bot), "a chat with their own MausBot").toEqual([]);
+    expect(shareKeys({ ...withSide({ private: true }), defaultBot: { person: "rui@acme.test" } } as Bot), "a chat with their own OminiBot").toEqual([]);
   });
 
   it("is not offered off a team", () => {
@@ -327,7 +327,7 @@ describe("sharing the conversation on screen, on a team", () => {
 
 describe("Publish's choices", () => {
   const choices = () => menuOf(createElement(ChatMoreMenu, { bot })).items.find((item) => item.key === "publish")!.submenu!.map((item) => item.key);
-  afterAll(() => { (window as { ogb?: unknown }).ogb = undefined; });
+  afterAll(() => { (window as { omini?: unknown }).omini = undefined; });
 
   it("offers the team's templates to its admins only, and the repository to no member", () => {
     fixture.team = true;
@@ -338,9 +338,9 @@ describe("Publish's choices", () => {
   });
 
   it("offers Save folder… on the desktop, not to a remote client", () => {
-    (window as { ogb?: unknown }).ogb = { pickFolder: vi.fn() };
+    (window as { omini?: unknown }).omini = { pickFolder: vi.fn() };
     expect(choices()).toEqual(["publish:community", "publish:repo", "publish:save", "publish:download"]);
-    (window as { ogb?: unknown }).ogb = { pickFolder: vi.fn(), remoteClient: { active: true } };
+    (window as { omini?: unknown }).omini = { pickFolder: vi.fn(), remoteClient: { active: true } };
     expect(choices()).toEqual(["publish:community", "publish:repo", "publish:download"]);
   });
 });

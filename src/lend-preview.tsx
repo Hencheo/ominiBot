@@ -55,7 +55,7 @@ const capabilities = {
   dictation: { available: false, engine: "none", onDevice: false, reasonCode: "remote-server" },
   localComputer: { available: false, support: "unsupported", enabled: false, status: "unavailable", reasonCode: view === "panel" ? "remote-server" : undefined },
 };
-const ogb = browser ? undefined : {
+const omini = browser ? undefined : {
   platform: "darwin",
   app: { version: "0.1.178", ownPage: view === "settings" },
   getCapabilities: async () => capabilities,
@@ -67,10 +67,10 @@ const ogb = browser ? undefined : {
       switch: async () => {}, forget: async () => {}, retry: async () => {}, addFromLink: async () => {}, create: async () => ({ ok: true, state: null }), pickDir: async () => ({ ok: false }) },
     computerSharing: { servers: async () => [{ id: "vps", enabled: lent.lendable && lent.on, connected: true, paused: false }] },
     workspaces: { state: () => new Promise(() => {}), places: () => new Promise(() => {}), add: async () => {},
-      probe: async () => ({ outcome: "found", origin: "https://maus.example.com", label: "maus.example.com", version: "0.1.178", transport: "https" }) },
+      probe: async () => ({ outcome: "found", origin: "https://maus.example.com", label: "omini.example.com", version: "0.1.178", transport: "https" }) },
   } : {}),
 };
-(globalThis as unknown as { ogb: unknown }).ogb = ogb;
+(globalThis as unknown as { omini: unknown }).omini = omini;
 
 const config = { profile: { name: "Ada", email: "ada@example.com" }, membership: { authority: "local", pairingCodes: true }, managedPolicy: null, vps: { configured: false, servers: [] } };
 globalThis.fetch = async (input: RequestInfo | URL) => {

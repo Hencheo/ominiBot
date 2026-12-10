@@ -1,4 +1,4 @@
-export const APP_NAME = "OpenMausBot";
+export const APP_NAME = "OminiBot";
 export const APP_REPOSITORY = "https://github.com/milind-soni/OpenMausBot";
 export const DOCS_URL = `${APP_REPOSITORY}/tree/main/docs`;
 export const HELP_CENTER_URL = DOCS_URL;
@@ -10,7 +10,7 @@ export const PRICING_URL = "https://www.openmausbot.com/pricing";
 /** The website's Team plans: `#teams` opens the pricing page on its Team tab. */
 export const TEAM_PLANS_URL = `${PRICING_URL}#teams`;
 export const CLOUD_PLAN_URL = "https://cloud.openmausbot.com/cloud";
-/** The Admin's team People page (openmaus-cloud docs/team-seats.md): people, seats and roles are managed there, never in
+/** The Admin's team People page (omini-cloud docs/team-seats.md): people, seats and roles are managed there, never in
  * the app. `invite` opens its invite box (Owner and Admins); `seats` its seat stepper (the Owner, whose card pays). */
 export const TEAM_PEOPLE_PAGES = { invite: "people?do=invite", seats: "people?do=seats" } as const;
 /** `cloudPage`: the Admin's Cloud pages for this team's Cloud (`<admin origin>/cloud`), sent by the server. */
@@ -29,7 +29,7 @@ export function appVersion(): string {
 }
 
 export function desktopAppVersion(): string {
-  return (typeof window !== "undefined" && window.ogb?.app?.version) || appVersion();
+  return (typeof window !== "undefined" && window.omini?.app?.version) || appVersion();
 }
 
 const PLATFORM_NAMES: Record<string, string> = {
@@ -43,8 +43,8 @@ export function platformLabel(platform?: string): string | null {
 }
 
 export async function openExternalLink(url: string): Promise<void> {
-  if (window.ogb?.openExternal) {
-    await window.ogb.openExternal(url);
+  if (window.omini?.openExternal) {
+    await window.omini.openExternal(url);
     return;
   }
   window.open(url, "_blank", "noopener,noreferrer");
@@ -52,6 +52,6 @@ export async function openExternalLink(url: string): Promise<void> {
 
 /** A browser hands a mailto: link to its own mail app; the desktop app's window may not navigate to one, so main opens it. */
 export async function openEmailDraft(url: string): Promise<void> {
-  if (window.ogb) return openExternalLink(url);
+  if (window.omini) return openExternalLink(url);
   window.location.href = url;
 }

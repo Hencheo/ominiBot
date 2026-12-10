@@ -105,25 +105,25 @@ export async function startRig(relayUrl: (signingPublicKey: Buffer) => Promise<s
   const hid = b64u(hostId);
   const controlToken = randomBytes(32).toString("base64url");
   const [companionPort, controlPort, webhookPort] = await freePorts(3);
-  const dir = mkdtempSync(join(tmpdir(), "omb-e2e-sidecar-"));
+  const dir = mkdtempSync(join(tmpdir(), "omini-e2e-sidecar-"));
   const sidecar: ChildProcess = spawn(process.execPath, [ENTRY], {
     env: {
       PATH: process.env.PATH,
       HOME: dir,
-      OMB_PORT: String(harness.port),
-      OMB_WEBHOOK_PORT: String(webhookPort),
-      OMB_COMPANION_PORT: String(companionPort),
-      OMB_CONTROL_PORT: String(controlPort),
-      OMB_CONTROL_TOKEN: controlToken,
-      OMB_COMPANION_DIR: dir,
-      OMB_COMPANION_NAME: "Test Mac",
-      OMB_COMPANION_E2E: "1",
-      OMB_COMPANION_BONJOUR: "0",
-      OMB_COMPANION_RELAY_URL: url,
+      OMINI_PORT: String(harness.port),
+      OMINI_WEBHOOK_PORT: String(webhookPort),
+      OMINI_COMPANION_PORT: String(companionPort),
+      OMINI_CONTROL_PORT: String(controlPort),
+      OMINI_CONTROL_TOKEN: controlToken,
+      OMINI_COMPANION_DIR: dir,
+      OMINI_COMPANION_NAME: "Test Mac",
+      OMINI_COMPANION_E2E: "1",
+      OMINI_COMPANION_BONJOUR: "0",
+      OMINI_COMPANION_RELAY_URL: url,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
-  if (process.env.OMB_E2E_DEBUG) for (const stream of [sidecar.stdout!, sidecar.stderr!]) stream.on("data", (chunk: Buffer) => process.stderr.write(`[sidecar] ${chunk}`));
+  if (process.env.OMINI_E2E_DEBUG) for (const stream of [sidecar.stdout!, sidecar.stderr!]) stream.on("data", (chunk: Buffer) => process.stderr.write(`[sidecar] ${chunk}`));
   await new Promise<void>((resolve, reject) => {
     let out = "";
     sidecar.stdout!.on("data", (chunk: Buffer) => {

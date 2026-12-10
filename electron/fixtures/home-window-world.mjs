@@ -14,7 +14,7 @@ export const done = (cloud = {}) => ({ v: 1, phase: "done", cloud: { origin: CLO
 export const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
 
 /**
- * The window onto My Cloud with fakes on every side: the journal, this computer's freeze marker, the MausBot Cloud
+ * The window onto My Cloud with fakes on every side: the journal, this computer's freeze marker, the OminiBot Cloud
  * sign-in (its power word, wake, pairing code), My Cloud's answers (`cloud`), the window (where it went), the startup
  * screen and a manual clock.
  */
@@ -99,10 +99,10 @@ export function world({ clean = null, journal = done(), marker = null, state = c
     cookieFetch: async (url, init) => {
       const atClient = String(url).startsWith(CLIENT), atTeam = String(url).startsWith(TEAM), server = atClient ? w.client : atTeam ? w.team : w.cloud;
       const base = atClient ? CLIENT : atTeam ? TEAM : CLOUD;
-      w.fetched.push([String(url).replace(base, atClient ? "client:" : atTeam ? "team:" : ""), init?.headers?.["x-omb-background"] ?? null]);
+      w.fetched.push([String(url).replace(base, atClient ? "client:" : atTeam ? "team:" : ""), init?.headers?.["x-omini-background"] ?? null]);
       if (server.down) throw new TypeError("fetch failed");
       const route = String(url).replace(base, "");
-      if (route === "/api/health") return new Response("", { status: server.health, headers: server.health === 503 ? { "x-omb-cloud-power": "asleep" } : {} });
+      if (route === "/api/health") return new Response("", { status: server.health, headers: server.health === 503 ? { "x-omini-cloud-power": "asleep" } : {} });
       if (route === "/api/auth/session") return server.signedIn ? json({ kind: "session", ...(server.expiresAt ? { expiresAt: server.expiresAt } : {}) }) : json({ error: "sign in" }, 401);
       if (route === "/api/auth/pair" && init?.method === "POST") {
         w.redeemed.push([atClient ? "client" : atTeam ? "team" : "cloud", JSON.parse(init.body)]);

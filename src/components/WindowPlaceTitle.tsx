@@ -10,7 +10,7 @@ export { windowPlaceName };
 export function useWindowPlace(): WorkspaceState | null {
   const [place, setPlace] = useState<WorkspaceState | null>(null);
   useEffect(() => {
-    const workspaces = window.ogb?.remoteClient?.active ? undefined : window.ogb?.workspaces;
+    const workspaces = window.omini?.remoteClient?.active ? undefined : window.omini?.workspaces;
     if (!workspaces) return;
     let alive = true;
     const read = () => void workspaces.state().then((next) => { if (alive) setPlace(next); }).catch(() => {});

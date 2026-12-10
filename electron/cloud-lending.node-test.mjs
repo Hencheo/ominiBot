@@ -39,7 +39,7 @@ test("the Cloud verdict: same account and machine run, anything else ends or pau
 });
 
 async function scratch(t) {
-  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "omb-cloud-lending-")));
+  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "omini-cloud-lending-")));
   // Windows keeps a just-ended shell's working folder busy for a moment after the command's result.
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
   return dir;
@@ -226,7 +226,7 @@ test("another server behind the Cloud's address (a replaced machine) ends lendin
   assert.equal(home.connects.length, 1);
 });
 
-test("signing out of OMB Cloud ends lending at once and cancels an action already running", async t => {
+test("signing out of OMINI Cloud ends lending at once and cancels an action already running", async t => {
   const { home, sharing, driver, leases, setCloud } = await lendingFixture(t);
   await sharing.saveCloud(env, { folders: [], screen: true });
   await connected(sharing, 1, home);

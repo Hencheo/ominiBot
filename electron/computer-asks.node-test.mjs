@@ -60,7 +60,7 @@ function session() {
 }
 
 async function computer(t, { homes, places = [myCloud], screen = () => READY, prompt = async () => null, startScreen = async () => READY, confirmTerminal = async () => false, file }) {
-  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "omb-computer-asks-")));
+  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "omini-computer-asks-")));
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
   const account = session();
   const target = createLendingTarget({ account: () => account, environments: () => places });
@@ -98,7 +98,7 @@ test("paused, this computer still tells its own Cloud so, and the card's Turn on
 
 test("a Resume save that fails answers the ask failed at once, still paused", async t => {
   const homes = { [HOME]: cloudHome() };
-  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "omb-computer-asks-blocked-")));
+  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "omini-computer-asks-blocked-")));
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
   const file = path.join(dir, "computer-sharing.json");
   const sharing = await computer(t, { homes, file });

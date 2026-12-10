@@ -16,7 +16,7 @@ export type ListedTool = { name: string; description?: string; inputSchema?: unk
 /** Below the CLI's drop point, with room for its per-path overhead and the person's own servers. */
 export const ANTIGRAVITY_CLI_TOOL_BUDGET = 55_000;
 
-/** The value of OMB_TOOL_SCHEMA_PROFILE that gives a server its share of a session's budget, in bytes. */
+/** The value of OMINI_TOOL_SCHEMA_PROFILE that gives a server its share of a session's budget, in bytes. */
 const SHARE_PREFIX = "listShare:";
 
 export function toolListShareProfile(bytes: number): string {
@@ -219,7 +219,7 @@ export function fitToolListToShare<T extends ListedTool>(tools: readonly T[], sh
   return { tools: fitted, bytes: definitionListBytes(fitted), from, level, fits };
 }
 
-/** A tools/list `tools` array under OMB_TOOL_SCHEMA_PROFILE `profile`: fitted when the profile is a share, else as it came. */
+/** A tools/list `tools` array under OMINI_TOOL_SCHEMA_PROFILE `profile`: fitted when the profile is a share, else as it came. */
 export function toolsForShareProfile<T extends ListedTool>(tools: readonly T[], profile: unknown, log?: (line: string) => void): readonly T[] {
   const share = toolListShare(profile);
   if (share === undefined) return tools;

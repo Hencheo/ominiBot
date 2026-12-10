@@ -9,7 +9,7 @@ import { moveChangeText } from "@/lib/move-changes";
 import { usePlacesTogether } from "@/lib/places-together";
 import { Switch } from "./SettingsPrimitives";
 
-const bridge = () => (!window.ogb?.remoteClient?.active ? window.ogb?.cloudSendPage : undefined);
+const bridge = () => (!window.omini?.remoteClient?.active ? window.omini?.cloudSendPage : undefined);
 
 type Known = { facts: MoveFacts; lending: Omit<MoveLending, "together"> };
 

@@ -1,0 +1,31 @@
+{
+  "id": "ominibot-docs",
+  "name": "OminiBot Docs",
+  "version": "0.1.0",
+  "description": "Answer how OminiBot itself is configured, from this install's files and the app's own docs.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "ominibot",
+    "open ominibot",
+    "ominibot settings",
+    "ominibot config",
+    "ominibot 设置",
+    "ominibot 配置",
+    "omini settings",
+    "omini config",
+    "approval level",
+    "bot's routines",
+    "bot routines",
+    "bot's memory",
+    "bot memory",
+    "multi-device",
+    "multiple devices",
+    "more than one device",
+    "between devices",
+    "bots on my second computer",
+    "bots on my other computer",
+    "bots on more than one computer",
+    "bots on my phone"
+  ],
+  "requiredCapabilities": []
+}

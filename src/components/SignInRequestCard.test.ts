@@ -82,7 +82,7 @@ describe("SignInRequestCard while it waits", () => {
     expect(html).toContain("— Pepper");
     expect(html).toContain("Pepper’s built-in browser");
     for (const label of ["Open", "Done", "Cancel"]) expect(html).toContain(label);
-    expect(html).toContain("MausBot never sees it.");
+    expect(html).toContain("OminiBot never sees it.");
     expect(html).not.toContain("<input");
   });
 
@@ -112,7 +112,7 @@ describe("SignInRequestCard while it waits", () => {
 
   it("says the host computer, not this one, where this computer is somewhere else", () => {
     here.value = false;
-    expect(view({ place: "local" })).toContain("the computer MausBot runs on");
+    expect(view({ place: "local" })).toContain("the computer OminiBot runs on");
   });
 
   it("Open goes to the place the bot works", () => {
@@ -187,7 +187,7 @@ describe("SignInRequestCard while it waits", () => {
   });
 
   it("does not offer to save a login from a desktop paired to another computer", () => {
-    vi.stubGlobal("window", { ogb: { remoteClient: { active: true } } });
+    vi.stubGlobal("window", { omini: { remoteClient: { active: true } } });
     expect(view()).not.toContain("Save a login");
   });
 

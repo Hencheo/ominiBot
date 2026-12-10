@@ -1,6 +1,6 @@
 import { toolsOffFromEnv, type ToolGroup } from "../../shared/tool-groups.ts";
 
-// The OMB_* switches the harness gives the agents proxy, read into the profile agents-catalog.ts lists tools for.
+// The OMINI_* switches the harness gives the agents proxy, read into the profile agents-catalog.ts lists tools for.
 
 /** Which tools a conversation is shown, the same on every one of its turns. Presentation only: the server still
  * authenticates and scopes every call. */
@@ -26,8 +26,8 @@ export interface CatalogProfile {
   team?: boolean;
   /** A Team Cloud with its board on: board_add, board_list and board_update are mounted. Absent means off. */
   board?: boolean;
-  /** The person's MausBot with a Chief's powers: its notification tools are mounted. */
-  mausbot?: boolean;
+  /** The person's OminiBot with a Chief's powers: its notification tools are mounted. */
+  ominibot?: boolean;
   /** A direct chat whose bot may pick where it works (Works on is not Off and no team computer is its own): select_computer
    * is mounted, and the harness refuses a pick on any turn but a person's own message. */
   computerSelection?: boolean;
@@ -48,25 +48,25 @@ export interface CatalogProfile {
 /** Everything is off unless the harness says "1". */
 export function catalogProfileFromEnv(env: NodeJS.ProcessEnv): CatalogProfile {
   return {
-    skillAuthoring: env.OMB_SKILL_AUTHORING_ENABLED === "1",
-    skillBurger: env.OMB_SKILL_BURGER !== "0",
-    sharedComputers: env.OMB_SHARED_COMPUTERS_ENABLED === "1",
-    voiceNotes: env.OMB_VOICE_NOTES === "1",
-    xResearch: env.OMB_X_RESEARCH === "1",
-    research: env.OMB_RESEARCH === "1",
-    cloudHome: env.OMB_CLOUD_HOME === "1",
-    memoryEnabled: env.OMB_MEMORY_ENABLED !== "0",
-    chief: env.OMB_CHIEF_OF_STAFF === "1",
-    botId: env.OMB_BOT_ID ?? "",
-    team: env.OMB_TEAM_PEOPLE === "1",
-    board: env.OMB_TEAM_BOARD === "1",
-    mausbot: env.OMB_MAUSBOT === "1",
-    computerSelection: env.OMB_COMPUTER_SELECTION === "1",
-    localVm: env.OMB_LOCAL_VM !== "0",
-    room: env.OMB_ROOM === "1",
-    imageGeneration: env.OMB_IMAGE_GENERATION === "1",
-    meetings: env.OMB_MEETINGS === "1",
-    appHosting: env.OMB_APP_HOSTING === "1",
-    toolsOff: toolsOffFromEnv(env.OMB_TOOLS_OFF),
+    skillAuthoring: env.OMINI_SKILL_AUTHORING_ENABLED === "1",
+    skillBurger: env.OMINI_SKILL_BURGER !== "0",
+    sharedComputers: env.OMINI_SHARED_COMPUTERS_ENABLED === "1",
+    voiceNotes: env.OMINI_VOICE_NOTES === "1",
+    xResearch: env.OMINI_X_RESEARCH === "1",
+    research: env.OMINI_RESEARCH === "1",
+    cloudHome: env.OMINI_CLOUD_HOME === "1",
+    memoryEnabled: env.OMINI_MEMORY_ENABLED !== "0",
+    chief: env.OMINI_CHIEF_OF_STAFF === "1",
+    botId: env.OMINI_BOT_ID ?? "",
+    team: env.OMINI_TEAM_PEOPLE === "1",
+    board: env.OMINI_TEAM_BOARD === "1",
+    ominibot: env.OMINI_OMINIBOT === "1",
+    computerSelection: env.OMINI_COMPUTER_SELECTION === "1",
+    localVm: env.OMINI_LOCAL_VM !== "0",
+    room: env.OMINI_ROOM === "1",
+    imageGeneration: env.OMINI_IMAGE_GENERATION === "1",
+    meetings: env.OMINI_MEETINGS === "1",
+    appHosting: env.OMINI_APP_HOSTING === "1",
+    toolsOff: toolsOffFromEnv(env.OMINI_TOOLS_OFF),
   };
 }

@@ -79,7 +79,7 @@ test("lending for Files lends a folder read only on top of what is lent, and sto
 
 function setup(t) {
   // The native real path, as lending stores a lent folder's (see lent-staged.node-test.mjs).
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "omb-lent-folders-")));
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "omini-lent-folders-")));
   const home = join(dir, "home");
   const notes = join(home, "Notes");
   mkdirSync(notes, { recursive: true });
@@ -92,7 +92,7 @@ function setup(t) {
   const clock = { now: AT + 60_000 };
   const service = createCloudFilesService({
     settingsFile: join(dir, "user", "settings.json"), stateFile: join(dir, "user", "state.db"),
-    documentsDir: join(home, "Documents"), localDataDir: join(home, ".openmausbot"), homeDir: home,
+    documentsDir: join(home, "Documents"), localDataDir: join(home, ".ominibot"), homeDir: home,
     platform: process.platform, hostname: "Ash-MBP", cloudOrigin: () => "https://omb-u-aaaaaaaaaaaa.fly.dev", fetch: async () => { throw new Error("no network in tests"); },
     trashItem: async (file) => { trashed.push(readFileSync(file, "utf8")); rmSync(file); }, markDownloaded: async () => {},
     createClient: () => cloud.client, watch: () => () => {}, freeBytes: () => 100 * GB, now: () => clock.now, lending, planDisk: () => ({ maxBytes: 20 * GB }),

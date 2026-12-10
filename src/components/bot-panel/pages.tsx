@@ -30,6 +30,7 @@ import { RoutineList } from "../routines/RoutineList";
 import { BrowserLogins } from "./browser-logins";
 import { useOpenComputer, WherePage } from "./ComputerTab";
 import { SettingsPage } from "./SettingsPage";
+import { RulesPage } from "./RulesPage";
 import { MemoryText } from "./MemoryText";
 import { LendingReviewNotice } from "../bot-settings/MemorySection";
 import { useTeamMemoryEntries } from "../conversation-share/conversation-share";
@@ -466,6 +467,8 @@ export function PageBody({ page, onOpen, editingInstructions, onEditInstructions
       return <MemoryPage {...context} />;
     case "skills":
       return <SkillsPage {...context} />;
+    case "rules":
+      return <RulesPage bot={context.bot} />;
     case "folder":
       return <FolderPage {...context} />;
     case "browser":

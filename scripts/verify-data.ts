@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 import { closeBrowserSession } from "../server/browser-engine.ts";
 import { waitForExit } from "../server/testing/cleanup.ts";
 import { DATA_ROUTES, DATA_TOOL_NAMES, type DataSheet } from "../shared/data-surface.ts";
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "./control-omb.ts";
-import { agentBrowser, ensureUiBrowser, sessionEnv, type UiHandle } from "./testing/control-omb-ui.ts";
+import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "./control-omini.ts";
+import { agentBrowser, ensureUiBrowser, sessionEnv, type UiHandle } from "./testing/control-omini-ui.ts";
 import { mountPreview, parkUntilSignal, type MountedPreview } from "./testing/preview-fixture.ts";
 
 assert(process.argv.slice(2).every((arg) => arg === "--check"), "Usage: node --experimental-strip-types scripts/verify-data.ts [--check]");
@@ -47,7 +47,7 @@ async function startServer() {
   const log = openSync(logPath, "a", 0o600);
   server = spawn(process.execPath, ["--experimental-strip-types", join(root, "server/index.ts")], {
     cwd: root,
-    env: { ...verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), OMB_TEST_INTERNAL_CAPABILITY_KEY: capabilityKey },
+    env: { ...verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), OMINI_TEST_INTERNAL_CAPABILITY_KEY: capabilityKey },
     stdio: ["ignore", log, log],
   });
   closeSync(log);
@@ -121,7 +121,7 @@ try {
   assert(restored.tables.some((table: { name: string }) => table.name === "regional_totals"));
   assert.equal((await api("POST", DATA_ROUTES.page(bot.id), { cardId: latest.id, offset: 99_999, limit: 1 })).rows[0][7], "Final order");
 
-  preview = await mountPreview(fixture, { entry: "/scripts/testing/threads-preview.tsx", route: "/__data.html", title: "Isolated OMB Data", logLevel: "warn" });
+  preview = await mountPreview(fixture, { entry: "/scripts/testing/threads-preview.tsx", route: "/__data.html", title: "Isolated OMINI Data", logLevel: "warn" });
   const { binary, chrome } = await ensureUiBrowser(process.env, (line) => console.error(`Data fixture: ${line}`));
   // The private HOME isolates sessions; one letter fits macOS's socket-path limit.
   handle = { url, previewUrl: preview.previewUrl, binary, chrome, home: dataDir, session: "d", botId: bot.id, logPath };

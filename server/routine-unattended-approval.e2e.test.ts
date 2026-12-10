@@ -6,7 +6,7 @@ import { connect, type Socket } from "node:net";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb, type VerificationServer } from "../scripts/control-omini.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 import { openSse, type SseRecorder } from "./testing/sse.ts";
 
@@ -20,7 +20,7 @@ afterEach(async () => {
 });
 
 it("waits for the person, tells them at once, and stops saying nobody answered the approval when it went unanswered", async () => {
-  fixture = await launchVerificationServer({ ...process.env, OMB_TEST_APPROVAL_CLOCK: "1", FAKE_CLAUDE_MODE: "hang" });
+  fixture = await launchVerificationServer({ ...process.env, OMINI_TEST_APPROVAL_CLOCK: "1", FAKE_CLAUDE_MODE: "hang" });
   const { url, dataDir } = fixture.info;
   const dump = join(dataDir, "claude-turn.json");
   const api = async (method: string, path: string, body?: unknown) => {
@@ -51,7 +51,7 @@ it("waits for the person, tells them at once, and stops saying nobody answered t
   await expect.poll(() => existsSync(dump), { timeout: hostTimeout(15_000) }).toBe(true);
   const launch = JSON.parse(readFileSync(dump, "utf8"));
   expect(launch.argv).toContain("--permission-prompt-tool");
-  socket = connect(launch.mcpConfig.mcpServers.ogb.args.at(-1));
+  socket = connect(launch.mcpConfig.mcpServers.omini.args.at(-1));
   await new Promise<void>((resolve, reject) => { socket!.once("connect", resolve); socket!.once("error", reject); });
   const answers: any[] = [];
   socket.on("data", (chunk) => { for (const line of String(chunk).split("\n").filter(Boolean)) answers.push(JSON.parse(line)); });

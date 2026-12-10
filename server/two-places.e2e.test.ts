@@ -15,7 +15,7 @@ let garage: OwnServer, family: OwnServer;
 beforeAll(async () => {
   fx = await launchOwnHomeFixture();
   garage = await fx.addServer("Garage server");
-  family = await fx.addServer("Family server", { OMB_SIGNIN_MEMBER_EMAILS: "friend@example.test" });
+  family = await fx.addServer("Family server", { OMINI_SIGNIN_MEMBER_EMAILS: "friend@example.test" });
 }, hostTimeout(120_000));
 afterAll(async () => { await fx?.close(); });
 
@@ -29,7 +29,7 @@ async function made(side: Side, name: string) {
   const bot = (await side("POST", "/api/bots", { name })).body.bot as { id: string };
   expect((await side("PATCH", `/api/bots/${bot.id}`, { soul: `You are ${name}.` })).status).toBe(200);
 }
-/** Main's suggestion as the app wires it, with no MausBot Cloud: its channels, on this computer's page. */
+/** Main's suggestion as the app wires it, with no OminiBot Cloud: its channels, on this computer's page. */
 function install(dismissed = "two-places.json") {
   const handlers = new Map<string, (...args: unknown[]) => unknown>();
   const main = installTwoPlacesMain({

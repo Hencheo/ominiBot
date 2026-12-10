@@ -2,25 +2,26 @@ import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   EYE_SCALE,
-  MausAvatar,
+  OminiAvatar,
   MOUTH_WEIGHT,
-  type MausAvatarHandle,
+  type OminiAvatarHandle,
 } from "@/components/Avatar";
 import {
-  MAUS_COLOR_NAMES,
-  MAUS_COLORS,
-  MAUS_MOTIONS,
+  OMINI_COLOR_NAMES,
+  OMINI_COLORS,
+  OMINI_MOTIONS,
   PICKABLE_STATES,
   STATE_GROUPS,
-  type MausColor,
-  type MausMotion,
-  type MausState,
+  type OminiColor,
+  type OminiMotion,
+  type OminiState,
 } from "@/lib/mascot";
 import { EXPRESSION_COUNT } from "@/components/CursorAvatar";
+import { EVERYDAY_BODY_IDS, FESTIVAL_IDS, FESTIVALS } from "../shared/bot-body";
 import "./styles.css";
 import "./mascot-preview.css";
 
-interface ScenarioLabels extends Partial<Record<MausState, string>> {}
+interface ScenarioLabels extends Partial<Record<OminiState, string>> {}
 
 const SCENARIOS: ScenarioLabels = {
   idle: "General / admin",
@@ -48,9 +49,9 @@ const MOTION_SCENARIOS = {
   blink: "New reply",
   surprise: "Unread update",
   failure: "Action failed",
-} satisfies Record<Exclude<MausMotion, "none">, string>;
+} satisfies Record<Exclude<OminiMotion, "none">, string>;
 
-const MOTION_COLORS: MausColor[] = [
+const MOTION_COLORS: OminiColor[] = [
   "green", "blue", "purple", "red", "cyan", "orange",
   "teal", "green", "pink", "yellow", "coral", "red",
 ];
@@ -96,16 +97,16 @@ function Tuner({
 }: {
   tuning: Tuning;
   setTuning: (t: Tuning) => void;
-  state: MausState;
-  setState: (s: MausState) => void;
+  state: OminiState;
+  setState: (s: OminiState) => void;
   expression: number | undefined;
   setExpression: (e: number | undefined) => void;
-  color: MausColor;
-  setColor: (c: MausColor) => void;
+  color: OminiColor;
+  setColor: (c: OminiColor) => void;
   forward: boolean;
   setForward: (v: boolean) => void;
 }) {
-  const handle = useRef<MausAvatarHandle>(null);
+  const handle = useRef<OminiAvatarHandle>(null);
   const changed = (Object.keys(DEFAULTS) as (keyof Tuning)[]).filter(
     (k) => tuning[k] !== DEFAULTS[k],
   );
@@ -113,13 +114,13 @@ function Tuner({
   return (
     <section className="tuner">
       <div className="tuner-stage">
-        <MausAvatar
+        <OminiAvatar
           ref={handle}
           color={color}
           state={state}
           expression={expression}
           size={300}
-          label={`${state} maus`}
+          label={`${state} omini`}
           eyeScale={tuning.eyeScale}
           mouthStroke={tuning.mouthStroke}
           spring={tuning.spring}
@@ -177,14 +178,14 @@ function Tuner({
 
           <h3>Colour</h3>
           <div className="chips">
-            {MAUS_COLOR_NAMES.map((c) => (
+            {OMINI_COLOR_NAMES.map((c) => (
               <button
                 key={c}
                 type="button"
                 className={c === color ? "on" : ""}
                 onClick={() => setColor(c)}
               >
-                <span className="swatch" style={{ background: MAUS_COLORS[c] }} />
+                <span className="swatch" style={{ background: OMINI_COLORS[c] }} />
                 {c}
               </button>
             ))}
@@ -243,17 +244,17 @@ function MotionCard({
   replayAll,
   color,
 }: {
-  motion: Exclude<MausMotion, "none">;
+  motion: Exclude<OminiMotion, "none">;
   index: number;
   replayAll: number;
-  color: MausColor;
+  color: OminiColor;
 }) {
   const [replayOne, setReplayOne] = useState(0);
 
   return (
     <article className="motion-card">
       <div className="motion-stage">
-        <MausAvatar
+        <OminiAvatar
           color={color ?? MOTION_COLORS[index]}
           state="idle"
           size={172}
@@ -279,9 +280,9 @@ function MotionCard({
 function Preview() {
   const [replayAll, setReplayAll] = useState(0);
   const [tuning, setTuning] = useState<Tuning>(DEFAULTS);
-  const [state, setState] = useState<MausState>("idle");
+  const [state, setState] = useState<OminiState>("idle");
   const [expression, setExpression] = useState<number | undefined>(undefined);
-  const [color, setColor] = useState<MausColor>("green");
+  const [color, setColor] = useState<OminiColor>("green");
   const [forward, setForward] = useState(true);
 
   useEffect(() => {
@@ -294,7 +295,7 @@ function Preview() {
       <header className="preview-header">
         <div>
           <p className="eyebrow">Morphing face engine · 25 expressions · 39 states</p>
-          <h1>Maus motion library</h1>
+          <h1>Omini motion library</h1>
           <p className="intro">
             The app&rsquo;s lit body with the face engine behind it. Expressions morph on a
             spring, blink on each state&rsquo;s own rhythm, and the eyes wrap around an implied
@@ -306,6 +307,23 @@ function Preview() {
           Replay all motions
         </button>
       </header>
+
+      <section className="expression-library" aria-labelledby="bodies-heading">
+        <div className="section-heading">
+          <div>
+            <h2 id="bodies-heading">Formatos (corpos)</h2>
+          </div>
+          <p>Todos os corpos do catálogo, na cor escolhida no painel abaixo.</p>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 20 }}>
+          {[...EVERYDAY_BODY_IDS, ...FESTIVAL_IDS.flatMap((f) => FESTIVALS[f].bodies)].map((id) => (
+            <figure key={id} style={{ margin: 0, textAlign: "center" }}>
+              <OminiAvatar color={color} bodyId={id} state={state} size={96} label={id} />
+              <figcaption style={{ fontSize: 13, marginTop: 6 }}>{id}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
 
       <Tuner
         tuning={tuning}
@@ -321,7 +339,7 @@ function Preview() {
       />
 
       <section className="motion-grid" aria-label="Mascot motion library">
-        {MAUS_MOTIONS.map((motion, index) => (
+        {OMINI_MOTIONS.map((motion, index) => (
           <MotionCard
             key={motion}
             motion={motion}
@@ -338,7 +356,7 @@ function Preview() {
             <p className="eyebrow">Identity system · 100 combinations</p>
             <h2 id="expression-heading">Colors and states</h2>
           </div>
-          <p>Move your pointer over any Maus to test the responsive eyes.</p>
+          <p>Move your pointer over any Omini to test the responsive eyes.</p>
         </div>
 
         <div className="matrix-wrap">
@@ -351,16 +369,16 @@ function Preview() {
               </div>
             ))}
 
-            {MAUS_COLOR_NAMES.map((c) => (
+            {OMINI_COLOR_NAMES.map((c) => (
               <div className="matrix-row" key={c}>
                 <div className="row-label">
-                  <span className="swatch" style={{ background: MAUS_COLORS[c] }} />
+                  <span className="swatch" style={{ background: OMINI_COLORS[c] }} />
                   <strong>{c}</strong>
-                  <code>{MAUS_COLORS[c]}</code>
+                  <code>{OMINI_COLORS[c]}</code>
                 </div>
                 {PICKABLE_STATES.map((s) => (
                   <div className="mascot-cell" key={`${c}-${s}`}>
-                    <MausAvatar color={c} state={s} size={86} label={`${c} ${s} maus`} />
+                    <OminiAvatar color={c} state={s} size={86} label={`${c} ${s} omini`} />
                   </div>
                 ))}
               </div>

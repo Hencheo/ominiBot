@@ -115,7 +115,7 @@ export function PluginsPanel() {
   const instances = useStoreSelector((state) => state.instances);
   const policy = useStoreSelector((state) => state.config?.managedPolicy, sameJson);
   const dispatch = useStoreDispatch();
-  const remoteClient = window.ogb?.remoteClient?.active === true;
+  const remoteClient = window.omini?.remoteClient?.active === true;
   const dialogRef = useRef<HTMLDivElement>(null);
   const [cards, setCards] = useState<ToolkitCard[] | null>(() => appCatalogMemory()?.cards ?? null);
   const [source, setSource] = useState<"api" | "curated">(() => appCatalogMemory()?.source ?? "curated");

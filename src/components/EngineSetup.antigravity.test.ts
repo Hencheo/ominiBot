@@ -39,9 +39,9 @@ function auth(body: object) {
   return new Response(JSON.stringify({ auth: body }), { status: 200, headers: { "content-type": "application/json" } });
 }
 
-async function startSignIn(status: object, ogb: object = { remoteClient: { active: false } }, config: object = {}, started: object = {}) {
+async function startSignIn(status: object, omini: object = { remoteClient: { active: false } }, config: object = {}, started: object = {}) {
   const openExternal = vi.fn(async () => {});
-  vi.stubGlobal("ogb", { platform: "linux", openExternal, ...ogb });
+  vi.stubGlobal("omini", { platform: "linux", openExternal, ...omini });
   const fetched = vi.fn(async (input: RequestInfo | URL) => String(input).includes("/auth/status")
     ? auth(status)
     : auth({ phase: "waiting", flowId: "flow-1", authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth?state=s", ...started }));
@@ -111,7 +111,7 @@ it.each([false, true])("keeps the other-computer wording off a Cloud (paired to 
 });
 
 it("names Google on the sign-in card, never another provider", () => {
-  vi.stubGlobal("ogb", { platform: "linux", remoteClient: { active: false } });
+  vi.stubGlobal("omini", { platform: "linux", remoteClient: { active: false } });
   const store = { state: { config: {} }, dispatch: vi.fn(), refreshInstances: vi.fn(async () => {}), refreshModels: vi.fn(async () => {}) } as unknown as ReturnType<typeof useStore>;
   flushSync(() => root.render(createElement(BotEditorStore, { value: store, children: createElement(EngineSetup, { instance: antigravity }) })));
   expect(host.textContent).toContain("Sign in with Google");
@@ -120,7 +120,7 @@ it("names Google on the sign-in card, never another provider", () => {
 
 // The app starts the native CLI so each account keeps its own sign-in, as on the pinned runtime.
 it("says each account has its own Google account on the sign-in card, on either runtime", () => {
-  vi.stubGlobal("ogb", { platform: "linux", remoteClient: { active: false } });
+  vi.stubGlobal("omini", { platform: "linux", remoteClient: { active: false } });
   const store = { state: { config: {} }, dispatch: vi.fn(), refreshInstances: vi.fn(async () => {}), refreshModels: vi.fn(async () => {}) } as unknown as ReturnType<typeof useStore>;
   const render = (instance: InstanceInfo) => flushSync(() => root.render(createElement(BotEditorStore, { value: store, children: createElement(EngineSetup, { instance }) })));
   for (const instance of [{ ...antigravity, cli: "antigravity", snapshot: { ...antigravity.snapshot, nativeCli: true as const } }, { ...antigravity, cli: "agy" }]) {
@@ -131,7 +131,7 @@ it("says each account has its own Google account on the sign-in card, on either 
 });
 
 it("describes and labels the install as Google's Antigravity CLI, unless the path asks for the pinned runtime alone", () => {
-  vi.stubGlobal("ogb", { platform: "linux", remoteClient: { active: false } });
+  vi.stubGlobal("omini", { platform: "linux", remoteClient: { active: false } });
   const store = { state: { config: {} }, dispatch: vi.fn(), refreshInstances: vi.fn(async () => {}), refreshModels: vi.fn(async () => {}) } as unknown as ReturnType<typeof useStore>;
   const missing = { state: "unavailable" as const, reason: "The Antigravity CLI is not installed yet." };
   const render = (cli: string | undefined) => flushSync(() => root.render(createElement(BotEditorStore, { value: store, children: createElement(EngineSetup, { instance: { ...antigravity, cli, snapshot: missing } }) })));

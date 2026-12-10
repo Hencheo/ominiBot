@@ -28,7 +28,7 @@ afterEach(async () => {
 });
 
 function tempFile(): string {
-  const dir = mkdtempSync(join(tmpdir(), "omb-remote-teammates-"));
+  const dir = mkdtempSync(join(tmpdir(), "omini-remote-teammates-"));
   dirs.push(dir);
   return join(dir, "remote-teammates.json");
 }
@@ -51,11 +51,11 @@ describe("remoteAddress", () => {
     expect(remoteAddress("http://box.tail1234.ts.net:8799", "b1").base).toBe("http://box.tail1234.ts.net:8799");
     expect(remoteAddress("http://192.168.1.20:8799", "b1").base).toBe("http://192.168.1.20:8799");
     expect(() => remoteAddress("http://maus.example.com", "b1")).toThrow(/open internet/);
-    expect(() => remoteAddress("ftp://maus.example.com", "b1")).toThrow(/https/);
+    expect(() => remoteAddress("ftp://omini.example.com", "b1")).toThrow(/https/);
     // A blob: URL's origin is the https one inside it.
     expect(() => remoteAddress("blob:https://maus.example.com/x", "b1")).toThrow(/must start with https/);
     expect(() => remoteAddress("https://me:pw@maus.example.com", "b1")).toThrow(/without a sign-in/);
-    expect(() => remoteAddress("maus", "b1")).toThrow(/not a server address/);
+    expect(() => remoteAddress("omini", "b1")).toThrow(/not a server address/);
   });
 
   it("refuses link-local and cloud metadata hosts, and an address too long to keep", () => {
@@ -104,7 +104,7 @@ describe("RemoteTeammates", () => {
     writeFileSync(file, "{not json");
     const store = new RemoteTeammates({ file });
     expect(store.list()).toEqual([]);
-    expect(() => store.add({ name: "Far", address: "https://maus.example.com", botId: "b1", key: KEY })).toThrow(/could not be read.*restart OpenMausBot/);
+    expect(() => store.add({ name: "Far", address: "https://maus.example.com", botId: "b1", key: KEY })).toThrow(/could not be read.*restart OminiBot/);
     expect(readFileSync(file, "utf8")).toBe("{not json");
   });
 

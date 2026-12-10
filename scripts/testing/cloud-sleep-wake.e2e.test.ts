@@ -44,8 +44,8 @@ async function admin(method: "GET" | "POST", path: string, body = "") {
     body: method === "POST" ? body : undefined,
     headers: {
       ...EDGE, ...(method === "POST" ? { "content-type": "application/json" } : {}),
-      "x-omb-cloud-timestamp": timestamp, "x-omb-cloud-nonce": nonce,
-      "x-omb-cloud-signature": `v1=${cloudRequestSignature(secret, timestamp, nonce, method, path, body)}`,
+      "x-omini-cloud-timestamp": timestamp, "x-omini-cloud-nonce": nonce,
+      "x-omini-cloud-signature": `v1=${cloudRequestSignature(secret, timestamp, nonce, method, path, body)}`,
     },
   });
   return { status: response.status, body: await response.json().catch(() => null) as any };
@@ -88,7 +88,7 @@ function browserEventSource(url: string) {
 beforeAll(async () => {
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
-  home = mkdtempSync(join(tmpdir(), "omb-cloud-sleep-wake-"));
+  home = mkdtempSync(join(tmpdir(), "omini-cloud-sleep-wake-"));
   writeFileSync(join(home, "config.json"), JSON.stringify({
     instances: { claude: { driver: "claudeAgent", displayName: "Fixture", config: { cli: join(SERVER_DIR, "testing", "fake-claude-cli.ts") } } },
   }));
@@ -98,10 +98,10 @@ beforeAll(async () => {
   child = spawn(process.execPath, ["--import", offline, "--import", new URL("../../server/testing/power-clock-hooks.mjs", import.meta.url).href, join(SERVER_DIR, "index.ts")], {
     cwd: join(SERVER_DIR, ".."),
     env: {
-      PATH: process.env.PATH, HOME: home, USERPROFILE: home, OMB_DATA_DIR: home, OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1),
-      OMB_CLOUD_ROLE: "home", OMB_CLOUD_MACHINE_ID: MACHINE, OMB_CLOUD_ADMIN_URL: "https://cloud.example.test",
-      OMB_CLOUD_BOOTSTRAP_SECRET: secret, OMB_PUBLIC_URL: `https://${HOST}`, FAKE_CLAUDE_MODE: "happy",
-      OMB_TEST_POWER_CLOCK: "1", OMB_SSE_HEARTBEAT_MS: "250",
+      PATH: process.env.PATH, HOME: home, USERPROFILE: home, OMINI_DATA_DIR: home, OMINI_PORT: String(port), OMINI_WEBHOOK_PORT: String(port + 1),
+      OMINI_CLOUD_ROLE: "home", OMINI_CLOUD_MACHINE_ID: MACHINE, OMINI_CLOUD_ADMIN_URL: "https://cloud.example.test",
+      OMINI_CLOUD_BOOTSTRAP_SECRET: secret, OMINI_PUBLIC_URL: `https://${HOST}`, FAKE_CLAUDE_MODE: "happy",
+      OMINI_TEST_POWER_CLOCK: "1", OMINI_SSE_HEARTBEAT_MS: "250",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -114,11 +114,11 @@ beforeAll(async () => {
     if (Date.now() > deadline) throw new Error(`the server did not start:\n${log}`);
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  const body = JSON.stringify({ label: "OpenMausBot app (Cloud)", ttlSeconds: 300 });
+  const body = JSON.stringify({ label: "OminiBot app (Cloud)", ttlSeconds: 300 });
   const timestamp = String(Math.floor(Date.now() / 1000)), nonce = randomBytes(16).toString("base64url");
   const granted = await (await realFetch(`${base}/api/cloud/pairing`, { method: "POST", body, headers: {
     ...EDGE, "content-type": "application/json",
-    "x-omb-cloud-timestamp": timestamp, "x-omb-cloud-nonce": nonce, "x-omb-cloud-signature": `v1=${cloudPairingSignature(secret, timestamp, nonce, body)}`,
+    "x-omini-cloud-timestamp": timestamp, "x-omini-cloud-nonce": nonce, "x-omini-cloud-signature": `v1=${cloudPairingSignature(secret, timestamp, nonce, body)}`,
   } })).json() as { code: string };
   token = (await api("POST", "/api/auth/pair", { code: granted.code })).body.token;
 }, hostTimeout(60_000));

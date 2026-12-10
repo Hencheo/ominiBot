@@ -306,7 +306,7 @@ const sameThreadRow = ({ task: previousTask, ...previous }: ThreadRowProps, { ta
   sameFields(previousTask, task) && sameFields(previous, next);
 
 function SetMainThreadItem({ main, onPick }: { main: boolean; onPick: () => void }) {
-  if (useOwnerOrAdmin() !== true || window.ogb?.remoteClient?.active === true) return null;
+  if (useOwnerOrAdmin() !== true || window.omini?.remoteClient?.active === true) return null;
   return <button type="button" disabled={main} title={main ? t("sidebar.bot.simple.isMainThread") : undefined} onClick={onPick} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[14px] leading-[18px] text-ink hover:bg-menu-hover disabled:opacity-40"><Star size={16} />{t("sidebar.bot.simple.setMainThread")}</button>;
 }
 

@@ -12,7 +12,7 @@
 // Two processes use this module. The server (createCloudClock) measures when something looks off, reports the error in its
 // health answer, judges the Admin's signed requests by the measured time while its clock is measured off, and asks the root
 // supervisor to check (a payload-free "check" line on an inherited pipe, CLOCK_FD_ENV). The supervisor
-// (server/cloud-clock-keeper.ts) measures again by itself and only then sets the system clock: nothing `maus` sends it is
+// (server/cloud-clock-keeper.ts) measures again by itself and only then sets the system clock: nothing `omini` sends it is
 // ever a time.
 import { write } from "node:fs";
 import { performance } from "node:perf_hooks";
@@ -35,7 +35,7 @@ export const CLOCK_MAX_STEP_MS = 14 * 86_400_000;
 /** A measurement is trusted this long on the monotonic clock, and never across a wake (the monotonic clock stops too). */
 export const CLOCK_TRUST_MS = 10 * 60_000;
 /** The supervisor's inherited pipe for "check" lines; only a Cloud home's supervisor sets it. */
-export const CLOCK_FD_ENV = "OMB_CLOUD_CLOCK_FD";
+export const CLOCK_FD_ENV = "OMINI_CLOUD_CLOCK_FD";
 
 export interface ClockClocks { wall(): number; mono(): number }
 export const systemClocks: ClockClocks = { wall: () => Date.now(), mono: () => performance.now() };

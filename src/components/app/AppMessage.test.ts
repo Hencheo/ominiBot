@@ -93,7 +93,7 @@ beforeEach(() => {
   dispatch.mockReset();
   flushBotPatches.mockClear();
   vi.stubGlobal("fetch", fetchMock);
-  vi.stubGlobal("ogb", { openExternal: vi.fn(async () => true) });
+  vi.stubGlobal("omini", { openExternal: vi.fn(async () => true) });
   // happy-dom's observer never reports: without one, a row counts as in view
   vi.stubGlobal("IntersectionObserver", undefined);
   pool = createAppPool({ limit: 3 });
@@ -135,7 +135,7 @@ describe("the row before its frame runs", () => {
     expect(renderToStaticMarkup(view(row(mcpPayload({ done: { tool: "Create issue", at: 2 } }))))).not.toMatch(/data-app-done[^]*<button/);
     await mount(row(mcpPayload({ done })));
     await act(async () => { find<HTMLButtonElement>("[data-app-done] button")!.click(); });
-    expect((window as unknown as { ogb: { openExternal: ReturnType<typeof vi.fn> } }).ogb.openExternal).toHaveBeenCalledWith("https://github.com/o/r/issues/12");
+    expect((window as unknown as { omini: { openExternal: ReturnType<typeof vi.fn> } }).omini.openExternal).toHaveBeenCalledWith("https://github.com/o/r/issues/12");
   });
 
   it("reads as its text when there is no payload", () => {
@@ -187,7 +187,7 @@ describe("a bot's page", () => {
     expect(button("About this app")!.getAttribute("aria-expanded")).toBe("true");
   });
 
-  it("puts mausbot.send in the person's message box as a draft, only while they use it, and sends nothing itself", async () => {
+  it("puts ominibot.send in the person's message box as a draft, only while they use it, and sends nothing itself", async () => {
     const composer = document.createElement("div");
     composer.dataset.tour = "composer";
     composer.appendChild(document.createElement("textarea"));
@@ -252,7 +252,7 @@ describe("a bot's page", () => {
     await handshake();
     await engage();
     await fromView({ jsonrpc: "2.0", id: "l1", method: "ui/open-link", params: { url: "https://example.com/a" } });
-    expect((window as unknown as { ogb: { openExternal: ReturnType<typeof vi.fn> } }).ogb.openExternal).toHaveBeenCalledWith("https://example.com/a");
+    expect((window as unknown as { omini: { openExternal: ReturnType<typeof vi.fn> } }).omini.openExternal).toHaveBeenCalledWith("https://example.com/a");
   });
 
   it("update_html mounts the new page at the same height, after the old one is asked to go", async () => {

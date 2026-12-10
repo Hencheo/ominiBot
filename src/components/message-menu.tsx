@@ -17,7 +17,7 @@ export function replyAndCopy(onReply: () => void, text: string): MessageMenuItem
 }
 
 export function roomPin(group: Pick<Group, "id" | "pinnedMessageId">, message: Message, dispatch: ReturnType<typeof useStore>["dispatch"]): PinAction | undefined {
-  if (window.ogb?.remoteClient?.active) return undefined;
+  if (window.omini?.remoteClient?.active) return undefined;
   const pinned = group.pinnedMessageId === message.id;
   return {
     pinned,

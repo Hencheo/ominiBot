@@ -9,7 +9,7 @@ import { ChatMarkdown } from "./ChatMarkdown";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 afterEach(() => {
   document.body.innerHTML = "";
-  delete (window as { ogb?: unknown }).ogb;
+  delete (window as { omini?: unknown }).omini;
 });
 
 const ORIGINAL = "/home/me/Reports/q3.pdf";
@@ -31,7 +31,7 @@ const openMenu = (target: Element) => act(async () => {
 const menuButton = () => document.querySelector<HTMLButtonElement>("[role=group] button");
 
 it("gives focus back to the attachment when Escape closes the menu", async () => {
-  (window as { ogb?: unknown }).ogb = { platform: "linux", revealInFolder: vi.fn(async () => "shown") };
+  (window as { omini?: unknown }).omini = { platform: "linux", revealInFolder: vi.fn(async () => "shown") };
   const root = await mount(createElement(Attachment));
   const attachment = document.getElementById("attachment")!;
   attachment.focus();
@@ -45,7 +45,7 @@ it("gives focus back to the attachment when Escape closes the menu", async () =>
 
 it("gives focus back to the attachment after the original was shown", async () => {
   const revealInFolder = vi.fn(async () => "shown");
-  (window as { ogb?: unknown }).ogb = { platform: "linux", revealInFolder };
+  (window as { omini?: unknown }).omini = { platform: "linux", revealInFolder };
   const root = await mount(createElement(Attachment));
   const attachment = document.getElementById("attachment")!;
   attachment.focus();
@@ -59,7 +59,7 @@ it("gives focus back to the attachment after the original was shown", async () =
 
 it("offers the original on a file the reply links inline instead of showing it in the gallery", async () => {
   const revealInFolder = vi.fn(async () => "shown");
-  (window as { ogb?: unknown }).ogb = { platform: "linux", revealInFolder };
+  (window as { omini?: unknown }).omini = { platform: "linux", revealInFolder };
   const copy = "/data/bot/files/q3.pdf";
   const root = await mount(createElement(ChatMarkdown, {
     text: "Here it is: [q3.pdf](/home/me/Reports/q3.pdf)",
@@ -77,7 +77,7 @@ it("offers the original on a file the reply links inline instead of showing it i
 
 it("reveals an ordinary Windows file link without a delivered attachment", async () => {
   const revealInFolder = vi.fn(async () => "shown");
-  (window as { ogb?: unknown }).ogb = { platform: "win32", revealInFolder };
+  (window as { omini?: unknown }).omini = { platform: "win32", revealInFolder };
   const root = await mount(createElement(ChatMarkdown, {
     text: "[report](file:///C:/My%20Files/report.pdf)",
     message: { threadId: "t1", messageId: "m1" },
@@ -92,7 +92,7 @@ it("reveals an ordinary Windows file link without a delivered attachment", async
 
 it("reveals the linked file from its gallery chip", async () => {
   const revealInFolder = vi.fn(async () => "shown");
-  (window as { ogb?: unknown }).ogb = { platform: "linux", revealInFolder };
+  (window as { omini?: unknown }).omini = { platform: "linux", revealInFolder };
   const root = await mount(createElement(MessageAttachmentGallery, {
     text: "[report](/home/me/Reports/quarter%201.pdf)",
     message: { threadId: "t1", messageId: "m1" },

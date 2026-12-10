@@ -46,7 +46,7 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
 
   if (!open) return null;
 
-  const [version, connected] = aboutVersionLines({ app: window.ogb?.app, bundle: appVersion(), platform: platformLabel(window.ogb?.platform), server });
+  const [version, connected] = aboutVersionLines({ app: window.omini?.app, bundle: appVersion(), platform: platformLabel(window.omini?.platform), server });
 
   return (
     <div

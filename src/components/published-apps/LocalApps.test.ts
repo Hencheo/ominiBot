@@ -145,7 +145,7 @@ describe("saved apps on the apps page", () => {
 
   it("opens an app in its own window on the desktop", async () => {
     const openWindow = vi.fn(async () => true);
-    vi.stubGlobal("ogb", { localApps: { openWindow, openChat: vi.fn() } });
+    vi.stubGlobal("omini", { localApps: { openWindow, openChat: vi.fn() } });
     await show();
     act(() => button(card(BOARD.id), "Open in its own window").click());
     expect(openWindow).toHaveBeenCalledWith(BOARD.id);
@@ -260,7 +260,7 @@ describe("installing a saved app on this computer", () => {
       uninstall: vi.fn(async (id: string) => { installed = installed.filter((one) => one !== id); return { ok: true, removed: true }; }),
       cleanup: vi.fn(async () => []),
     };
-    vi.stubGlobal("ogb", { appInstall: bridge });
+    vi.stubGlobal("omini", { appInstall: bridge });
   });
 
   it("tidies launchers against the whole list, marks an installed app, and offers Install or Uninstall in its menu", async () => {
@@ -357,7 +357,7 @@ describe("an installed app's icon on the Desktop", () => {
       addToDesktop: vi.fn(async (id: string) => { order.push(`desktop ${id}`); onDesktop = [...onDesktop, id]; return { ok: true, app: { id, name: "x", path: "/p", desktop: true } }; }),
       removeFromDesktop: vi.fn(async (id: string) => { onDesktop = onDesktop.filter((one) => one !== id); return { ok: true, removed: true }; }),
     };
-    vi.stubGlobal("ogb", { appInstall: bridge });
+    vi.stubGlobal("omini", { appInstall: bridge });
   });
 
   it("offers Add to Desktop on the card, and Remove from Desktop once it is there", async () => {
@@ -409,7 +409,7 @@ describe("an installed app's icon on the Desktop", () => {
   });
 
   it("offers no Desktop item in a desktop build without it", async () => {
-    vi.stubGlobal("ogb", { appInstall: { list: bridge.list, install: bridge.install, uninstall: bridge.uninstall, cleanup: bridge.cleanup } });
+    vi.stubGlobal("omini", { appInstall: { list: bridge.list, install: bridge.install, uninstall: bridge.uninstall, cleanup: bridge.cleanup } });
     await show();
     act(() => button(card(BOARD.id), "More for Sales board").click());
     expect(menuItem("Uninstall")).toBeDefined();
@@ -462,7 +462,7 @@ describe("a saved app's live data and state", () => {
     await fromPage({ jsonrpc: "2.0", id: "init", method: "ui/initialize", params: {} });
     await fromPage({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} });
   };
-  const QUERY = { jsonrpc: "2.0", id: "q1", method: "mausbot/data/query", params: { sql: "SELECT region FROM sales" } };
+  const QUERY = { jsonrpc: "2.0", id: "q1", method: "ominibot/data/query", params: { sql: "SELECT region FROM sales" } };
 
   it("queries its bot's data through the page route, with its source conversation and message", async () => {
     saved = [{ ...BOARD, manifest: { name: "Sales board", uses: ["data", "state"] } }];
@@ -472,7 +472,7 @@ describe("a saved app's live data and state", () => {
     await fromPage(QUERY);
     const call = calls.find((one) => one.path.endsWith("/rpc"))!;
     expect(call).toEqual({ method: "POST", path: `/api/bots/mira/apps/m-${BOARD.id}/rpc`,
-      body: { threadId: "sales", method: "mausbot/data/query", params: { sql: "SELECT region FROM sales" } } });
+      body: { threadId: "sales", method: "ominibot/data/query", params: { sql: "SELECT region FROM sales" } } });
     expect(toPage.find((message) => message.id === "q1")?.result).toEqual({ columns: [{ name: "region", type: "VARCHAR" }], rows: [{ region: "north" }], truncated: false });
     expect(host.querySelector("[data-local-app-chat-gone]")).toBeNull();
   });

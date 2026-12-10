@@ -12,7 +12,7 @@ import { createSeatsRoutes } from "./routes/seats.ts";
 
 const dirs: string[] = [];
 afterEach(async () => {
-  await loadEnterpriseLayer({ dir: join(tmpdir(), "omb-enterprise-absent"), licenseKey: undefined });
+  await loadEnterpriseLayer({ dir: join(tmpdir(), "omini-enterprise-absent"), licenseKey: undefined });
   registerSeatSources(null);
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
@@ -22,8 +22,8 @@ const day = (offset: number) => new Date(Date.now() + offset * DAY).toISOString(
 
 /** A server whose enterprise layer accepts the licence with these claims; `files: false` is a desktop or a Cloud home. */
 async function licensed(claims: { seats?: number; expiresAt?: string | null } = {}, options: { files?: boolean } = {}) {
-  const layer = mkdtempSync(join(tmpdir(), "omb-seats-layer-"));
-  const data = mkdtempSync(join(tmpdir(), "omb-seats-data-"));
+  const layer = mkdtempSync(join(tmpdir(), "omini-seats-layer-"));
+  const data = mkdtempSync(join(tmpdir(), "omini-seats-data-"));
   dirs.push(layer, data);
   mkdirSync(join(layer, "server"));
   const said = { customer: "Acme", features: ["budgets"], expiresAt: claims.expiresAt === undefined ? day(30) : claims.expiresAt, plan: "business-server", ...(claims.seats ? { seats: claims.seats } : {}) };
@@ -86,7 +86,7 @@ describe("seats on a licensed server install", () => {
 
   it("counts a list the environment pins, so a patch that sends only the other list cannot leave those people out", async () => {
     await licensed({ seats: 4 });
-    const env = { OMB_SIGNIN_EMAILS: "owner@acme.test,x@acme.test,y@acme.test" };
+    const env = { OMINI_SIGNIN_EMAILS: "owner@acme.test,x@acme.test,y@acme.test" };
     people(["owner@acme.test", "x@acme.test", "y@acme.test"], ["a@acme.test"]);
     expect(seatInviteRefusal({ members: ["a@acme.test", "b@acme.test"] }, env)).toEqual({ seats: 4, used: 4 });
     expect(seatInviteRefusal({ members: ["b@acme.test"] }, env)).toBeNull();
@@ -115,7 +115,7 @@ describe("seats on a licensed server install", () => {
     expect(replies).toEqual([{
       status: 409,
       body: {
-        error: "This server's plan has 2 seats, and 2 people can already sign in. Add seats from your MausBot account, then invite again.",
+        error: "This server's plan has 2 seats, and 2 people can already sign in. Add seats from your OminiBot account, then invite again.",
         errorKey: "serverError.seats.full", errorParams: { seats: "2", used: "2" }, code: "seats_full",
       },
     }]);

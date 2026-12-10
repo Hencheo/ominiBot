@@ -72,7 +72,7 @@ export interface Device {
   actions: DeviceAction[];
 }
 
-type SavedPlaces = Awaited<ReturnType<NonNullable<NonNullable<Window["ogb"]>["environments"]>["state"]>>;
+type SavedPlaces = Awaited<ReturnType<NonNullable<NonNullable<Window["omini"]>["environments"]>["state"]>>;
 type SavedPlace = SavedPlaces["environments"][number];
 
 /** A device signed in to this server with a pairing code (`GET /api/auth/sessions`). */

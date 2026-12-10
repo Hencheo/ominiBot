@@ -1,6 +1,6 @@
 import { hintSeen, hintSeenPatch, type OnboardingStatus } from "@/lib/onboarding";
 
-/** "MausBot is better with your team": once per person whom What's new has nothing for (a Team Cloud's members), on every
+/** "OminiBot is better with your team": once per person whom What's new has nothing for (a Team Cloud's members), on every
  * surface but a branded build or an organization's desktop. On a Team Cloud its record is each person's (TEAM_PERSONAL_HINTS). */
 export const TEAMS_NOTICE = "teams-2026-11b";
 /** What's new (src/lib/whats-new.ts whatsNewCarousel): each person sees it once, as the launch's notice. A new id shows it
@@ -30,7 +30,7 @@ export const BOAT_OFFER_NOTICE = "boat-credit-2026-11";
 export const GROK_MOVE_NOTICE = "grok-move-2026-11";
 /** The sponsor's card for ModelGo, later a slide of What's new 2026-11b: kept as seen with What's new, and listed in Announcements. */
 export const MODELGO_OFFER_NOTICE = "modelgo-offer-2026-11";
-/** Update MausBot on your phone: once per phone with an older app after this computer's secure link ended. */
+/** Update OminiBot on your phone: once per phone with an older app after this computer's secure link ended. */
 export const PHONE_UPDATE_NOTICE = "phone-app-update";
 /** A card from the project's announcements file (src/lib/announcements.ts keeps which ones each person saw, and allows one a
  * launch): after every notice someone must act on and every built-in offer, and it may follow the launch's notice once that
@@ -91,7 +91,7 @@ export function nextNotice(facts: NoticeFacts, seen: (id: NoticeId) => boolean, 
   return null;
 }
 
-const LAUNCH_KEY = "omb.launch.notice";
+const LAUNCH_KEY = "omini.launch.notice";
 // Where browser storage is blocked, this page's memory stands in for it, so a claim still holds for the page.
 let launchMemory: NoticeId | null = null;
 const isNotice = (id: unknown): id is NoticeId => (NOTICES as readonly unknown[]).includes(id);

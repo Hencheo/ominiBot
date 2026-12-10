@@ -52,7 +52,7 @@ const pageArea = () => host.querySelector("[data-native-view-host]");
 
 beforeEach(() => {
   show = vi.fn(async () => ({ shown: true }));
-  (window as unknown as { ogb: unknown }).ogb = { browserPane: { show } };
+  (window as unknown as { omini: unknown }).omini = { browserPane: { show } };
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(RECT as DOMRect);
   host = document.createElement("div");
   document.body.append(host);
@@ -62,7 +62,7 @@ afterEach(() => {
   flushSync(() => root.unmount());
   host.remove();
   delete engine.pane;
-  delete (window as unknown as { ogb?: unknown }).ogb;
+  delete (window as unknown as { omini?: unknown }).omini;
   vi.restoreAllMocks();
 });
 

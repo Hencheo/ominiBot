@@ -108,7 +108,7 @@ describe("a step the bot handed to the person", () => {
   it("offers the person's own sign-in from their browser when the app can import one for the site, and answers done once it did", async () => {
     const offer = vi.fn(async () => ({ offered: true }));
     const importIt = vi.fn(async () => ({ ok: true, site: "github.com", imported: 4, sessionOnly: 0, skipped: {} }));
-    (window as unknown as { ogb: unknown }).ogb = { browserCookies: { offer, sources: async () => [{ id: "chrome", name: "Chrome", engine: "chromium", profiles: [{ id: "Default", name: "Person 1" }] }], import: importIt } };
+    (window as unknown as { omini: unknown }).omini = { browserCookies: { offer, sources: async () => [{ id: "chrome", name: "Chrome", engine: "chromium", profiles: [{ id: "Default", name: "Person 1" }] }], import: importIt } };
     try {
       await show([row("m1", handoff({ need: "sign_in", site: "github.com", url: "https://github.com/" }))], 0, { browserEngine: { cookieImport: true } });
       expect(offer).toHaveBeenCalledWith({ botId: "scout", threadId: null, site: "github.com" });
@@ -123,7 +123,7 @@ describe("a step the bot handed to the person", () => {
       expect(offer).not.toHaveBeenCalled();
       expect(button("Use my sign-in from my own browser")).toBeUndefined();
     } finally {
-      delete (window as unknown as { ogb?: unknown }).ogb;
+      delete (window as unknown as { omini?: unknown }).omini;
     }
   });
 

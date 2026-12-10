@@ -52,7 +52,7 @@ const remount = () => {
 beforeEach(() => {
   fixture.liveCall = null;
   fixture.dispatch.mockClear();
-  window.ogb = { speechStart: vi.fn(), speechStop: vi.fn(async () => {}) } as unknown as NonNullable<Window["ogb"]>;
+  window.omini = { speechStart: vi.fn(), speechStop: vi.fn(async () => {}) } as unknown as NonNullable<Window["omini"]>;
   configureLiveMedia({ getUserMedia: () => new Promise<MediaStream>(() => {}) });
   container = document.createElement("div");
   document.body.append(container);
@@ -66,7 +66,7 @@ afterEach(() => {
   resetLiveMedia();
   endCall();
   onStart.mockClear();
-  delete window.ogb;
+  delete window.omini;
 });
 
 describe("a call started from the composer's + menu", () => {

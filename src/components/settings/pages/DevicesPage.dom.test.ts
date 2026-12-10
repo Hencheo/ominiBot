@@ -71,8 +71,8 @@ function install(tailscaleProblem?: CompanionState["tailscaleProblem"]) {
     }),
   };
   lendWish = vi.fn(async () => true);
-  vi.stubGlobal("ogb", undefined);
-  (window as unknown as { ogb: unknown }).ogb = {
+  vi.stubGlobal("omini", undefined);
+  (window as unknown as { omini: unknown }).omini = {
     platform: "darwin", app: { version: "0.1.180" }, companion: bridge, environments, workspaces, lendComputer: { wish: lendWish, state: async () => null, set: async () => null },
     companionAccount: { state: async () => account, prepare: vi.fn(async () => account) },
     ...(alwaysOn ? { alwaysOnHome: { state: async () => alwaysOn, set: vi.fn(async () => alwaysOn) } } : {}),
@@ -126,7 +126,7 @@ afterEach(() => {
   act(() => root.unmount());
   host.remove();
   document.body.innerHTML = "";
-  delete (window as unknown as { ogb?: unknown }).ogb;
+  delete (window as unknown as { omini?: unknown }).omini;
   vi.unstubAllGlobals();
 });
 
@@ -195,7 +195,7 @@ describe("the Devices page", () => {
   it("names a phone's way in only while that way is on", async () => {
     companion = { ...companion, routes: { wifi: off, relay: { on: true, since: NOW }, tailscale: off, https: off } };
     await render();
-    expect($("[data-device-row='phone:iphone'] [data-device-route]")?.textContent).toBe("Anywhere, through MausBot");
+    expect($("[data-device-row='phone:iphone'] [data-device-route]")?.textContent).toBe("Anywhere, through OminiBot");
   });
 
   it("names no way for a phone kept to home whose ways are off, while Anywhere is on, and asks nothing of the person", async () => {
@@ -351,7 +351,7 @@ describe("the Devices page", () => {
     botRows = [
       { botId: "b1", kind: "local", computerId: "local", name: null, state: "ready", stateAt: NOW },
       { botId: "b2", kind: "cloud", computerId: "cloud:b2", name: null, state: "asleep", stateAt: NOW },
-      { botId: "b3", kind: "vps", computerId: "vps:gpu/omb-b3", name: "GPU box", state: "ready", stateAt: NOW, vps: { serverId: "vps:gpu", alias: "gpu", container: "omb-b3" } },
+      { botId: "b3", kind: "vps", computerId: "vps:gpu/omini-b3", name: "GPU box", state: "ready", stateAt: NOW, vps: { serverId: "vps:gpu", alias: "gpu", container: "omini-b3" } },
     ];
     await render();
     expect(requests).toContain("GET /api/computers/bots");
@@ -492,7 +492,7 @@ describe("Add a device, in the page", () => {
       await click("[data-add-back]");
       expect($("[data-add-panel]")).toBeNull();
     }
-    for (const kind of ["phone", "computer", "server", "cloud"]) {
+    for (const kind of ["phone", "computer", "server"]) {
       await click("[data-add-device]");
       await click(`[data-add-kind=${kind}]`);
       expect($("[data-add-panel]")?.getAttribute("data-add-step")).toBe(kind);
@@ -582,7 +582,7 @@ describe("Add a device, in the page", () => {
   it("goes straight to the phone's code when a way in is already on, asking the phone link for it once", async () => {
     companion = { ...companion, lan: "192.168.1.5", hosts: ["192.168.1.5"] };
     bridge.pairing.mockImplementation(async (open: boolean) => {
-      companion = { ...companion, pairing: open ? { code: "482913", token: `omb_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } : null };
+      companion = { ...companion, pairing: open ? { code: "482913", token: `omini_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } : null };
       return companion;
     });
     await render();
@@ -599,7 +599,7 @@ describe("Add a device, in the page", () => {
   it("offers Copy link and until when the encrypted QR works, which has no code to type", async () => {
     companion = { ...companion, lan: "192.168.1.5", hosts: ["192.168.1.5"], e2e: { enabled: true, relay: "connected", node: "relay1", descriptor: null } };
     bridge.pairing.mockImplementation(async (open: boolean) => {
-      companion = { ...companion, pairing: open ? { code: "482913", token: `omb_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } : null };
+      companion = { ...companion, pairing: open ? { code: "482913", token: `omini_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } : null };
       return companion;
     });
     await render();
@@ -628,7 +628,7 @@ describe("Add a device, in the page", () => {
       // Windows' Public-network note stays out of this card, as before.
       companion = { ...base, port: 8810, lan: "192.168.1.5", hosts: ["192.168.1.5"], hostFirewall: "ufw", publicNetwork: "Wi-Fi", ...over };
       bridge.pairing.mockImplementation(async (open: boolean) => {
-        companion = { ...companion, pairing: open ? { code: "482913", token: `omb_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } : null };
+        companion = { ...companion, pairing: open ? { code: "482913", token: `omini_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } : null };
         return companion;
       });
       // oxlint-disable-next-line eslint/no-await-in-loop -- one page per case.
@@ -704,10 +704,10 @@ describe("Add a device, in the page", () => {
     await click("[data-add-device]");
     await click("[data-add-kind=server]");
     expect([...document.querySelectorAll("[data-server-command]")].map((line) => line.textContent)).toEqual([
-      "npx openmausbot account login && npx openmausbot serve --tunnel", "npx openmausbot serve --tailscale",
+      "npx ominibot account login && npx ominibot serve --tunnel", "npx ominibot serve --tailscale",
     ]);
     const why = $("[data-add-server-why]")!;
-    expect(why.textContent).toBe("These start MausBot on that machine. They need Node.js 24 or later; a terminal is the window where you type commands.");
+    expect(why.textContent).toBe("These start OminiBot on that machine. They need Node.js 24 or later; a terminal is the window where you type commands.");
     expect(why.compareDocumentPosition($("[data-server-command]")!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect($("[data-add-panel] [data-place-add=own-server]")).not.toBeNull();
     expect(layers()).toBe(0);
@@ -722,18 +722,8 @@ describe("Add a device, in the page", () => {
     expect($("[data-add-connected='place:nuc']")?.textContent).toContain("Garage NUC is connected");
   });
 
-  it("gets a Cloud by closing Settings for the plans, the one place this page hands over to something else", async () => {
-    await render();
-    await click("[data-add-device]");
-    await click("[data-add-kind=cloud]");
-    expect(workspaces.add).not.toHaveBeenCalled();
-    await click("[data-get-cloud]");
-    expect(dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: false });
-    expect(workspaces.add).toHaveBeenCalledWith("cloud");
-  });
-
   it("offers a chat-only session no code at all", async () => {
-    delete (window as unknown as { ogb?: unknown }).ogb;
+    delete (window as unknown as { omini?: unknown }).omini;
     session = { kind: "session", id: "s1", label: "Chrome on Mac", scopes: ["client"], expiresAt: 0 };
     await render({ here: false, desktop: false, home: false });
     await click("[data-add-device]");
@@ -805,11 +795,11 @@ describe("phones and how they reach this computer, on Devices", () => {
   });
 
   it("lists a code still open above the phones, with Revoke", async () => {
-    companion = { ...companion, pairing: { code: "482913", token: `omb_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } };
+    companion = { ...companion, pairing: { code: "482913", token: `omini_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } };
     await render();
     expect($("[data-settings-block=phones] [data-open-code]")).not.toBeNull();
     await click("[data-open-code] button");
-    expect(bridge.pairing).toHaveBeenCalledWith(false, `omb_pair_${"a".repeat(43)}`);
+    expect(bridge.pairing).toHaveBeenCalledWith(false, `omini_pair_${"a".repeat(43)}`);
   });
 
   it("says once, under Phones and tablets, that an organization turned remote access off, and offers no Add a phone", async () => {
@@ -870,7 +860,7 @@ describe("a paused web address", () => {
     account = { ...account, paused: true };
     install();
     await render();
-    const prepare = (window as unknown as { ogb: { companionAccount: { prepare: ReturnType<typeof vi.fn> } } }).ogb.companionAccount.prepare;
+    const prepare = (window as unknown as { omini: { companionAccount: { prepare: ReturnType<typeof vi.fn> } } }).omini.companionAccount.prepare;
     expect(prepare).toHaveBeenCalledOnce();
     await click("[data-device-node='phone:iphone']");
     expect($("[data-phone-controls=iphone]")?.textContent).toContain("Paused after 30 days unused.");
@@ -883,7 +873,7 @@ describe("a paused web address", () => {
     companion = { ...companion, devices: [], connectedDeviceIds: [] };
     install();
     await render();
-    expect((window as unknown as { ogb: { companionAccount: { prepare: ReturnType<typeof vi.fn> } } }).ogb.companionAccount.prepare).not.toHaveBeenCalled();
+    expect((window as unknown as { omini: { companionAccount: { prepare: ReturnType<typeof vi.fn> } } }).omini.companionAccount.prepare).not.toHaveBeenCalled();
   });
 });
 
@@ -1005,7 +995,7 @@ describe("pairing asked for from elsewhere", () => {
   });
 
   it("makes a code in the page on a Cloud's page", async () => {
-    delete (window as unknown as { ogb?: unknown }).ogb;
+    delete (window as unknown as { omini?: unknown }).omini;
     takePhonePairingRequest("http://127.0.0.1/?desktop-settings=phone&pair=open", true);
     await render({ here: false, cloud: true }, {}, 1);
     expect($("[data-add-panel]")?.getAttribute("data-add-step")).toBe("phone");
@@ -1017,7 +1007,7 @@ describe("pairing asked for from elsewhere", () => {
 
 describe("what a Cloud's or server's page says about pairing", () => {
   it("shows a team member their own phone card on the page", async () => {
-    delete (window as unknown as { ogb?: unknown }).ogb;
+    delete (window as unknown as { omini?: unknown }).omini;
     session = { kind: "session", id: "s1", label: "Chrome", scopes: ["client"], expiresAt: 0, team: { id: "t", name: "Acme", role: "member" } };
     config = { ...config, team: { name: "Acme" } };
     await render({ here: false, cloud: true, team: true, admin: false });
@@ -1027,7 +1017,7 @@ describe("what a Cloud's or server's page says about pairing", () => {
   });
 
   it("says pairing codes are off where an organization's Admin signs people in", async () => {
-    delete (window as unknown as { ogb?: unknown }).ogb;
+    delete (window as unknown as { omini?: unknown }).omini;
     vi.mocked(fetch).mockImplementation(async (input) => {
       const path = new URL(String(input), "http://127.0.0.1").pathname;
       if (path === "/api/auth/session") return Response.json(session);
@@ -1040,7 +1030,7 @@ describe("what a Cloud's or server's page says about pairing", () => {
   });
 
   it("offers a chat-only code in Advanced, and says what a phone can't do there", async () => {
-    delete (window as unknown as { ogb?: unknown }).ogb;
+    delete (window as unknown as { omini?: unknown }).omini;
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const path = new URL(String(input), "http://127.0.0.1").pathname;
       requests.push(`${init?.method ?? "GET"} ${path} ${init?.body ?? ""}`);
@@ -1161,7 +1151,7 @@ describe("Add a computer's words", () => {
     await click("[data-network-action]");
     await click("[data-add-group=computers]");
     expect([...document.querySelectorAll("[data-step]")].map((step) => step.getAttribute("data-step-state"))).toEqual(["done", "now", "now"]);
-    expect($("[data-step='2']")?.textContent).toContain("On the other computer, install MausBot and Tailscale");
+    expect($("[data-step='2']")?.textContent).toContain("On the other computer, install OminiBot and Tailscale");
     expect($("[data-add-install-why]")?.textContent).toContain("another computer reaches this one only through Tailscale");
     expect($("[data-add-network-why]")).toBeNull();
     expect($("[data-step='3'] [data-copy-link]")?.className).toContain("ui-button-primary");
@@ -1173,7 +1163,7 @@ describe("the inline server form's one error", () => {
   const openForm = async () => { await render(); await click("[data-add-device]"); await click("[data-add-kind=server]"); };
   it("puts an address problem under the address, with no code field until the server is found", async () => {
     await openForm();
-    workspaces.probe.mockImplementation(async () => ({ outcome: "problem", problem: "unreachable", host: "maus.example.org" }));
+    workspaces.probe.mockImplementation(async () => ({ outcome: "problem", problem: "unreachable", host: "omini.example.org" }));
     await type("[data-own-server-link]", "https://maus.example.org");
     await wait(500);
     const problem = $("[data-connect-problem]")!;
@@ -1190,7 +1180,7 @@ describe("the inline server form's one error", () => {
   it("asks for the code once the server is found, and puts a code problem under the code", async () => {
     await openForm();
     workspaces.probe.mockImplementation(async (_address: string, code: string) => (code
-      ? { outcome: "problem", problem: "oldCode", host: "maus.example.org" }
+      ? { outcome: "problem", problem: "oldCode", host: "omini.example.org" }
       : { outcome: "found", label: "Garage NUC", version: "0.1.180", transport: "https" }));
     await type("[data-own-server-link]", "https://maus.example.org");
     await wait(500);

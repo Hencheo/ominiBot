@@ -48,6 +48,6 @@ function Preview() {
   </div>;
 }
 
-window.ogb = { ...window.ogb, cloudAccount: account } as typeof window.ogb;
+window.omini = { ...window.omini, cloudAccount: account } as typeof window.omini;
 await loadLocale(params.get("lang") ?? "en");
 createRoot(document.getElementById("root")!).render(<StrictMode><Preview /></StrictMode>);

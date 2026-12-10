@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../../scripts/control-omini.ts";
 import type { DataHistogram } from "../../shared/data-surface.ts";
 
 const key = "data-histogram-grouping-fixture";
@@ -21,7 +21,7 @@ async function api(method: string, path: string, body?: unknown, headers: Record
 }
 
 beforeAll(async () => {
-  fixture = await launchVerificationServer({ OMB_TEST_INTERNAL_CAPABILITY_KEY: key });
+  fixture = await launchVerificationServer({ OMINI_TEST_INTERNAL_CAPABILITY_KEY: key });
   expect(await runControlOmb(["doctor", "--url", fixture.info.url])).toMatchObject({ ok: true });
   const { bot } = await api("POST", "/api/bots", { name: "Histogram grouping" });
   botId = bot.id;

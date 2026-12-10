@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-omini.ts";
 
 it("filters thread titles and notes by short identifying terms through the real search route", async () => {
   const key = randomUUID();
-  const fixture = await launchVerificationServer({ ...process.env, OMB_TEST_INTERNAL_CAPABILITY_KEY: key });
+  const fixture = await launchVerificationServer({ ...process.env, OMINI_TEST_INTERNAL_CAPABILITY_KEY: key });
   const api = async (path: string, method = "GET", body?: unknown, headers: Record<string, string> = {}) => {
     const response = await fetch(fixture.info.url + path, {
       method, headers: { "content-type": "application/json", origin: fixture.info.url, ...headers },

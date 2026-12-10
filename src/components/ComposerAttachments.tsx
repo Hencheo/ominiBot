@@ -17,12 +17,12 @@ import { attachNoticeText, pasteSummaryText, sizeText } from "@/lib/attach-notic
 
 /** Electron 32 removed File.path — only the preload can name a file. */
 export function pathForFile(file: File): string {
-  return window.ogb?.getPathForFile?.(file) ?? "";
+  return window.omini?.getPathForFile?.(file) ?? "";
 }
 
 /** A file's place for a bot on this same computer: the desktop app on its own server, never one paired to another. */
 export function localPathForFile(file: File): string {
-  return window.ogb?.remoteClient?.active === true ? "" : pathForFile(file);
+  return window.omini?.remoteClient?.active === true ? "" : pathForFile(file);
 }
 
 export function ComposerAttachments({

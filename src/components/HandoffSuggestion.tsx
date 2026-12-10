@@ -24,7 +24,7 @@ import { ServiceIcon, type ToolkitCard } from "./ServiceIcon";
 /** Where the suggestion's Connect stands. */
 export type SuggestionPhase = "checking" | "ready" | "starting" | "waiting" | "stalled" | "failed" | "blocked" | "connected";
 
-const dismissedKey = (messageId: string) => `openmausbot.handoff-suggestion.${messageId}`;
+const dismissedKey = (messageId: string) => `ominibot.handoff-suggestion.${messageId}`;
 function dismissedBefore(messageId: string): boolean {
   try { return sessionStorage.getItem(dismissedKey(messageId)) === "1"; } catch { return false; }
 }
@@ -70,7 +70,7 @@ export function useSignInImport(botId: string, threadId: string, site: string): 
   const [offered, setOffered] = useState<string | null>(null);
   useEffect(() => {
     setOffered(null);
-    const bridge = window.ogb?.browserCookies;
+    const bridge = window.omini?.browserCookies;
     if (!ready || !site || !bridge) return;
     let live = true;
     void bridge.offer({ botId, threadId: scope, site }).then((answer) => { if (live && answer.offered) setOffered(site); }, () => undefined);

@@ -7,9 +7,9 @@ export async function answerSignIn(ref: Pick<ComputerHelpRef, "botId" | "threadI
     method: "POST",
     body: JSON.stringify({ threadId: ref.threadId, ...(note?.trim() ? { note: note.trim() } : {}) }),
   });
-  if (ref.place === "vm" || ref.place === "cloud") void window.ogb?.desktopViewer?.close(ref.botId).catch(() => false);
+  if (ref.place === "vm" || ref.place === "cloud") void window.omini?.desktopViewer?.close(ref.botId).catch(() => false);
 }
 
 export function signInHostIsHere(): boolean {
-  return Boolean(window.ogb) && window.ogb?.remoteClient?.active !== true;
+  return Boolean(window.omini) && window.omini?.remoteClient?.active !== true;
 }

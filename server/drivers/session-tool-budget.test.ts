@@ -1,5 +1,5 @@
-// The native Antigravity CLI's session budget over every server of a session: OpenMausBot's own, the connected apps and
-// the person's own servers behind OpenMausBot's relays. The CLI leaves out a session's largest tools first once their
+// The native Antigravity CLI's session budget over every server of a session: OminiBot's own, the connected apps and
+// the person's own servers behind OminiBot's relays. The CLI leaves out a session's largest tools first once their
 // definitions pass its budget (kept about 58,700 bytes of ~100 tools on 1.5.16 to 1.5.18), which reads as "every tool
 // over about 950 bytes is dropped" once a connected-apps server adds dozens of tools.
 import { mkdtempSync } from "node:fs";
@@ -30,17 +30,17 @@ import type { SendTurnInput } from "../contracts.ts";
 
 const CLI_DROP_FLOOR = 58_700;
 const HARNESS = "http://127.0.0.1:8799";
-const CHIEF = { OMB_CHIEF_OF_STAFF: "1", OMB_COMPUTER_SELECTION: "1" };
+const CHIEF = { OMINI_CHIEF_OF_STAFF: "1", OMINI_COMPUTER_SELECTION: "1" };
 const gemini = toolSchemaProfile("gemini")!;
 type Stdio = Extract<AcpMcpServer, { command: string }>;
 
 const pairs = (record: Record<string, string>) => Object.entries(record).map(([name, value]) => ({ name, value }));
 const envOf = (server: AcpMcpServer) => ("command" in server ? Object.fromEntries(server.env.map(({ name, value }) => [name, value])) : {});
 const agents: Stdio = { name: "agents", command: process.execPath, args: [SPAWNED_PROXIES.agents],
-  env: pairs({ OMB_HARNESS_URL: HARNESS, OMB_COMMS_TOKEN: "comms", OMB_BOT_ID: "b1", OMB_THREAD_ID: "t1", ...CHIEF }) };
+  env: pairs({ OMINI_HARNESS_URL: HARNESS, OMINI_COMMS_TOKEN: "comms", OMINI_BOT_ID: "b1", OMINI_THREAD_ID: "t1", ...CHIEF }) };
 const harness = (kind: string): Stdio => ({ name: kind, command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, kind],
-  env: pairs({ OMB_HARNESS_URL: HARNESS, [`OMB_MCP_TOKEN_${kind.toUpperCase()}`]: `${kind}-capability`, [TOOL_SCHEMA_PROFILE_ENV]: "gemini" }) });
-const relay = (name: string, script: string): Stdio => ({ name, command: process.execPath, args: [script], env: pairs({ OMB_BOT_ID: "b1", [TOOL_SCHEMA_PROFILE_ENV]: "gemini" }) });
+  env: pairs({ OMINI_HARNESS_URL: HARNESS, [`OMINI_MCP_TOKEN_${kind.toUpperCase()}`]: `${kind}-capability`, [TOOL_SCHEMA_PROFILE_ENV]: "gemini" }) });
+const relay = (name: string, script: string): Stdio => ({ name, command: process.execPath, args: [script], env: pairs({ OMINI_BOT_ID: "b1", [TOOL_SCHEMA_PROFILE_ENV]: "gemini" }) });
 const composio = relay("composio", SPAWNED_PROXIES.connectors);
 const workspace = relay("workspace", SPAWNED_PROXIES.mcpGate);
 
@@ -137,7 +137,7 @@ describe("the session's tool budget over every server", () => {
     expect(envOf(planned[0]!)[TOOL_LIST_RECORD_ENV]).toBeUndefined();
   });
 
-  it("OMB_SESSION_TOOL_BUDGET=0 shares the budget among own servers only, as before, and leaves every relay alone", () => {
+  it("OMINI_SESSION_TOOL_BUDGET=0 shares the budget among own servers only, as before, and leaves every relay alone", () => {
     const recordsDir = mkdtempSync(join(tmpdir(), "stb-"));
     const { planned } = plan(session, recordsDir, { [SESSION_TOOL_BUDGET_ENV]: "0" });
     expect(planned).toEqual(withSessionToolShares(session, ANTIGRAVITY_CLI_TOOL_BUDGET, () => {}));
@@ -148,7 +148,7 @@ describe("the session's tool budget over every server", () => {
     const notes: Stdio = { name: "notes", command: "npx", args: ["notes-mcp"], env: [] };
     const { planned, logged } = plan([agents, notes], mkdtempSync(join(tmpdir(), "stb-")));
     expect(planned[1]).toBe(notes);
-    expect(logged).toContain(`[mcp] notes: not relayed by OpenMausBot, so not fitted to the session's tool budget (${UNKNOWN_LIST_RESERVE} bytes set aside each)`);
+    expect(logged).toContain(`[mcp] notes: not relayed by OminiBot, so not fitted to the session's tool budget (${UNKNOWN_LIST_RESERVE} bytes set aside each)`);
   });
 
   it("names the recorded tools the CLI refuses for their name, whatever their size", () => {
@@ -159,7 +159,7 @@ describe("the session's tool budget over every server", () => {
     expect(logged).toContain(`[mcp] composio: the engine refuses 1 tool(s) whose name as mcp_composio_<tool> is over 64 characters or not [a-zA-Z0-9_-]: ${long.name}`);
   });
 
-  it("reaches the relays by stdio and own servers by URL or stdio alike, OMB_OWN_MCP_HTTP=0 included", () => {
+  it("reaches the relays by stdio and own servers by URL or stdio alike, OMINI_OWN_MCP_HTTP=0 included", () => {
     const init = { agentInfo: { name: "Antigravity ACP Server" } };
     for (const transport of ["advertised", "stdio"] as const) {
       const sent = acpSessionMcpServers(session, transport, init, antigravityCliTakesHttpMcp, antigravityCliToolBudget);
@@ -183,9 +183,9 @@ describe("the session's tool budget over every server", () => {
       threadId: "t1", text: "x", toolScope: { allow: ["mcp:agents:*", "mcp:browser:*", "mcp:data:*", "mcp:composio:*", "native:*"] },
       integrations: {
         agents: { command: process.execPath, args: [SPAWNED_PROXIES.agents], env: { ...envOf(agents) } },
-        browser: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "browser"], env: { OMB_HARNESS_URL: HARNESS, OMB_MCP_TOKEN_BROWSER: "b" } },
-        data: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "data"], env: { OMB_HARNESS_URL: HARNESS, OMB_MCP_TOKEN_DATA: "d" } },
-        composio: { command: process.execPath, args: [SPAWNED_PROXIES.connectors], env: { OMB_BOT_ID: "b1" } },
+        browser: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "browser"], env: { OMINI_HARNESS_URL: HARNESS, OMINI_MCP_TOKEN_BROWSER: "b" } },
+        data: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "data"], env: { OMINI_HARNESS_URL: HARNESS, OMINI_MCP_TOKEN_DATA: "d" } },
+        composio: { command: process.execPath, args: [SPAWNED_PROXIES.connectors], env: { OMINI_BOT_ID: "b1" } },
       },
     } as SendTurnInput;
     const built = acpMcpServers(turn, { engine: "antigravityAgent" });

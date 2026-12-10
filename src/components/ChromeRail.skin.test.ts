@@ -44,10 +44,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   worn = null;
   onSkin = null;
-  (window as { ogb?: unknown }).ogb = { rail: { onSkin: (cb: (skin: string) => void) => { onSkin = cb; } } };
+  (window as { omini?: unknown }).omini = { rail: { onSkin: (cb: (skin: string) => void) => { onSkin = cb; } } };
 });
 
-afterEach(() => { delete (window as { ogb?: unknown }).ogb; document.body.innerHTML = ""; });
+afterEach(() => { delete (window as { omini?: unknown }).omini; document.body.innerHTML = ""; });
 
 it("wears the skin of the page beside it while no theme is worn", async () => {
   const told = await rail();

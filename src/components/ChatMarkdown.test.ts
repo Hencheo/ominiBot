@@ -567,37 +567,37 @@ describe("#Title thread links in markdown", () => {
   });
 
   it("renders a sent canonical link as a chip that opens the thread", () => {
-    const markup = render("done in [QA PR 245](openmausbot://thread/qa-245?bot=scout) today");
+    const markup = render("done in [QA PR 245](ominibot://thread/qa-245?bot=scout) today");
     expect(markup).toContain('<button type="button" data-thread-link="qa-245"');
     expect(markup).toContain(">QA PR 245</button>");
-    expect(markup).not.toContain('href="openmausbot://');
+    expect(markup).not.toContain('href="ominibot://');
   });
 
   it("keeps a dead thread link as plain text, never an external anchor", () => {
-    const markup = render("see [Gone](openmausbot://thread/dead?bot=scout)");
+    const markup = render("see [Gone](ominibot://thread/dead?bot=scout)");
     expect(markup).toContain(">Gone<");
     expect(markup).not.toContain("data-thread-link");
-    expect(markup).not.toContain('href="openmausbot://');
+    expect(markup).not.toContain('href="ominibot://');
     expect(markup).not.toContain('target="_blank"');
   });
 });
 
 describe("a Use my Mac link in an older bot message", () => {
-  const text = "To let me use your apps, press [Use my Mac](openmausbot://use-my-computer).";
+  const text = "To let me use your apps, press [Use my Mac](ominibot://use-my-computer).";
 
   it("is plain text everywhere, even in this app with an older Cloud's bridge: this computer is lent by itself", () => {
     const offer = vi.fn(async () => {});
-    window.ogb = { platform: "darwin", cloudLending: { open: async () => {}, offer } } as unknown as typeof window.ogb;
+    window.omini = { platform: "darwin", cloudLending: { open: async () => {}, offer } } as unknown as typeof window.omini;
     try {
       const markup = renderToStaticMarkup(createElement(ChatMarkdown, { text }));
       expect(markup).toContain(">Use my Mac<");
       expect(markup).not.toContain("<button");
-      expect(markup).not.toContain('href="openmausbot://');
+      expect(markup).not.toContain('href="ominibot://');
       expect(offer).not.toHaveBeenCalled();
     } finally {
-      delete window.ogb;
+      delete window.omini;
     }
-    expect(chatUrlTransform("openmausbot://use-my-computer")).toBe("openmausbot://use-my-computer");
+    expect(chatUrlTransform("ominibot://use-my-computer")).toBe("ominibot://use-my-computer");
   });
 });
 
@@ -674,7 +674,7 @@ describe("a bot's link to a page it published", () => {
 
   it("in the desktop app, opens like the card's Open: in the bot's browser panel, never as a message", async () => {
     const openExternal = vi.fn(async () => {});
-    window.ogb = { platform: "darwin", openExternal } as unknown as typeof window.ogb;
+    window.omini = { platform: "darwin", openExternal } as unknown as typeof window.omini;
     const dispatch = vi.fn();
     try {
       const state = { ...initialState, selectedId: "pepper", bots: [{ id: "pepper" }], config: { features: { browser: true }, browserEngine: { kind: "engine" } } };
@@ -683,7 +683,7 @@ describe("a bot's link to a page it published", () => {
       expect(dispatch.mock.calls).toEqual([[{ type: "toggleComputer", open: true }]]);
       expect(openExternal).not.toHaveBeenCalled();
     } finally {
-      delete window.ogb;
+      delete window.omini;
     }
   });
 
@@ -704,7 +704,7 @@ describe("Markdown image metadata", () => {
     expect(markdownImageName("https://example.test/random.png", "Final render")).toBe("Final render");
     expect(markdownImageName("https://example.test/output/Launch%20art.webp")).toBe("Launch art.webp");
     expect(markdownImageName("")).toBe("Image");
-    expect(markdownImageName("C:\\Users\\Maus\\chart.png")).toBe("chart.png");
+    expect(markdownImageName("C:\\Users\\Omini\\chart.png")).toBe("chart.png");
   });
 
   it("only offers an external action for HTTP sources", () => {
@@ -728,7 +728,7 @@ describe("message-scoped file targets", () => {
     expect(localFilePath("file://server/share/report.pdf")).toBe("//server/share/report.pdf");
     expect(localFilePath("//cdn.example.test/report.pdf")).toBeNull();
     expect(localFilePath("/C:/posix/report.pdf")).toBe("/C:/posix/report.pdf");
-    expect(localFilePath("file:///C:/Users/Maus/report.pdf")).toBe("C:/Users/Maus/report.pdf");
+    expect(localFilePath("file:///C:/Users/Omini/report.pdf")).toBe("C:/Users/Omini/report.pdf");
     expect(localFilePath("https://example.test/report.pdf")).toBeNull();
     expect(localFilePath("#section")).toBeNull();
     expect(localFilePath("javascript:alert(1)")).toBeNull();
@@ -736,9 +736,9 @@ describe("message-scoped file targets", () => {
 
   it("preserves supported local file spellings without widening unsafe protocols", () => {
     expect(chatUrlTransform("file:///Users/milind/report.md")).toBe("file:///Users/milind/report.md");
-    expect(chatUrlTransform("C:/Users/Maus/report.md")).toBe("C:/Users/Maus/report.md");
+    expect(chatUrlTransform("C:/Users/Omini/report.md")).toBe("C:/Users/Omini/report.md");
     expect(chatUrlTransform("\\\\server\\share\\report.md")).toBe("\\\\server\\share\\report.md");
-    expect(chatUrlTransform("C:%5CUsers%5CMaus%5Crelease%20notes.md")).toBe("C:\\Users\\Maus\\release%20notes.md");
+    expect(chatUrlTransform("C:%5CUsers%5COmini%5Crelease%20notes.md")).toBe("C:\\Users\\Omini\\release%20notes.md");
     expect(chatUrlTransform("javascript:alert(1)")).toBe("");
     expect(chatUrlTransform("https://example.test/report.md")).toBe("https://example.test/report.md");
   });
@@ -767,12 +767,12 @@ describe("ChatMarkdown attachments", () => {
 
   it("keeps host paths private while routing them through the scoped file handler", () => {
     const html = renderToStaticMarkup(createElement(ChatMarkdown, {
-      text: "[macOS](file:///Users/milind/report.md) [Windows](C:/Users/Maus/report.md)",
+      text: "[macOS](file:///Users/milind/report.md) [Windows](C:/Users/Omini/report.md)",
       message: { threadId: "thread-1", messageId: "message-1" },
     }));
     expect(html).toContain('title="Preview: report.md"');
     expect(html).not.toContain("/Users/milind/report.md");
-    expect(html).not.toContain("C:/Users/Maus/report.md");
+    expect(html).not.toContain("C:/Users/Omini/report.md");
   });
 
   it("says an image with no source is unavailable in the person's language", () => {
@@ -809,14 +809,14 @@ describe("ChatMarkdown attachments", () => {
     const preview = vi.spyOn(AttachmentPreview, "MarkdownImagePreview");
     try {
       const html = renderToStaticMarkup(createElement(ChatMarkdown, {
-        text: "[Report](C:\\Users\\Maus\\.openmausbot\\report.md)\n\n![Chart](C:\\Users\\Maus\\.openmausbot\\chart.png)",
+        text: "[Report](C:\\Users\\Omini\\.ominibot\\report.md)\n\n![Chart](C:\\Users\\Omini\\.ominibot\\chart.png)",
         message: { threadId: "thread-1", messageId: "message-1" },
       }));
       expect(html).toContain('title="Preview: report.md"');
       expect(html).not.toContain('href=""');
       expect(html).not.toContain("Image unavailable");
-      expect(save.mock.calls[0]?.[0]).toBe("C:\\Users\\Maus\\.openmausbot\\report.md");
-      expect(preview.mock.calls[0]?.[0].filePath).toBe("C:\\Users\\Maus\\.openmausbot\\chart.png");
+      expect(save.mock.calls[0]?.[0]).toBe("C:\\Users\\Omini\\.ominibot\\report.md");
+      expect(preview.mock.calls[0]?.[0].filePath).toBe("C:\\Users\\Omini\\.ominibot\\chart.png");
     } finally {
       save.mockRestore();
       preview.mockRestore();
@@ -824,8 +824,8 @@ describe("ChatMarkdown attachments", () => {
   });
 
   it("names a linked page by its real file name, not its percent-encoded spelling", () => {
-    const filePath = String.raw`C:\Users\Maus\Downloads\2026 AI视频分析报告.html`;
-    for (const text of [`[报告](<${filePath}>)`, "已保存到 `" + filePath + "`", "[报告](file:///C:/Users/Maus/Downloads/2026%20AI%E8%A7%86%E9%A2%91%E5%88%86%E6%9E%90%E6%8A%A5%E5%91%8A.html)"]) {
+    const filePath = String.raw`C:\Users\Omini\Downloads\2026 AI视频分析报告.html`;
+    for (const text of [`[报告](<${filePath}>)`, "已保存到 `" + filePath + "`", "[报告](file:///C:/Users/Omini/Downloads/2026%20AI%E8%A7%86%E9%A2%91%E5%88%86%E6%9E%90%E6%8A%A5%E5%91%8A.html)"]) {
       const html = renderToStaticMarkup(createElement(ChatMarkdown, { text, message: { threadId: "thread-1", messageId: "message-1" } }));
       expect(html).toContain('title="Preview page: 2026 AI视频分析报告.html"');
       expect(html).toContain('aria-label="Save a copy of 2026 AI视频分析报告.html"');
@@ -835,7 +835,7 @@ describe("ChatMarkdown attachments", () => {
 
   it("decodes a linked name once: a literal %25 in a file:// link stays as written", () => {
     const html = renderToStaticMarkup(createElement(ChatMarkdown, {
-      text: "[Report](file:///Users/maus/100%2541%20report.html)", message: { threadId: "thread-1", messageId: "message-1" },
+      text: "[Report](file:///Users/omini/100%2541%20report.html)", message: { threadId: "thread-1", messageId: "message-1" },
     }));
     expect(html).toContain('title="Preview page: 100%41 report.html"');
   });
@@ -863,7 +863,7 @@ describe("ChatMarkdown attachments", () => {
 
   it("preserves dollar signs in Windows file destinations", () => {
     const save = vi.spyOn(AttachmentPreview, "useLocalFileSave");
-    const filePath = "C:\\Users\\Maus\\R$5\\receipt.pdf";
+    const filePath = "C:\\Users\\Omini\\R$5\\receipt.pdf";
     try {
       renderToStaticMarkup(createElement(ChatMarkdown, {
         text: `[Receipt](${filePath})`, message: { threadId: "thread-1", messageId: "message-1" },
@@ -876,9 +876,9 @@ describe("ChatMarkdown attachments", () => {
 
   it("links a path written as plain text, and the server authorizes the very path the link asks for", () => {
     const cases: Array<[string, string]> = [
-      ["I saved the report to /Users/maus/reports/q3.md, have a look.", "/Users/maus/reports/q3.md"],
-      ["It's in `/Users/maus/My Reports/q3 final.md`.", "/Users/maus/My Reports/q3 final.md"],
-      [String.raw`Written to C:\Users\Maus\.openmausbot\report.md.`, String.raw`C:\Users\Maus\.openmausbot\report.md`],
+      ["I saved the report to /Users/omini/reports/q3.md, have a look.", "/Users/omini/reports/q3.md"],
+      ["It's in `/Users/omini/My Reports/q3 final.md`.", "/Users/omini/My Reports/q3 final.md"],
+      [String.raw`Written to C:\Users\Omini\.ominibot\report.md.`, String.raw`C:\Users\Omini\.ominibot\report.md`],
       [String.raw`It's on \\fileserver\team\plans\roadmap.docx now.`, String.raw`\\fileserver\team\plans\roadmap.docx`],
       [String.raw`Saved /tmp/out/my\_notes.md`, "/tmp/out/my_notes.md"],
     ];
@@ -898,7 +898,7 @@ describe("ChatMarkdown attachments", () => {
 
   it("does not authorize a path the message never rendered as a link", () => {
     expect(messageReferencesFile("Use and/or here, or /etc alone.", "/etc")).toBe(false);
-    expect(messageReferencesFile("```\ncat /Users/maus/notes.md\n```", "/Users/maus/notes.md")).toBe(false);
+    expect(messageReferencesFile("```\ncat /Users/omini/notes.md\n```", "/Users/omini/notes.md")).toBe(false);
     expect(messageReferencesFile(String.raw`On \\fileserver\team\a.md`, String.raw`\fileserver\team\a.md`.slice(1))).toBe(false);
   });
 
@@ -941,7 +941,7 @@ describe("ChatMarkdown attachments", () => {
   });
 
   describe("a file link outside the conversation's workspace", () => {
-    const filePath = "C:\\Users\\Maus\\_draft\\ollama-gen.js";
+    const filePath = "C:\\Users\\Omini\\_draft\\ollama-gen.js";
     const render = (
       outsideWorkspace: boolean,
       href = filePath,
@@ -971,7 +971,7 @@ describe("ChatMarkdown attachments", () => {
     const revealInFolder = vi.fn(async () => "shown" as const);
 
     it("reveals the host path on the first click in the local desktop app when the probe already refused it", () => {
-      vi.stubGlobal("window", { ogb: { revealInFolder, remoteClient: { active: false } } });
+      vi.stubGlobal("window", { omini: { revealInFolder, remoteClient: { active: false } } });
       try {
         const html = render(false, filePath, true);
         expect(html).not.toContain("This file is outside this chat&#x27;s working folder, so it can&#x27;t be saved from here");
@@ -985,21 +985,21 @@ describe("ChatMarkdown attachments", () => {
     });
 
     it("shows the full path as selectable text to a remote client instead", () => {
-      vi.stubGlobal("window", { ogb: { revealInFolder, remoteClient: { active: true } } });
+      vi.stubGlobal("window", { omini: { revealInFolder, remoteClient: { active: true } } });
       try {
         const html = render(true, filePath, null);
         expect(html).not.toContain('title="Show in folder"');
-        expect(html).toMatch(/<code[^>]*select-all[^>]*>C:\\Users\\Maus\\_draft\\ollama-gen\.js<\/code>/);
+        expect(html).toMatch(/<code[^>]*select-all[^>]*>C:\\Users\\Omini\\_draft\\ollama-gen\.js<\/code>/);
       } finally {
         vi.unstubAllGlobals();
       }
     });
 
     it("does not offer a retry for a refusal that happens on every try", () => {
-      vi.stubGlobal("window", { ogb: { revealInFolder, remoteClient: { active: false } } });
+      vi.stubGlobal("window", { omini: { revealInFolder, remoteClient: { active: false } } });
       try {
         expect(render(false, filePath, true)).not.toContain("lucide-rotate-ccw");
-        expect(render(false, "file:///Users/maus/Desktop/designs/Posts/2026-10-08_News", true)).not.toContain("lucide-rotate-ccw");
+        expect(render(false, "file:///Users/omini/Desktop/designs/Posts/2026-10-08_News", true)).not.toContain("lucide-rotate-ccw");
         expect(render(false, filePath, false, true)).toContain("lucide-rotate-ccw");
       } finally {
         vi.unstubAllGlobals();
@@ -1051,9 +1051,9 @@ describe("ChatMarkdown attachments", () => {
       it("asks the desktop app to show the real folder", async () => {
         const save = outsideSave();
         const probe = vi.spyOn(OutsideWorkspaceProbe, "useMessageFileOutsideWorkspace").mockReturnValue(true);
-        const ogb = (window as { ogb?: unknown }).ogb;
+        const omini = (window as { omini?: unknown }).omini;
         const reveal = vi.fn(async () => "shown" as const);
-        (window as { ogb?: unknown }).ogb = { revealInFolder: reveal, remoteClient: { active: false } };
+        (window as { omini?: unknown }).omini = { revealInFolder: reveal, remoteClient: { active: false } };
         vi.spyOn(AttachmentPreview, "useLocalFileSave").mockReturnValue({
           state: "idle", reason: "", savedTo: "", outsideWorkspace: false, canOpenOutside: false, retryable: false, folder: null,
           save: vi.fn(async () => undefined),
@@ -1069,7 +1069,7 @@ describe("ChatMarkdown attachments", () => {
         } finally {
           await act(async () => root.unmount());
           host.remove();
-          (window as { ogb?: unknown }).ogb = ogb;
+          (window as { omini?: unknown }).omini = omini;
           save.mockRestore();
           probe.mockRestore();
         }
@@ -1077,7 +1077,7 @@ describe("ChatMarkdown attachments", () => {
     });
 
     it("leaves other failures alone", () => {
-      vi.stubGlobal("window", { ogb: { revealInFolder, remoteClient: { active: false } } });
+      vi.stubGlobal("window", { omini: { revealInFolder, remoteClient: { active: false } } });
       const probe = vi.spyOn(OutsideWorkspaceProbe, "useMessageFileOutsideWorkspace").mockReturnValue(false);
       const save = vi.spyOn(AttachmentPreview, "useLocalFileSave").mockReturnValue({
         state: "failed",
@@ -1104,7 +1104,7 @@ describe("ChatMarkdown attachments", () => {
     });
 
     it("keeps Save this file available when revealOnClick is true and the server sets canOpenOutside", () => {
-      vi.stubGlobal("window", { ogb: { revealInFolder, remoteClient: { active: false } } });
+      vi.stubGlobal("window", { omini: { revealInFolder, remoteClient: { active: false } } });
       const probe = vi.spyOn(OutsideWorkspaceProbe, "useMessageFileOutsideWorkspace").mockReturnValue(true);
       const save = vi.spyOn(AttachmentPreview, "useLocalFileSave").mockReturnValue({
         state: "failed",
@@ -1118,7 +1118,7 @@ describe("ChatMarkdown attachments", () => {
       });
       try {
         const html = renderToStaticMarkup(createElement(ChatMarkdown, {
-          text: "[report.html](C:\\Users\\Maus\\_draft\\report.html)", message: { threadId: "thread-1", messageId: "message-1" },
+          text: "[report.html](C:\\Users\\Omini\\_draft\\report.html)", message: { threadId: "thread-1", messageId: "message-1" },
         }));
         expect(html).toContain("Save this file");
         expect(html).toContain("This file is outside this chat&#x27;s working folder, so it can&#x27;t be saved from here");
@@ -1386,7 +1386,7 @@ describe("bidi: message content carries its own direction", () => {
   it("goes with the script that has more words, so an Arabic answer opening on a Latin name stays right-to-left", () => {
     expect(textDirection("Chrome 158 هو الإصدار الأحدث من المتصفح")).toBe("rtl");
     expect(textDirection("Node.js بيئة تشغيل لجافاسكريبت على الخادم")).toBe("rtl");
-    expect(textDirection("OpenMausBot v0.1.169 صدر في 2026-11-18 مع إصلاحات كثيرة")).toBe("rtl");
+    expect(textDirection("OminiBot v0.1.169 صدر في 2026-11-18 مع إصلاحات كثيرة")).toBe("rtl");
     expect(textDirection("The Arabic word مرحبا means hello")).toBe("ltr");
     expect(textDirection("שלום is how you say hello in Hebrew, among other things")).toBe("ltr");
   });
@@ -1555,7 +1555,7 @@ describe("bidi: message content carries its own direction", () => {
     expect(labelled).toContain('dir="auto"');
 
     const path = renderToStaticMarkup(createElement(ChatMarkdown, {
-      text: `${ARABIC} [report](/Users/maus/out/report.md) ${ARABIC}`,
+      text: `${ARABIC} [report](/Users/omini/out/report.md) ${ARABIC}`,
       message: { threadId: "thread-1", messageId: "message-1" },
     }));
     expect(path).toContain('<span dir="ltr"');

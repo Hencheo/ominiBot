@@ -1,15 +1,15 @@
-/** How this CLI was started, so every command it prints can be pasted as is: `npx openmausbot`, `pnpm omb` in a
- * checkout, the Docker image's `docker compose exec omb openmausbot` (OMB_CLI_PREFIX), or plain `openmausbot`. */
+/** How this CLI was started, so every command it prints can be pasted as is: `npx ominibot`, `pnpm omini` in a
+ * checkout, the Docker image's `docker compose exec omini ominibot` (OMINI_CLI_PREFIX), or plain `ominibot`. */
 export function cliPrefix(env: NodeJS.ProcessEnv = process.env, script = process.argv[1] ?? ""): string {
-  const fixed = env.OMB_CLI_PREFIX?.trim();
+  const fixed = env.OMINI_CLI_PREFIX?.trim();
   if (fixed) return fixed;
-  if (env.npm_lifecycle_event === "omb") return "pnpm omb";
+  if (env.npm_lifecycle_event === "omini") return "pnpm omini";
   // npm 7+ runs an `npx` package from its cache's `_npx` folder (npm_command=exec alone also marks `npx vitest`).
-  if (/[\\/]_npx[\\/]/.test(script)) return "npx openmausbot";
-  return "openmausbot";
+  if (/[\\/]_npx[\\/]/.test(script)) return "npx ominibot";
+  return "ominibot";
 }
 
-/** `openmausbot <rest>` the way this CLI was started. */
+/** `ominibot <rest>` the way this CLI was started. */
 export function cliCommand(rest: string, env?: NodeJS.ProcessEnv, script?: string): string {
   return `${cliPrefix(env, script)} ${rest}`;
 }

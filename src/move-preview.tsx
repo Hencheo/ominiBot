@@ -21,7 +21,7 @@ const bots = [{ id: "dev", name: "Dev Helper" }, { id: "notes", name: "Release N
 // work to a bot that stays: everything the step can say.
 const facts = { folder: "/Volumes/Work/shop-app", folders: 1, engine: "Ollama", tools: ["git"], skills: ["standup-notes"], hidden: ["~/.claude"], teammates: ["Release Notes"] };
 const lending = { paused: false, folderLent: false, terminal: false };
-Object.assign(window, { ogb: {
+Object.assign(window, { omini: {
   cloudSendPage: {
     botMoveState: async () => ({ available: true, moving: [] }),
     botChoices: async () => ({ bots }),

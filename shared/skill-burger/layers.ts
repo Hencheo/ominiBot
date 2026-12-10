@@ -83,7 +83,7 @@ const READ_WORDS = /^(?:batch |bulk )?(?:get|list|fetch|search|read|find|query|l
 const APP_SLUG = /^[A-Z][A-Z0-9]*_[A-Z0-9_]+$/;
 const TWO_WORD_APPS = new Set(["MICROSOFT_TEAMS", "GOOGLE_DRIVE", "GOOGLE_DOCS", "GOOGLE_SHEETS", "GOOGLE_CALENDAR", "ZOHO_MAIL", "ZOHO_CRM"]);
 /** The app's own servers: coordination, computers, memory. Never a layer. */
-const OWN_SERVERS = new Set(["agents", "phone", "device", "dweb", "ogb", "data", "memory", "permission"]);
+const OWN_SERVERS = new Set(["agents", "phone", "device", "dweb", "omini", "data", "memory", "permission"]);
 /** A desktop the bot drives: its cloud computer, or the person's own computer. */
 const COMPUTER_SERVERS: Record<string, LayerWhere> = { computer: "vm", localComputer: "yourComputer" };
 /** Looking at a desktop changes nothing: never a layer. */

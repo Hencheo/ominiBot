@@ -69,7 +69,7 @@ export function CookieImportDialog({ open, botId, botName, threadId, site: initi
     setResult(null);
     // The site the page showed when the person opened this, not wherever the bot browses on to meanwhile.
     setSite(opening.current);
-    void (window.ogb?.browserCookies?.sources() ?? Promise.resolve([])).then((found) => {
+    void (window.omini?.browserCookies?.sources() ?? Promise.resolve([])).then((found) => {
       if (!live) return;
       setSources(found);
       setSourceId(found[0]?.id ?? "");
@@ -84,7 +84,7 @@ export function CookieImportDialog({ open, botId, botName, threadId, site: initi
   const ready = Boolean(source && profile && shownSite) && !busy;
 
   const start = async () => {
-    const bridge = window.ogb?.browserCookies;
+    const bridge = window.omini?.browserCookies;
     if (!bridge || !source || !profile) return;
     setBusy(true);
     setResult(null);

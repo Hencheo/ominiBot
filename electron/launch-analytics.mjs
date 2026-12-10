@@ -39,7 +39,7 @@ function atLeast(version, minimum) {
  */
 export function launchAnalyticsAllowed({ choice, firstLaunch, lastVersion, packaged, env }) {
   return false; // avaliacao: telemetria desligada
-  if (!packaged || env.OMB_SMOKE_TEST === "1" || env.CI) return false;
+  if (!packaged || env.OMINI_SMOKE_TEST === "1" || env.CI) return false;
   if (choice === true) return true;
   if (choice !== null) return false;
   return firstLaunch || atLeast(lastVersion, OPT_OUT_KEPT_SINCE);

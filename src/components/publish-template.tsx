@@ -36,7 +36,7 @@ export function usePublishChoices(): (bot: Pick<Bot, "id" | "name" | "yourAccess
   const repo = useRepoPublishOffered();
   return (bot) => {
     if (bot.yourAccess === "view") return [];
-    const desktop = Boolean(window.ogb?.pickFolder) && window.ogb?.remoteClient?.active !== true;
+    const desktop = Boolean(window.omini?.pickFolder) && window.omini?.remoteClient?.active !== true;
     const choices: Array<Omit<PublishChoice, "onSelect">> = [
       { key: "community", label: t("template.publishToCommunity"), icon: <Globe size={16} /> },
       ...(repo ? [{ key: "repo" as const, label: t("template.publishToRepo"), icon: <Github size={16} /> }] : []),

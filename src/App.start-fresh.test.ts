@@ -48,13 +48,13 @@ beforeEach(() => {
   dispatched = [];
   fetched = vi.fn(async () => new Response("{}", { status: 200, headers: { "content-type": "application/json" } }));
   vi.stubGlobal("fetch", fetched);
-  (window as { ogb?: unknown }).ogb = { environments: { onOpenSettings: () => () => {} } };
+  (window as { omini?: unknown }).omini = { environments: { onOpenSettings: () => () => {} } };
   render();
 });
 afterEach(() => {
   root.unmount();
   container.remove();
-  delete (window as { ogb?: unknown }).ogb;
+  delete (window as { omini?: unknown }).omini;
   vi.unstubAllGlobals();
 });
 

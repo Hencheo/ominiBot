@@ -62,7 +62,7 @@ beforeEach(() => {
   fixture.activeView = null;
   fixture.webPanelId = null;
   setWebPanels([]);
-  Object.assign(window, { ogb: { workspaces: { state: async () => ({ local: true, name: "This computer" }), onChanged: () => () => {}, menu: async () => {} } } });
+  Object.assign(window, { omini: { workspaces: { state: async () => ({ local: true, name: "This computer" }), onChanged: () => () => {}, menu: async () => {} } } });
 });
 
 afterEach(async () => {
@@ -72,7 +72,7 @@ afterEach(async () => {
   restoreLayout?.();
   restoreLayout = null;
   setWebPanels([]);
-  delete (window as { ogb?: unknown }).ogb;
+  delete (window as { omini?: unknown }).omini;
 });
 
 async function mount(element: ReturnType<typeof createElement>) {
@@ -121,7 +121,7 @@ describe("pinned pages in the window's top bar", () => {
     layout(1400, 1200, 104, 300);
     let answer: (place: unknown) => void = () => {};
     const pending = new Promise((resolve) => { answer = resolve; });
-    Object.assign(window, { ogb: { workspaces: { state: () => pending, onChanged: () => () => {}, menu: async () => {} } } });
+    Object.assign(window, { omini: { workspaces: { state: () => pending, onChanged: () => () => {}, menu: async () => {} } } });
     await mount(createElement(WindowFrameBar));
     expect(host.querySelector("[data-frame-bar-page]"), "no place name yet: the names fit").toBeTruthy();
     await act(async () => { answer({ local: true, name: "This computer" }); await pending; });

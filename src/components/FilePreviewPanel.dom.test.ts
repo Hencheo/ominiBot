@@ -36,7 +36,7 @@ afterEach(async () => {
   await act(async () => { closeFilePreview(); closeAppPreview(); root.unmount(); });
   host.remove();
   vi.unstubAllGlobals();
-  Reflect.deleteProperty(window, "ogb");
+  Reflect.deleteProperty(window, "omini");
 });
 
 /** A conversation with one Markdown file in a reply, and the shell's pane beside it; `inPanel` draws the chip in a
@@ -163,7 +163,7 @@ describe("a file opened from the chat on a wide window", () => {
     const fetch = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({ error: "the linked file is outside this conversation's workspace", code: "outside_workspace" }), { status: 403, headers: { "content-type": "application/json" } }));
     const revealInFolder = vi.fn(async () => "shown");
     vi.stubGlobal("fetch", fetch);
-    Object.assign(window, { ogb: { revealInFolder } });
+    Object.assign(window, { omini: { revealInFolder } });
     await act(async () => root.render(createElement(Fragment, null,
       createElement("main", { "data-look": "chat" }, createElement(ChatMarkdown, { text: "Report: [Q3 report.md](/workspace/finance/Q3%20report.md)", message })),
       createElement(FilePreviewPanel, { threadId: "t1" }),
@@ -229,7 +229,7 @@ describe("a text file a bot links in a reply", () => {
   it("still shows one outside the chat's folder in its folder on the desktop app", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "the linked file is outside this conversation's workspace", code: "outside_workspace" }), { status: 403, headers: { "content-type": "application/json" } })));
     const revealInFolder = vi.fn(async () => "shown");
-    Object.assign(window, { ogb: { revealInFolder } });
+    Object.assign(window, { omini: { revealInFolder } });
     await renderReply("Log: [run.log](/var/log/run.log)");
     const show = await vi.waitFor(() => {
       const button = host.querySelector<HTMLButtonElement>("main button[title='Show in folder']");

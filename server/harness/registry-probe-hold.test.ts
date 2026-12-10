@@ -40,7 +40,7 @@ async function engine(answer: ProviderSnapshot, options: Options = {}, more: Fak
 }
 
 function statusFile(): string {
-  const dir = mkdtempSync(join(tmpdir(), "omb-probe-hold-"));
+  const dir = mkdtempSync(join(tmpdir(), "omini-probe-hold-"));
   scratch.push(dir);
   return join(dir, "providers", "engine-status.json");
 }

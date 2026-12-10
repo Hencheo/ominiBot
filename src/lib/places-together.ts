@@ -14,7 +14,7 @@ export function matchingRows(rows: readonly PlaceBotRow[], query: string): Place
   return wanted ? rows.filter((row) => row.name.toLowerCase().includes(wanted) || (row.title ?? "").toLowerCase().includes(wanted)) : [...rows];
 }
 
-const bridge = () => (typeof window === "undefined" || window.ogb?.remoteClient?.active ? undefined : window.ogb?.placesTogether);
+const bridge = () => (typeof window === "undefined" || window.omini?.remoteClient?.active ? undefined : window.omini?.placesTogether);
 
 let known: PlacesTogetherState | null = null;
 /** Main has answered at least once (or failed to): a notice waiting on it waits no longer. */

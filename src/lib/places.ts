@@ -12,7 +12,7 @@ let started = false;
 const listeners = new Set<(state: RailState) => void>();
 
 function bridge() {
-  const workspaces = typeof window === "undefined" || window.ogb?.remoteClient?.active ? undefined : window.ogb?.workspaces;
+  const workspaces = typeof window === "undefined" || window.omini?.remoteClient?.active ? undefined : window.omini?.workspaces;
   return workspaces?.places ? workspaces : undefined;
 }
 
@@ -113,7 +113,7 @@ export function computerName(place: Pick<RailPlace, "profile"> & Partial<Pick<Ra
   return place.profile && place.named && place.name ? place.name : t("rail.thisComputer");
 }
 
-export type WorkspaceState = Awaited<ReturnType<NonNullable<NonNullable<typeof window.ogb>["workspaces"]>["state"]>>;
+export type WorkspaceState = Awaited<ReturnType<NonNullable<NonNullable<typeof window.omini>["workspaces"]>["state"]>>;
 
 const CLOUD_HOME_NAME = "My Cloud";
 

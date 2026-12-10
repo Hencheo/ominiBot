@@ -22,8 +22,8 @@ export function GithubMark({ className = "size-10", plate = true }: { className?
   return <span aria-hidden="true" className={cn("flex shrink-0 items-center justify-center rounded-[8px] bg-raised text-ink", className)}>{mark}</span>;
 }
 
-const SOURCE: Record<"mausbot" | "token" | "cli", LocaleKey> = {
-  mausbot: "githubSignIn.source.mausbot",
+const SOURCE: Record<"ominibot" | "token" | "cli", LocaleKey> = {
+  ominibot: "githubSignIn.source.ominibot",
   cli: "githubSignIn.source.cli",
   token: "githubSignIn.source.token",
 };
@@ -85,7 +85,7 @@ function DeviceCode({ status }: { status: Extract<GithubSignInStatus, { state: "
   const open = (event: MouseEvent<HTMLAnchorElement>) => {
     copy();
     // The desktop app hands links to the person's browser; a browser or the phone's web view follows the link itself.
-    if (window.ogb && url) {
+    if (window.omini && url) {
       event.preventDefault();
       void openExternalLink(url);
     }
@@ -134,7 +134,7 @@ function SignedIn({ status }: { status: Extract<GithubSignInStatus, { state: "si
       </p>
       {status.source === "cli" && <p data-github-cli-reason className={NOTE}>{t("githubSignIn.cliReason")}</p>}
       <a href={githubManageUrl(status.source)} target="_blank" rel="noopener noreferrer" className={LINK}
-        onClick={(event) => { if (window.ogb) { event.preventDefault(); void openExternalLink(githubManageUrl(status.source)); } }}>
+        onClick={(event) => { if (window.omini) { event.preventDefault(); void openExternalLink(githubManageUrl(status.source)); } }}>
         {t("githubSignIn.manage")}
         <ExternalLink size={11} aria-hidden="true" />
       </a>
@@ -180,7 +180,7 @@ function TokenForm({ view, store }: { view: GithubSignInView; store: GithubSignI
           <p className="text-[12px] leading-4">
             <a href={GITHUB_NEW_TOKEN_URL} target="_blank" rel="noopener noreferrer"
               className="rounded-sm font-medium text-accent-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-              onClick={(event) => { if (window.ogb) { event.preventDefault(); void openExternalLink(GITHUB_NEW_TOKEN_URL); } }}>
+              onClick={(event) => { if (window.omini) { event.preventDefault(); void openExternalLink(GITHUB_NEW_TOKEN_URL); } }}>
               {t("githubSignIn.tokenCreate")}{"\u00a0"}
               <ExternalLink size={11} aria-hidden="true" className="inline-block align-[-1px]" />
             </a>

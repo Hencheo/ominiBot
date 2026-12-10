@@ -23,7 +23,7 @@ import { dispatchRoutes } from "./table.ts";
 const sonnet: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
 const servers: Server[] = [];
 const closers: Array<{ close(): void }> = [];
-const root = mkdtempSync(join(tmpdir(), "omb-local-app-rpc-"));
+const root = mkdtempSync(join(tmpdir(), "omini-local-app-rpc-"));
 const engine = createDataEngine({ botFolder: (botId) => join(root, "bots", botId), dataDir: join(root, "data") });
 
 beforeEach(() => rmSync(DATA_DIR, { recursive: true, force: true }));
@@ -87,10 +87,10 @@ describe("a saved app that reads its bot's data and keeps state", () => {
     expect(app.manifest).toEqual({ name: "Sales board", uses: ["data", "state"] });
     const doc = (await call("GET", `/api/local-apps/${app.id}/app`)).body;
     expect(doc).toMatchObject({ messageId, can: { data: true, state: true, message: true } });
-    const rows = await rpc(app, doc.messageId, "mausbot/data/query", { sql: "SELECT region, sum(amount) AS total FROM sales GROUP BY 1 ORDER BY 1" });
+    const rows = await rpc(app, doc.messageId, "ominibot/data/query", { sql: "SELECT region, sum(amount) AS total FROM sales GROUP BY 1 ORDER BY 1" });
     expect(rows).toMatchObject({ status: 200, body: { rows: [{ region: "north", total: 300 }, { region: "south", total: 250 }], truncated: false } });
-    expect(await rpc(app, doc.messageId, "mausbot/state/set", { key: "filter", value: { region: "north" } })).toEqual({ status: 200, body: {} });
-    expect(await rpc(app, doc.messageId, "mausbot/state/get", { key: "filter" })).toEqual({ status: 200, body: { value: { region: "north" } } });
+    expect(await rpc(app, doc.messageId, "ominibot/state/set", { key: "filter", value: { region: "north" } })).toEqual({ status: 200, body: {} });
+    expect(await rpc(app, doc.messageId, "ominibot/state/get", { key: "filter" })).toEqual({ status: 200, body: { value: { region: "north" } } });
   });
 
   it("keeps the declared abilities when the bot replaces the page without saying, and a page without them gets none", async () => {
@@ -115,8 +115,8 @@ describe("a saved app that reads its bot's data and keeps state", () => {
     store.deleteTask(bot.id, thread);
     expect((await call("GET", `/api/local-apps/${app.id}`)).body.app.chat).toBe(false);
     expect((await call("GET", `/api/local-apps/${app.id}/app`)).status).toBe(200);
-    expect((await rpc(app, messageId, "mausbot/data/query", { sql: "SELECT 1 AS one" })).status).toBe(404);
-    expect((await rpc(app, messageId, "mausbot/state/keys")).status).toBe(404);
+    expect((await rpc(app, messageId, "ominibot/data/query", { sql: "SELECT 1 AS one" })).status).toBe(404);
+    expect((await rpc(app, messageId, "ominibot/state/keys")).status).toBe(404);
   });
 
   it("carries the connector tools a page declared into its document and manifest", async () => {

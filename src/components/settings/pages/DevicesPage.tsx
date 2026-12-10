@@ -9,7 +9,7 @@ import { phoneRemovePath } from "@/lib/phones";
 import { useDevices } from "@/lib/use-devices";
 import type { CompanionState } from "@/lib/companion-types";
 import { api } from "@/state/api";
-import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { useStoreSelector } from "@/state/store-select";
 import { AddDevicePanel, lastInputWasKeys, withinPage, type AddKind } from "../../devices/AddDevicePanel";
 import { DevicesAttention, DevicesNotice, GroupSection, HereSection, networkNeedsPerson, type NetworkAction, type NetworkShare, type Opened } from "../../devices/DeviceRows";
 import { PhoneCodeInline } from "../../devices/CodeCard";
@@ -67,7 +67,6 @@ type Adding = { start: AddKind | null; from: string; keys: boolean; ask?: PairAs
 
 export function DevicesPage() {
   const { ctx, place, go, setSub, setHeaderAction, anchor } = useSettingsShell();
-  const dispatch = useStoreDispatch();
   const config = useStoreSelector((state) => state.config);
   const focus = useStoreSelector((state) => state.appSettingsPhonePairing);
   const { devices, companion: polled, phoneApps, loaded, refresh } = useDevices({ here: ctx.here, client: ctx.client, name: place.name, kind: place.kind });
@@ -170,7 +169,7 @@ export function DevicesPage() {
     openRowNow.current(server.id);
   }, [anchor, devices]);
   const networkAction = nextNetworkStep(network, { check: () => void check() },
-    { busy: c.busy, blocked: Boolean(blocked), platform: window.ogb?.platform });
+    { busy: c.busy, blocked: Boolean(blocked), platform: window.omini?.platform });
   const groups = groupByKind(devices, { all: true }).map((entry) => ({ ...entry, devices: needsFirst(entry.devices) }));
   const needing = groups.flatMap((entry) => entry.devices.filter(needsPerson));
   const networkNeeding = blocked ? null : network;
@@ -193,8 +192,8 @@ export function DevicesPage() {
     return () => setHeaderAction(null);
   }, [setHeaderAction, isAdding, addButton]);
 
-  const environments = ctx.here ? window.ogb?.environments : undefined;
-  const workspaces = ctx.here ? window.ogb?.workspaces : undefined;
+  const environments = ctx.here ? window.omini?.environments : undefined;
+  const workspaces = ctx.here ? window.omini?.workspaces : undefined;
 
   const act = async (device: Device, action: DeviceAction) => {
     setFailure(null);
@@ -284,7 +283,7 @@ export function DevicesPage() {
       tailnetAddress={companion?.tailnetShare?.origin ?? null} start={adding.start} viaKeys={adding.keys} onBack={leave} onConnected={refresh}
       phoneSteps={phoneSteps} advanced={ctx.advanced} setSub={setSub}
       canConnectServer={Boolean(workspaces?.add)} onCheck={() => void check()} checking={c.busy}
-      onGetCloud={workspaces?.add ? () => { setAdding(null); dispatch({ type: "toggleAppSettings", open: false }); void workspaces.add?.("cloud"); } : null} />;
+      onGetCloud={null} />;
   }
 
   const here = devices.find((device) => device.here)!;

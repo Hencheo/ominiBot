@@ -82,7 +82,7 @@ export async function copyText(content: string | Promise<string>): Promise<CopyR
   }
   if (!text.trim()) return "empty";
   try {
-    if (typeof window !== "undefined" && (await window.ogb?.copyText?.(text)) === true) return "copied";
+    if (typeof window !== "undefined" && (await window.omini?.copyText?.(text)) === true) return "copied";
   } catch {
   }
   return writeLegacy(text) ? "copied" : "failed";

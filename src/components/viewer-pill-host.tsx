@@ -42,12 +42,12 @@ export function usePaneHold(botId: string, threadId: string | null, enabled: boo
   const mine = useRef(false);
   const wasOpen = useRef(requestOpen);
   const set = useCallback((want: boolean) => {
-    const bridge = window.ogb?.browserPane;
+    const bridge = window.omini?.browserPane;
     if (!enabled || !bridge?.hold) return;
     void bridge.hold({ botId, threadId, held: want }).then((answer) => { mine.current = answer.held; setHeld(answer.held); }, () => { mine.current = false; setHeld(false); });
   }, [botId, threadId, enabled]);
   useEffect(() => () => {
-    if (mine.current) void window.ogb?.browserPane?.hold?.({ botId, threadId, held: false }).catch(() => undefined);
+    if (mine.current) void window.omini?.browserPane?.hold?.({ botId, threadId, held: false }).catch(() => undefined);
     mine.current = false;
   }, [botId, threadId]);
   // However the request ended (on the card, Skip, expiry, an answer in the chat, Connect), the bot gets its tab back.

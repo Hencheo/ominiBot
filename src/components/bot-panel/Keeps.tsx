@@ -1,4 +1,4 @@
-import { Brain, Calendar, Folder, Zap } from "lucide-react";
+import { Brain, Calendar, Folder, ShieldCheck, Zap } from "lucide-react";
 
 import { t } from "@/lib/i18n";
 import { useFeature } from "@/lib/use-feature";
@@ -33,6 +33,7 @@ export function BotKeeps({ bot, routines, onOpen }: { bot: Bot; routines: readon
         value={skills.loading ? undefined : skillsOn > 0 ? skillsOn : t("botPanel.none")}
         onClick={() => onOpen("skills")}
       />
+      <NavRow data-panel-page="rules" icon={ShieldCheck} title={t("botPanel.page.rules")} onClick={() => onOpen("rules")} />
       <NavRow
         data-panel-page="folder"
         icon={Folder}

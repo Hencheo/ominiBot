@@ -26,7 +26,7 @@ const RETRY_MS = [1_000, 2_000, 5_000, 15_000];
 /** A stream that never opened after this many tries: the conversation can't be kept live here, so it opens there. */
 const FIRST_TRIES = 3;
 
-const bridge = () => (typeof window === "undefined" || window.ogb?.remoteClient?.active ? undefined : window.ogb?.placesTogether);
+const bridge = () => (typeof window === "undefined" || window.omini?.remoteClient?.active ? undefined : window.omini?.placesTogether);
 
 /** The bots a fresh read of this page's own server keeps: the one My Cloud bot open in place is not its server's to list. */
 export function keptPlaceBots<T extends { id: string }>(bots: readonly T[]): T[] {

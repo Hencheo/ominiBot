@@ -95,7 +95,7 @@ export function noteCloudUnanswered() {
 
 /** The window's bridge on the Cloud's own page (absent in a browser, on another server, and in an app before it). */
 const ask = () => {
-  const operation = typeof window === "undefined" ? undefined : window.ogb?.home?.operation;
+  const operation = typeof window === "undefined" ? undefined : window.omini?.home?.operation;
   return typeof operation === "function" ? operation : null;
 };
 

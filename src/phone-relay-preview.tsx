@@ -23,7 +23,7 @@ await loadLocale(params.get("lang") ?? "en");
 
 const now = Date.now();
 const K = "BJiFmi3bzpQUayMJErl6eqt24mUOvHEUR6uzutPTHfundIgyZxs3bSzUMydGOfgbWdwQshIyzzlMWqxMkNHnmd0";
-const TOKEN = `omb_pair_${"Q".repeat(43)}`;
+const TOKEN = `omini_pair_${"Q".repeat(43)}`;
 const device = (id: string, name: string, extra: object) => ({ id, name, createdAt: now - 9e8, lastSeenAt: now - 60_000, cloudDesktopAccess: false, ...extra });
 let state: CompanionState = {
   enabled: true,
@@ -64,7 +64,7 @@ const bridge = {
   routes: (id: string, routes: "any" | "local") => answer({ devices: state.devices.map((each) => (each.id === id ? { ...each, routes } : each)) }),
 };
 const account = { state: async () => ({ available: true, status: "ready", email: "ada@example.com" }) };
-(globalThis as unknown as { ogb: unknown }).ogb = { companion: bridge, companionAccount: account };
+(globalThis as unknown as { omini: unknown }).omini = { companion: bridge, companionAccount: account };
 
 const link = phonePairingLink({ address: "192.168.1.20", port: 8810, token: TOKEN, code: e2eOn ? undefined : "482913", name: "Ada's MacBook",
   e2e: state.e2e?.descriptor });

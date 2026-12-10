@@ -15,7 +15,7 @@ export function siteOfAddress(address: string): string {
 
 /** Whether this app can import a sign-in for a bot here: the desktop app, with the server's import ready. */
 export function cookieImportAvailable(config: { browserEngine?: { cookieImport?: true } } | null | undefined): boolean {
-  return config?.browserEngine?.cookieImport === true && Boolean(window.ogb?.browserCookies);
+  return config?.browserEngine?.cookieImport === true && Boolean(window.omini?.browserCookies);
 }
 
 /** The sign-in import dialog, loaded the first time it opens. */

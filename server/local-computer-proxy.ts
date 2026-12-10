@@ -8,13 +8,13 @@ import { journalUrl } from "./saved-steps/journal-tap.ts";
 import { COMPUTER_HELPER_STOPPED } from "../shared/your-computer.ts";
 
 const {
-  OMB_CUA_COMMAND: command,
-  OMB_CUA_ARGS: encodedArgs,
-  OMB_CUA_PLATFORM: platform,
-  OMB_CONTROL_URL: url,
-  OMB_CONTROL_TOKEN: token,
-  OMB_COMPUTER_JOURNAL: journal,
-  OMB_HOST_FILES: hostFiles,
+  OMINI_CUA_COMMAND: command,
+  OMINI_CUA_ARGS: encodedArgs,
+  OMINI_CUA_PLATFORM: platform,
+  OMINI_CONTROL_URL: url,
+  OMINI_CONTROL_TOKEN: token,
+  OMINI_COMPUTER_JOURNAL: journal,
+  OMINI_HOST_FILES: hostFiles,
   ...childEnv
 } = process.env;
 

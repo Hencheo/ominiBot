@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
-import type { CompanionAccountState } from "../types/ogb";
+import type { CompanionAccountState } from "../types/omini";
 import {
   PhoneSetupFlowView,
   companionAccountActionError,
@@ -190,7 +190,7 @@ const ROUTE_LINE = { wifi: "phone.reach.wifiLine", relay: "phone.reach.anywhereL
 
 function RouteRow({ c, state, route, blocked, onSignIn }: { c: PhoneSetupController; state: CompanionState; route: "wifi" | "relay"; blocked: string | null; onSignIn?: () => void }) {
   const current = state.routes?.[route];
-  // Anywhere needs a free MausBot sign-in: signed out, it stays in place, inert, with the way to sign in under it.
+  // Anywhere needs a free OminiBot sign-in: signed out, it stays in place, inert, with the way to sign in under it.
   const needsSignIn = route === "relay" && c.account?.available !== false && c.account?.status !== "ready";
   if (needsSignIn && !current?.on && !blocked) {
     return (
@@ -298,7 +298,7 @@ export function PairPhoneSteps({ c, state, ask = null, codeView }: { c: PhoneSet
     setStep("pairing");
     c.useLocal();
   };
-  const localHint = picked.has("wifi") && !state.routes?.wifi?.on && typeof window !== "undefined" && window.ogb?.platform === "darwin";
+  const localHint = picked.has("wifi") && !state.routes?.wifi?.on && typeof window !== "undefined" && window.omini?.platform === "darwin";
   if (step === "sign-in") return <PhoneSetupFlowView controller={c} />;
   if (step === "pairing") return <>{codeView}</>;
   return <>
@@ -339,7 +339,7 @@ export function OpenCodeRow({ c, state }: { c: PhoneSetupController; state: Comp
   );
 }
 
-/** "Reaches this computer on the same Wi-Fi and anywhere through MausBot." */
+/** "Reaches this computer on the same Wi-Fi and anywhere through OminiBot." */
 export function reachLine(state: Pick<CompanionState, "routes">): string {
   const on = (route: CompanionRoute) => state.routes?.[route]?.on === true;
   const ways = [

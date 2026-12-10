@@ -17,7 +17,7 @@ const servers: Server[] = [];
 const dirs: string[] = [];
 afterEach(async () => {
   await Promise.all(servers.splice(0).map((server) => new Promise((done) => server.close(done))));
-  await loadEnterpriseLayer({ dir: join(tmpdir(), "omb-enterprise-absent"), licenseKey: undefined });
+  await loadEnterpriseLayer({ dir: join(tmpdir(), "omini-enterprise-absent"), licenseKey: undefined });
   resetLicenseRouteForTests();
   registerSeatSources(null);
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -45,8 +45,8 @@ describe("GET /api/license", () => {
   });
 
   it("tells the owner the licence state, and never the key", async () => {
-    const layer = mkdtempSync(join(tmpdir(), "omb-license-route-layer-"));
-    const data = mkdtempSync(join(tmpdir(), "omb-license-route-data-"));
+    const layer = mkdtempSync(join(tmpdir(), "omini-license-route-layer-"));
+    const data = mkdtempSync(join(tmpdir(), "omini-license-route-data-"));
     dirs.push(layer, data);
     mkdirSync(join(layer, "server"));
     writeFileSync(join(layer, "server", "index.js"),
@@ -92,8 +92,8 @@ describe("GET /api/license", () => {
   });
 
   async function licensed(key = "omb1.eyJjbGFpbXMiOnRydWV9.c2lnbmF0dXJl") {
-    const layer = mkdtempSync(join(tmpdir(), "omb-license-route-layer-"));
-    const data = mkdtempSync(join(tmpdir(), "omb-license-route-data-"));
+    const layer = mkdtempSync(join(tmpdir(), "omini-license-route-layer-"));
+    const data = mkdtempSync(join(tmpdir(), "omini-license-route-data-"));
     dirs.push(layer, data);
     mkdirSync(join(layer, "server"));
     writeFileSync(join(layer, "server", "index.js"),
@@ -104,7 +104,7 @@ describe("GET /api/license", () => {
   }
   const service: RequestAuth = { kind: "loopback", scopes: ["client"], trust: "service" };
 
-  it("answers the MausBot connector on a shared server six fields of state, only for a digest of a licence this server accepted", async () => {
+  it("answers the OminiBot connector on a shared server six fields of state, only for a digest of a licence this server accepted", async () => {
     const key = await licensed();
     const base = await serve(service);
     const read = (proof?: string) => fetch(`${base}/api/license`, proof === undefined ? {} : { headers: { [LICENSE_PROOF_HEADER]: proof } });
@@ -128,8 +128,8 @@ describe("GET /api/license", () => {
     const refused = await fetch(`${member}/api/license`, { headers: proof });
     expect(refused.status).toBe(403);
     expect(await refused.text()).not.toContain("valid");
-    // A desktop or a Cloud home reads OMB_LICENSE_KEY alone (no data folder): the same digest of the same licence opens nothing.
-    const layer = mkdtempSync(join(tmpdir(), "omb-license-route-layer-"));
+    // A desktop or a Cloud home reads OMINI_LICENSE_KEY alone (no data folder): the same digest of the same licence opens nothing.
+    const layer = mkdtempSync(join(tmpdir(), "omini-license-route-layer-"));
     dirs.push(layer);
     mkdirSync(join(layer, "server"));
     writeFileSync(join(layer, "server", "index.js"), `export function register() { return { customer: "Acme", features: [], expiresAt: "2099-01-01", seats: 20 }; }`);
@@ -142,8 +142,8 @@ describe("GET /api/license", () => {
     const base = await serve(session(["admin", "client"]));
     const shown = async () => ((await (await fetch(`${base}/api/license`)).json()) as { shown: boolean }).shown;
     // A free server that never had a licence: nothing new.
-    const data = mkdtempSync(join(tmpdir(), "omb-license-route-data-"));
-    const layer = mkdtempSync(join(tmpdir(), "omb-license-route-layer-"));
+    const data = mkdtempSync(join(tmpdir(), "omini-license-route-data-"));
+    const layer = mkdtempSync(join(tmpdir(), "omini-license-route-layer-"));
     dirs.push(data, layer);
     mkdirSync(join(layer, "server"));
     writeFileSync(join(layer, "server", "index.js"), `export function register() { return { customer: "Acme", features: [], expiresAt: "2099-01-01" }; }`);
@@ -168,7 +168,7 @@ describe("GET /api/license", () => {
     const key = await licensed();
     const owner = await serve(session(["admin", "client"]));
     expect(await (await fetch(`${owner}/api/license`)).json()).toMatchObject({ valid: true, seats: 20, seatsUsed: 23, seatDomains: ["@acme.test"], files: true, connected: false, shown: true });
-    // The connector's read marks the licence as delivered by MausBot; an owner's own read with a digest counts as well.
+    // The connector's read marks the licence as delivered by OminiBot; an owner's own read with a digest counts as well.
     const connector = await serve(service);
     expect((await fetch(`${connector}/api/license`, { headers: { [LICENSE_PROOF_HEADER]: licenseStateProof(key) } })).status).toBe(200);
     expect(await (await fetch(`${owner}/api/license`)).json()).toMatchObject({ source: "file", connected: true });

@@ -26,7 +26,7 @@ const until = async (check, what, ms = 5000) => {
 };
 
 async function scratch(t) {
-  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "omb-lend-own-server-")));
+  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "omini-lend-own-server-")));
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
   return dir;
 }
@@ -406,7 +406,7 @@ test("on, its apps and screen as the system allows them: macOS asks for its two 
   await mac.handlers.get("lend:allow-screen")({}, "garage");
   assert.equal(mac.calls.allowScreen, 1);
   const ready = { status: "ready", path: "/x", socket: "/tmp/cua.sock", version: "0.45.4" };
-  const windows = mainLending({ screen: async () => screenStatus({ platform: "win32", connection: { ...ready, socket: "\\\\.\\pipe\\cua-omb-1" } }) });
+  const windows = mainLending({ screen: async () => screenStatus({ platform: "win32", connection: { ...ready, socket: "\\\\.\\pipe\\cua-omini-1" } }) });
   await windows.handlers.get("lend:set")({}, "garage", true);
   const view = await windows.handlers.get("lend:state")({}, "garage");
   assert.equal(view.on, true);

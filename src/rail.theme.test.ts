@@ -16,12 +16,12 @@ vi.mock("./components/PageBoundary", () => ({ PageBoundary: () => null }));
 vi.mock("react-dom/client", () => ({ createRoot: () => ({ render: vi.fn() }) }));
 
 afterEach(() => {
-  delete (window as { ogb?: unknown }).ogb;
+  delete (window as { omini?: unknown }).omini;
   document.body.innerHTML = "";
 });
 
 it("asks for the person's theme before it renders, so the theme reaches the window's own rail", async () => {
-  (window as { ogb?: unknown }).ogb = { rail: { expand: true } };
+  (window as { omini?: unknown }).omini = { rail: { expand: true } };
   document.body.innerHTML = '<div id="root"></div>';
   await import("./rail");
   expect(startTheme, "the remembered theme is painted before first paint, as in every other window").toHaveBeenCalledTimes(1);

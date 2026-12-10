@@ -20,7 +20,7 @@ const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
 function fixture(bots: Array<{ id: string; name: string; threadId: string; chiefOfStaff?: boolean; mcpServers?: string[]; toolScope?: unknown }>, servers: Record<string, unknown> = SERVERS, file?: string, mailConnected?: () => boolean, lent?: (runsOn: { environmentId: string; label: string }) => boolean) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-stayed-")); dirs.push(dir);
+  const dir = mkdtempSync(join(tmpdir(), "omini-stayed-")); dirs.push(dir);
   const said: Array<{ threadId: string; text: string; kind: string }> = [];
   const notified: Array<{ text: string; bot: string; threadId: string }> = [];
   const notices = createStayedNotices({

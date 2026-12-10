@@ -102,7 +102,7 @@ export function placeHasIssue(view: PlaceView): boolean {
 }
 
 export function useCloudPlanPaid(): boolean {
-  const bridge = typeof window === "undefined" || window.ogb?.remoteClient?.active ? undefined : window.ogb?.cloudAccount;
+  const bridge = typeof window === "undefined" || window.omini?.remoteClient?.active ? undefined : window.omini?.cloudAccount;
   const [account, setAccount] = useState<CloudAccountState | null>(null);
   useEffect(() => {
     if (!bridge) return;
@@ -136,19 +136,19 @@ export function openPlaceAction(
     case "manage-computers": appSettings("computer"); return true;
     case "add-boat-key": dispatch(openKeySettings("box")); return true;
     case "open-vm-settings":
-      window.sessionStorage?.setItem("openmausbot.settings.section", "computer");
+      window.sessionStorage?.setItem("ominibot.settings.section", "computer");
       appSettings("computer");
       return true;
     case "open-team-map": dispatch({ type: "showTeamMap" }); return true;
     case "see-plan": {
-      const desktop = window.ogb?.remoteClient?.active ? undefined : window.ogb?.cloudAccount;
+      const desktop = window.omini?.remoteClient?.active ? undefined : window.omini?.cloudAccount;
       if (desktop) { void desktop.openDashboard().catch(() => {}); return true; }
-      if (window.ogb?.cloudPlan) { void window.ogb.cloudPlan.manage().catch(() => {}); return true; }
+      if (window.omini?.cloudPlan) { void window.omini.cloudPlan.manage().catch(() => {}); return true; }
       appSettings("cloudAccount");
       return true;
     }
     case "open-my-cloud": {
-      const desktop = window.ogb?.remoteClient?.active ? undefined : window.ogb?.cloudAccount;
+      const desktop = window.omini?.remoteClient?.active ? undefined : window.omini?.cloudAccount;
       if (desktop) void desktop.connectHome().catch(() => {});
       else appSettings("cloudAccount");
       return true;

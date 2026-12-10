@@ -1,5 +1,5 @@
-// Read before main.tsx's first-paint writes: applySkin stamps omb-skin on every boot.
-const PRIOR_RUN_KEYS = ["omb-skin", "omb-installed", "omb-email-gate", "omb-drafts", "omb-show-threads"];
+// Read before main.tsx's first-paint writes: applySkin stamps omini-skin on every boot.
+const PRIOR_RUN_KEYS = ["omini-skin", "omini-installed", "omini-email-gate", "omini-drafts", "omini-show-threads"];
 
 export function hasPriorRun(store: Pick<Storage, "getItem"> | undefined): boolean {
   try {

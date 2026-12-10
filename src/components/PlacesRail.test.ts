@@ -41,7 +41,7 @@ beforeEach(() => {
   setLocale("en");
   rail = { places: PLACES, add: { cloud: true, link: true, address: false } };
   organizations = undefined;
-  Object.assign(window, { ogb: { workspaces, cloudAdd } });
+  Object.assign(window, { omini: { workspaces, cloudAdd } });
   vi.clearAllMocks();
   host = document.createElement("div"); document.body.append(host);
 });
@@ -134,12 +134,12 @@ it("the same place clicked twice while it is pending is one click; the place on 
 
 it("on the window's own rail the new place's shell covers the page at once and says waking when main does; a place waiting on a bot keeps its ring only", async () => {
   await mount(createElement(PlacesRail, { chrome: true }));
-  Object.assign(window, { ogb: { workspaces, cloudAdd, rail: { expand: vi.fn(async () => {}) } } });
+  Object.assign(window, { omini: { workspaces, cloudAdd, rail: { expand: vi.fn(async () => {}) } } });
   const main = openWaits();
   await click(tile("a"));
   const veil = () => host.querySelector("[data-rail-veil]");
   expect(veil()?.textContent).toContain("Opening Client A…");
-  expect((window.ogb!.rail!.expand as ReturnType<typeof vi.fn>).mock.calls.at(-1), "it asks for the whole window while it covers the page").toEqual([true]);
+  expect((window.omini!.rail!.expand as ReturnType<typeof vi.fn>).mock.calls.at(-1), "it asks for the whole window while it covers the page").toEqual([true]);
   await act(async () => { rail = { ...rail, switching: { id: "a", waking: true } }; await refreshPlaces(); });
   expect(veil()?.textContent).toContain("Waking My Cloud…");
   await act(async () => { rail = { ...rail, places: rail.places.map((entry) => (entry.id === "a" ? { ...entry, settling: "Sam" } : entry)) }; await refreshPlaces(); });
@@ -245,7 +245,7 @@ const settle = () => act(async () => { await new Promise((done) => setTimeout(do
 it("Connect to another computer never sits grey without saying why: it says it is looking, and says so when the check itself fails", async () => {
   let answer: (value: unknown) => void = () => {};
   const probe = vi.fn((): Promise<unknown> => new Promise((resolve, reject) => { answer = resolve; void reject; }));
-  Object.assign(window, { ogb: { workspaces: { ...workspaces, probe }, cloudAdd } });
+  Object.assign(window, { omini: { workspaces: { ...workspaces, probe }, cloudAdd } });
   await mount(createElement(PlacesRail));
   await click(host.querySelector("[data-rail-add]"));
   await click(document.querySelector('[data-place-add-choice="server"]'));
@@ -267,25 +267,25 @@ it("Connect to another computer says how another computer's desktop app is opene
   const probe = vi.fn(async (address: string): Promise<unknown> => (address === "123456"
     ? { outcome: "problem", problem: "oldCode" }
     : { outcome: "problem", problem: "desktopApp", host: "192.168.1.30:8799" }));
-  Object.assign(window, { ogb: { workspaces: { ...workspaces, probe }, cloudAdd } });
+  Object.assign(window, { omini: { workspaces: { ...workspaces, probe }, cloudAdd } });
   await mount(createElement(PlacesRail));
   await click(host.querySelector("[data-rail-add]"));
   await click(document.querySelector('[data-place-add-choice="server"]'));
   const form = document.querySelector('[data-place-add="own-server"]')!;
-  expect(form.querySelector("[data-connect-other-computer]")?.textContent).toBe("For another computer running the MausBot app: on that computer, open Settings → Devices → Private network → Your other computers.");
+  expect(form.querySelector("[data-connect-other-computer]")?.textContent).toBe("For another computer running the OminiBot app: on that computer, open Settings → Devices → Private network → Your other computers.");
   await type(form.querySelector("[data-own-server-link]"), "192.168.1.30:8799");
   await settle();
   const line = form.querySelector("[data-connect-problem]")?.textContent ?? "";
-  expect(line).toContain("192.168.1.30:8799 is a MausBot desktop app. To open it from here, turn on Tailscale and Your other computers in its Settings → Devices, then use the link shown there.");
+  expect(line).toContain("192.168.1.30:8799 is a OminiBot desktop app. To open it from here, turn on Tailscale and Your other computers in its Settings → Devices, then use the link shown there.");
   expect(line).toContain("My Cloud");
-  expect(line).not.toMatch(/can't connect to another|isn't a MausBot server/);
+  expect(line).not.toMatch(/can't connect to another|isn't a OminiBot server/);
   expect((form.querySelector("[data-own-server-connect]") as HTMLButtonElement).disabled).toBe(true);
   await type(form.querySelector("[data-own-server-link]"), "123456");
   await settle();
   const code = form.querySelector("[data-connect-problem]")?.textContent ?? "";
   expect(code).toContain("That code is for the phone app. To open that computer from here, turn on Tailscale and Your other computers in its Settings → Devices, then use the link shown there.");
   expect(code).toContain("My Cloud");
-  expect(code).not.toMatch(/can't connect to another|older MausBot/);
+  expect(code).not.toMatch(/can't connect to another|older OminiBot/);
 });
 
 it("an address typed key by key stays in its box; a pasted one moves on to the code", async () => {
@@ -295,12 +295,12 @@ it("an address typed key by key stays in its box; a pasted one moves on to the c
   const form = document.querySelector('[data-place-add="own-server"]')!;
   const address = form.querySelector("[data-own-server-link]") as HTMLInputElement;
   const afterTimers = () => act(async () => { await new Promise((done) => setTimeout(done, 0)); });
-  for (const key of "maus.local") {
+  for (const key of "omini.local") {
     const focused = document.activeElement as HTMLInputElement;
     await type(focused, focused.value + key);
     await afterTimers();
   }
-  expect([address.value, (form.querySelector("[data-own-server-code]") as HTMLInputElement).value]).toEqual(["maus.local", ""]);
+  expect([address.value, (form.querySelector("[data-own-server-code]") as HTMLInputElement).value]).toEqual(["omini.local", ""]);
   expect(document.activeElement).toBe(address);
   await type(address, "");
   await act(async () => {
@@ -315,7 +315,7 @@ it("Connect to another computer takes an address and a code typed apart: a code 
   const probe = vi.fn(async (address: string): Promise<unknown> => (address.includes("192.168.1.20")
     ? { outcome: "found", origin: "http://192.168.1.20:8799", label: "kitchen-box", version: "0.1.147", transport: "private-http", code: null, credential: null }
     : { outcome: "problem", problem: "publicHttp", host: "203.0.113.9" }));
-  Object.assign(window, { ogb: { workspaces: { ...workspaces, probe }, cloudAdd } });
+  Object.assign(window, { omini: { workspaces: { ...workspaces, probe }, cloudAdd } });
   await mount(createElement(PlacesRail));
   await click(host.querySelector("[data-rail-add]"));
   await click(document.querySelector('[data-place-add-choice="server"]'));
@@ -331,11 +331,11 @@ it("Connect to another computer takes an address and a code typed apart: a code 
   await type(form.querySelector("[data-own-server-link]"), "192.168.1.20:8799");
   await settle();
   expect(probe).toHaveBeenLastCalledWith("192.168.1.20:8799", "ABCD-EFGH-JKLM");
-  expect(form.querySelector("[data-connect-found]")?.textContent).toBe("✓ kitchen-box · MausBot 0.1.147 · Private network, not encrypted. Fine on your own network or Tailscale.");
+  expect(form.querySelector("[data-connect-found]")?.textContent).toBe("✓ kitchen-box · OminiBot 0.1.147 · Private network, not encrypted. Fine on your own network or Tailscale.");
   expect(form.querySelector("[data-connect-problem]")).toBeNull();
   const button = form.querySelector("[data-own-server-connect]") as HTMLButtonElement;
   expect([button.disabled, button.textContent]).toEqual([false, "Connect to kitchen-box"]);
-  expect(form.textContent).toContain("npx openmausbot pair");
+  expect(form.textContent).toContain("npx ominibot pair");
   workspaces.add.mockResolvedValueOnce({ outcome: "problem", problem: "unreachable", host: "192.168.1.20:8799" });
   await submit(form);
   expect(form.querySelector('[role="alert"]')?.textContent).toBe("Can't reach 192.168.1.20:8799. Check the server is running and reachable from this computer.");
@@ -461,7 +461,7 @@ it("a server of the person's own that signed in: a small server mark, the offlin
   expect(workspaces.open.mock.calls).toHaveLength(1);
   const connect = document.querySelector('[data-place-add="connect-server"]')!;
   expect(connect.textContent).toContain("Connect Render VPS");
-  expect(connect.textContent, "it runs OpenMausBot already: only its pairing link is left").not.toContain("npx");
+  expect(connect.textContent, "it runs OminiBot already: only its pairing link is left").not.toContain("npx");
   await type(connect.querySelector("[data-own-server-link]"), "https://render.example.test/#pair=xyz");
   await submit(connect);
   expect(workspaces.add.mock.calls).toEqual([["link", "https://render.example.test/#pair=xyz", ""]]);
@@ -490,7 +490,7 @@ it("a server of the person's own on an older release than the newest has a quiet
 
 it("the window's own rail: drawn at every width, 36px wide with small rounded tiles named on hover, and its sheets cover the window while open", async () => {
   const expand = vi.fn(async () => {});
-  Object.assign(window, { ogb: { workspaces, cloudAdd, rail: { expand, onSkin: () => () => {} } } });
+  Object.assign(window, { omini: { workspaces, cloudAdd, rail: { expand, onSkin: () => () => {} } } });
   await mount(createElement(PlacesRail, { chrome: true }));
   const nav = host.querySelector("[data-places-rail]")!;
   expect(nav.className).toContain("flex h-full");
@@ -528,7 +528,7 @@ it("a right-click on a circle opens its place's menu: its colour, saved by main 
     place("vps", "Office", { kind: "server", paint: { swatch: null } }),
     place("acme", "Acme", { kind: "team", color: "purple", paint: { swatch: "violet", locked: "member" } }),
   ], add: { cloud: false, link: true, address: false } };
-  Object.assign(window, { ogb: { workspaces: { ...workspaces, recolor }, cloudAdd, rail: { expand, onSkin: () => () => {} } } });
+  Object.assign(window, { omini: { workspaces: { ...workspaces, recolor }, cloudAdd, rail: { expand, onSkin: () => () => {} } } });
   await mount(createElement(PlacesRail, { chrome: true }));
   const settle = () => act(async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); });
   const menuOf = async (id: string) => {
@@ -566,7 +566,7 @@ it("a Cloud of the person's own that ended says so on its circle, and its menu o
     place("old", "Old Cloud", { ended: true, removable: true, paint: { swatch: null } }),
     place("a", "Client A", { paint: { swatch: "green" } }),
   ], add: { cloud: false, link: false, address: false } };
-  Object.assign(window, { ogb: { workspaces: { ...workspaces, remove }, cloudAdd, rail: { expand: vi.fn(async () => {}), onSkin: () => () => {} } } });
+  Object.assign(window, { omini: { workspaces: { ...workspaces, remove }, cloudAdd, rail: { expand: vi.fn(async () => {}), onSkin: () => () => {} } } });
   await mount(createElement(PlacesRail, { chrome: true }));
   const settle = () => act(async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); });
   const menuOf = async (id: string) => {
@@ -600,7 +600,7 @@ it("a server of the person's own that main offers as home: its menu's one tap st
     place("garage", "Garage server", { kind: "server", makeHome: true, paint: { swatch: null } }),
     place("office", "Office", { kind: "server", paint: { swatch: null } }),
   ], add: { cloud: false, link: true, address: false } };
-  Object.assign(window, { ogb: { workspaces: { ...workspaces, makeHome }, cloudAdd, rail: { expand: vi.fn(async () => {}), onSkin: () => () => {} } } });
+  Object.assign(window, { omini: { workspaces: { ...workspaces, makeHome }, cloudAdd, rail: { expand: vi.fn(async () => {}), onSkin: () => () => {} } } });
   await mount(createElement(PlacesRail, { chrome: true }));
   const settle = () => act(async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); });
   const menuOf = async (id: string) => {
@@ -653,7 +653,7 @@ it("several accounts: a thin divider between groups, This computer first, and ea
 
 it("a click on another account's place asks main by its id; a refusal shows the plain line, and nothing else moves", async () => {
   rail = { places: TWO_ACCOUNTS, add: { cloud: true, link: true, address: false } };
-  Object.assign(window, { ogb: { workspaces, cloudAdd, accounts } });
+  Object.assign(window, { omini: { workspaces, cloudAdd, accounts } });
   workspaces.open.mockResolvedValueOnce({ outcome: "moving" } as never);
   await mount(createElement(PlacesRail));
   await click(host.querySelector('[data-rail-place="b1"]'));
@@ -666,7 +666,7 @@ it("a click on another account's place asks main by its id; a refusal shows the 
 it("a saved account whose sign-in ended: its tile says so, and a click opens the emailed code for that address", async () => {
   const ended = TWO_ACCOUNTS.map((row) => (row.id === "b1" ? { ...row, signIn: true as const } : row));
   rail = { places: ended, add: { cloud: true, link: true, address: false } };
-  Object.assign(window, { ogb: { workspaces, cloudAdd, accounts } });
+  Object.assign(window, { omini: { workspaces, cloudAdd, accounts } });
   workspaces.open.mockResolvedValueOnce({ outcome: "sign-in", email: BOB } as never);
   await mount(createElement(PlacesRail));
   expect(host.querySelector('[data-rail-place="b1"]')?.getAttribute("title")).toBe(`My Cloud · ${BOB} · Sign in again`);
@@ -677,7 +677,7 @@ it("a saved account whose sign-in ended: its tile says so, and a click opens the
 
 it("＋ offers Add another account while someone is signed in, and it opens the sign-in over the window", async () => {
   rail = { places: TWO_ACCOUNTS, add: { cloud: true, link: true, address: false, account: true } };
-  Object.assign(window, { ogb: { workspaces, cloudAdd, accounts } });
+  Object.assign(window, { omini: { workspaces, cloudAdd, accounts } });
   await mount(createElement(PlacesRail));
   await click(host.querySelector("[data-rail-add]"));
   await click(document.querySelector('[data-place-add-choice="account"]'));
@@ -717,14 +717,14 @@ it("＋ stands for Add another account alone, when nothing else can be added", a
 it("once My Cloud is home, This computer is a laptop circle that says what it is, and a click opens it through main by its profile id", async () => {
   const mac = place("profile:default", "This computer", { kind: "computer", profile: "default" });
   rail = { places: [mac, ...PLACES], add: { cloud: true, link: true, address: false } };
-  Object.assign(window, { ogb: { workspaces, cloudAdd, platform: "darwin" } });
+  Object.assign(window, { omini: { workspaces, cloudAdd, platform: "darwin" } });
   await mount(createElement(PlacesRail));
   const tile = host.querySelector('[data-rail-place="profile:default"]');
   expect(tile?.getAttribute("aria-label")).toBe("This computer: a separate place on this computer, with its own bots. The bots on My Cloud stay there.");
   expect(tile?.getAttribute("data-rail-kind")).toBe("computer");
   await click(tile);
   expect(workspaces.open.mock.calls).toEqual([["profile:default"]]);
-  Object.assign(window, { ogb: { workspaces, cloudAdd, platform: "win32" } });
+  Object.assign(window, { omini: { workspaces, cloudAdd, platform: "win32" } });
   expect(placeLabel(mac)).toBe("This computer: a separate place on this computer, with its own bots. The bots on My Cloud stay there.");
   expect(matchingPlaces([mac, ...PLACES], "computer").map((entry) => entry.id)).toEqual(["profile:default"]);
   expect(placeLabel(place("local", "This computer", { kind: "computer" })), "before the move it is This computer, as ever").toBe("This computer");
@@ -735,7 +735,7 @@ it("a small cloud sits at the corner of every Cloud's tile, its own, a team's an
   const work = place("profile:work", "Work", { kind: "computer", profile: "work", named: true, color: "teal", paint: { swatch: "green" } });
   rail = { places: [mac, work, PLACES[0]!, PLACES[2]!, PLACES[3]!, place("vps2", "Mini", { kind: "cloud", server: true }), place("acct:b", "b@example.test", { kind: "account" }),
     place("other", "Their Cloud", { group: "b", email: "b@example.test" })], add: { cloud: true, link: true, address: false } };
-  Object.assign(window, { ogb: { workspaces, cloudAdd, platform: "darwin" } });
+  Object.assign(window, { omini: { workspaces, cloudAdd, platform: "darwin" } });
   await mount(createElement(PlacesRail));
   const badged = [...host.querySelectorAll("[data-rail-place]")].filter((tile) => tile.querySelector("[data-rail-cloud]")).map((tile) => tile.getAttribute("data-rail-place"));
   expect(badged.sort()).toEqual(["acme", "home", "other", "pending:c-b"].sort());
@@ -766,7 +766,7 @@ it("＋ offers a new workspace on this computer first, to Cloud owners too: a na
   const create = vi.fn(async (_name: string, _color: unknown) => ({ outcome: "made" as const, id: "personal" }) as { outcome: "made"; id: string } | { outcome: "name" | "taken" | "failed" });
   const mac = place("profile:default", "This computer", { kind: "computer", profile: "default", paint: { swatch: null } });
   rail = { places: [mac, place("profile:work", "Work", { kind: "computer", profile: "work", named: true, paint: { swatch: "blue" } }), ...PLACES], add: { cloud: true, link: true, address: false, local: true } };
-  Object.assign(window, { ogb: { workspaces: { ...workspaces, local: { create, edit: vi.fn(), remove: vi.fn() } }, cloudAdd, platform: "darwin" } });
+  Object.assign(window, { omini: { workspaces: { ...workspaces, local: { create, edit: vi.fn(), remove: vi.fn() } }, cloudAdd, platform: "darwin" } });
   await mount(createElement(PlacesRail));
   expect(host.querySelector("[data-rail-add]")?.getAttribute("aria-label")).toBe("Add a place for your bots");
   await click(host.querySelector("[data-rail-add]"));
@@ -809,7 +809,7 @@ it("＋ offers a new workspace on this computer first, to Cloud owners too: a na
 it("with only the new workspace to add, ＋ goes straight to its name, and Close leaves nothing behind", async () => {
   const create = vi.fn();
   rail = { places: [place("local", "This computer", { kind: "computer", active: true }), place("vps", "Office", { kind: "server" })], add: { cloud: false, link: false, address: false, local: true } };
-  Object.assign(window, { ogb: { workspaces: { ...workspaces, local: { create, edit: vi.fn(), remove: vi.fn() } }, cloudAdd } });
+  Object.assign(window, { omini: { workspaces: { ...workspaces, local: { create, edit: vi.fn(), remove: vi.fn() } }, cloudAdd } });
   await mount(createElement(PlacesRail));
   await click(host.querySelector("[data-rail-add]"));
   const form = document.querySelector('[data-place-add="local"]')!;
@@ -825,7 +825,7 @@ it("a workspace's menu: Rename (Enter saves, Escape leaves it), its colour, and 
   const remove = vi.fn(async (_id: string) => ({ outcome: "removed" as const }) as { outcome: "removed" | "gone" | "failed" });
   rail = { places: [place("profile:default", "This computer", { kind: "computer", profile: "default", paint: { swatch: null } }),
     place("profile:work", "Work", { kind: "computer", profile: "work", named: true, active: true, paint: { swatch: "green" } }), ...PLACES], add: { cloud: true, link: true, address: false, local: true } };
-  Object.assign(window, { ogb: { workspaces: { ...workspaces, local: { create: vi.fn(), edit, remove } }, cloudAdd, platform: "darwin", rail: { expand: vi.fn(async () => {}), onSkin: () => () => {} } } });
+  Object.assign(window, { omini: { workspaces: { ...workspaces, local: { create: vi.fn(), edit, remove } }, cloudAdd, platform: "darwin", rail: { expand: vi.fn(async () => {}), onSkin: () => () => {} } } });
   await mount(createElement(PlacesRail, { chrome: true }));
   const settle = () => act(async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); });
   const menuOf = async (id: string) => {
@@ -877,7 +877,7 @@ it("a workspace's menu: Rename (Enter saves, Escape leaves it), its colour, and 
   await settle();
   expect(remove.mock.calls).toEqual([["profile:work"], ["profile:work"]]);
   expect(host.querySelector("[data-rail-menu]"), "removed: the menu closes, and the tile goes with main's next list").toBeNull();
-  Object.assign(window, { ogb: { ...window.ogb, platform: "win32" } });
+  Object.assign(window, { omini: { ...window.omini, platform: "win32" } });
   menu = await menuOf("profile:work");
   await click(menu.querySelector("[data-rail-remove-ask]"));
   expect(menu.querySelector("[role='alertdialog'] p")?.textContent).toContain("Recycle Bin");
@@ -900,7 +900,7 @@ it("a server saved by hand: its menu offers Rename, saved by main on this comput
     place("home", "My Cloud", { active: true, paint: { swatch: null } }),
     place("vps", "ubuntu-lan", { kind: "server", renames: true, removable: true, forget: true, paint: { swatch: null } }),
   ], add: { cloud: false, link: true, address: false } };
-  Object.assign(window, { ogb: { workspaces: { ...workspaces, rename }, cloudAdd, rail: { expand: vi.fn(async () => {}), onSkin: () => () => {} } } });
+  Object.assign(window, { omini: { workspaces: { ...workspaces, rename }, cloudAdd, rail: { expand: vi.fn(async () => {}), onSkin: () => () => {} } } });
   await mount(createElement(PlacesRail, { chrome: true }));
   const settle = () => act(async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); });
   const menuOf = async (id: string) => {
@@ -935,7 +935,7 @@ it("Show bots together: one checkable row in the menu of This computer, the work
     place("home", "My Cloud", { paint: { swatch: null }, together: true }),
     place("acme", "Acme", { kind: "team", paint: { swatch: null } }),
   ], add: { cloud: false, link: true, address: false } };
-  Object.assign(window, { ogb: { workspaces: { ...workspaces, together }, cloudAdd, rail: { expand, onSkin: () => () => {} } } });
+  Object.assign(window, { omini: { workspaces: { ...workspaces, together }, cloudAdd, rail: { expand, onSkin: () => () => {} } } });
   await mount(createElement(PlacesRail, { chrome: true }));
   const menuOf = async (id: string) => {
     await act(async () => { host.querySelector(`[data-rail-place="${id}"]`)!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })); });

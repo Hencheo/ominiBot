@@ -16,9 +16,9 @@ const json = (value, status = 200) => new Response(JSON.stringify(value), { stat
 /** A computer's data folder on disk, frozen for My Cloud, with the one server the app runs at a time: `running`, and each
  * request as [the folder it reached, method, route]. */
 function computer(t, { frozen = { v: 1, at: 1, cloud: CLOUD } } = {}) {
-  const parent = mkdtempSync(join(tmpdir(), "omb-clean-"));
+  const parent = mkdtempSync(join(tmpdir(), "omini-clean-"));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
-  const dataDir = join(parent, ".openmausbot");
+  const dataDir = join(parent, ".ominibot");
   const w = { dataDir, cleanDir: cleanWorkspaceDir(dataDir), running: dataDir, swaps: [], requests: [], swapFails: false, changes: 0 };
   mkdirSync(dataDir, { recursive: true });
   w.write = (name, text) => { writeFileSync(join(dataDir, name), text); };
@@ -34,7 +34,7 @@ function computer(t, { frozen = { v: 1, at: 1, cloud: CLOUD } } = {}) {
 }
 
 test("a clean workspace sits beside the data folder, never in it: a move carries that folder and forgetting the copy empties it", () => {
-  assert.equal(cleanWorkspaceDir("/Users/a/.openmausbot"), "/Users/a/.openmausbot-clean");
+  assert.equal(cleanWorkspaceDir("/Users/a/.ominibot"), "/Users/a/.ominibot-clean");
 });
 
 test("opening it starts the server on its own folder, once, set up so the new-user setup never shows", async (t) => {
@@ -175,7 +175,7 @@ function moved(t, { state, journal = null, marker, gone = null, version = "0.1.1
   t.after(() => w.main.close());
   return w;
 }
-const owner = { id: "acct-1", email: "a@omb-test.example" };
+const owner = { id: "acct-1", email: "a@omini-test.example" };
 const ready = (extra = {}) => ({ status: "connected", account: owner, deviceId: "d1", entitlement: { plan: "pro", status: "active" }, machine: { status: "ready", origin: CLOUD, moves: true }, ...extra });
 const done = (extra = {}) => ({ v: 1, phase: "done", cloud: { origin: CLOUD, account: owner.id, machine: CLOUD }, startedAt: 1, doneAt: 2, frozenAt: 2, version: "0.1.140", reported: "d1", lent: true, phoneStopped: true, ...extra });
 const onClean = (w) => w.requests.filter(([folder]) => folder === w.cleanDir);
@@ -240,7 +240,7 @@ test("no first move and no freeze from the clean workspace: the frozen copy's ow
 });
 
 test("another account leaves the journal alone, and nothing reaches the clean workspace", async (t) => {
-  const w = moved(t, { state: ready({ account: { id: "acct-2", email: "b@omb-test.example" } }), journal: done() });
+  const w = moved(t, { state: ready({ account: { id: "acct-2", email: "b@omini-test.example" } }), journal: done() });
   await w.clean.enter();
   const before = structuredClone(w.journal);
   await w.main.kick();
@@ -297,8 +297,8 @@ test("no lending from the clean workspace: nothing is lent or asked while it run
 });
 
 test("a profile sits in a folder of its own, by its stable id, under one folder beside the data folder: never in the frozen copy's", () => {
-  assert.equal(profilesDir("/Users/a/.openmausbot"), "/Users/a/.openmausbot-profiles");
-  assert.equal(profileDir("/Users/a/.openmausbot", DEFAULT_PROFILE), join("/Users/a/.openmausbot-profiles", "default"));
+  assert.equal(profilesDir("/Users/a/.ominibot"), "/Users/a/.ominibot-profiles");
+  assert.equal(profileDir("/Users/a/.ominibot", DEFAULT_PROFILE), join("/Users/a/.ominibot-profiles", "default"));
 });
 
 test("This Mac's profile opens fresh on its own folder, and the frozen copy stays frozen: its marker, its bots and its config untouched", async (t) => {
@@ -328,7 +328,7 @@ test("This Mac's profile opens fresh on its own folder, and the frozen copy stay
 
 test("a profile id is a folder name and nothing else, and the move's code never reaches a profile", async (t) => {
   const w = computer(t);
-  for (const id of ["../.openmausbot", "", "Work", "a/b", "."]) assert.equal(await w.clean.open(id), false, id);
+  for (const id of ["../.ominibot", "", "Work", "a/b", "."]) assert.equal(await w.clean.open(id), false, id);
   assert.deepEqual(w.swaps, []);
   await w.clean.open();
   const request = w.clean.realCopy(w.request);
@@ -375,7 +375,7 @@ test("only the data folder itself is this computer's own copy: however it is spe
   const w = computer(t);
   w.running = `${w.dataDir}${sep}`;
   assert.equal(w.clean.ownCopy(), true, "a trailing separator is the same folder");
-  w.running = join(w.dataDir, "..", ".openmausbot");
+  w.running = join(w.dataDir, "..", ".ominibot");
   assert.equal(w.clean.ownCopy(), true);
   w.running = null;
   assert.equal(w.clean.ownCopy(), false);

@@ -31,7 +31,7 @@ export function hostKind(target) {
   if (LOOPBACK.has(host)) return null;
   if (host === "github.com" || host.endsWith(".github.com") || host.endsWith(".githubusercontent.com")) return "updates";
   if (host === "accounts.openmausbot.com") return "accounts";
-  if (host.endsWith(".openmausbot.com") || host.endsWith(".mausbot.cloud") || host.endsWith(".fly.dev")) return "cloud";
+  if (host.endsWith(".openmausbot.com") || host.endsWith(".ominibot.cloud") || host.endsWith(".fly.dev")) return "cloud";
   return "other";
 }
 

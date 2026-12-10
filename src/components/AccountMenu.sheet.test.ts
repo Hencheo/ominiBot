@@ -23,7 +23,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 it("shows the accounts row only once main says it will open the sheet from this page", async () => {
   const offered = vi.fn().mockResolvedValue(true);
-  vi.stubGlobal("window", { ogb: { accountSheet: { offered, open: vi.fn() } } });
+  vi.stubGlobal("window", { omini: { accountSheet: { offered, open: vi.fn() } } });
   render();
   expect(result).toBe(false);
   f.effects[0]!(); await flush();
@@ -32,7 +32,7 @@ it("shows the accounts row only once main says it will open the sheet from this 
 });
 
 it("hides the row on a page main refuses (a self-hosted VPS that isn't home), so the click never goes nowhere", async () => {
-  vi.stubGlobal("window", { ogb: { accountSheet: { offered: vi.fn().mockResolvedValue(false), open: vi.fn() } } });
+  vi.stubGlobal("window", { omini: { accountSheet: { offered: vi.fn().mockResolvedValue(false), open: vi.fn() } } });
   render();
   f.effects[0]!(); await flush();
   render();
@@ -41,21 +41,21 @@ it("hides the row on a page main refuses (a self-hosted VPS that isn't home), so
 
 it("stays hidden when asking fails, and never asks when it is not wanted or the bridge is missing", async () => {
   const offered = vi.fn().mockRejectedValue(new Error("no"));
-  vi.stubGlobal("window", { ogb: { accountSheet: { offered, open: vi.fn() } } });
+  vi.stubGlobal("window", { omini: { accountSheet: { offered, open: vi.fn() } } });
   render(); f.effects[0]!(); await flush(); render();
   expect(result).toBe(false);
   offered.mockClear(); f.values = [];
   render(false); f.effects[0]!(); await flush(); render(false);
   expect(result).toBe(false);
   expect(offered).not.toHaveBeenCalled();
-  vi.stubGlobal("window", { ogb: {} });
+  vi.stubGlobal("window", { omini: {} });
   render(); f.effects[0]!(); await flush(); render();
   expect(result).toBe(false);
 });
 
 it("hides the row again when a later check fails after an earlier yes", async () => {
   const offered = vi.fn().mockResolvedValueOnce(true).mockRejectedValueOnce(new Error("no"));
-  vi.stubGlobal("window", { ogb: { accountSheet: { offered, open: vi.fn() } } });
+  vi.stubGlobal("window", { omini: { accountSheet: { offered, open: vi.fn() } } });
   render(); f.effects[0]!(); await flush(); render();
   expect(result).toBe(true);
   f.effects[0]!(); await flush(); render();
@@ -64,7 +64,7 @@ it("hides the row again when a later check fails after an earlier yes", async ()
 
 it("drops an earlier yes while a new check is still pending", async () => {
   const offered = vi.fn().mockResolvedValueOnce(true).mockReturnValueOnce(new Promise(() => {}));
-  vi.stubGlobal("window", { ogb: { accountSheet: { offered, open: vi.fn() } } });
+  vi.stubGlobal("window", { omini: { accountSheet: { offered, open: vi.fn() } } });
   render(); f.effects[0]!(); await flush(); render();
   expect(result).toBe(true);
   f.effects[0]!(); render();

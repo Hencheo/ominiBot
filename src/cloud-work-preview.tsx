@@ -56,7 +56,7 @@ function viewOf(): HomeView {
 }
 const view = viewOf();
 const bridge = { state: async () => view, onState: () => () => {}, retry: async () => view, signIn: async () => {}, repair: async () => {} } as unknown as HomeBridge;
-Object.assign(window, { ogb: { home: { ...bridge, operation: async () => operation } } });
+Object.assign(window, { omini: { home: { ...bridge, operation: async () => operation } } });
 
 function Gallery() {
   if (stateName.startsWith("strip") || stateName === "chat-not-sent") {

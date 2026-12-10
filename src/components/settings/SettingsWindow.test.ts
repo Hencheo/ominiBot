@@ -32,7 +32,7 @@ import { SettingsModal } from "../SettingsModal";
 import { profileMenuItems } from "../SidebarProfileMenu";
 
 const COMPANION = { state: () => new Promise(() => {}) };
-const desktopHere = (extra: Record<string, unknown> = {}) => ({ ogb: { platform: "darwin", companion: COMPANION, environments: { state: () => new Promise(() => {}) }, ...extra } });
+const desktopHere = (extra: Record<string, unknown> = {}) => ({ omini: { platform: "darwin", companion: COMPANION, environments: { state: () => new Promise(() => {}) }, ...extra } });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -72,16 +72,16 @@ describe("the Settings window", () => {
   it("says which place a place page changes, and that account and app pages stay the same, without “place” for a person with one place", () => {
     expect(render("devices")).toContain("This computer");
     const account = render("account");
-    expect(account).toContain("Your MausBot account");
+    expect(account).toContain("Your OminiBot account");
     expect(account).not.toContain("Same on every place");
-    expect(render("appearance")).toContain("MausBot on this device");
+    expect(render("appearance")).toContain("OminiBot on this device");
   });
 
   const SIMPLE_NAV = ["overview", "devices", "ai", "vault", "usage", "transfer", "features", "account", "plan", "app", "appearance"];
   const SIMPLE_PEOPLE: Array<[string, () => void]> = [
     ["a person with only this computer", () => vi.stubGlobal("window", desktopHere({ cloudAccount: { state: () => new Promise(() => {}), onState: () => () => {} } }))],
     ["This computer's rail, with My Cloud", () => vi.stubGlobal("window", desktopHere({ cloudAccount: { state: () => new Promise(() => {}), onState: () => () => {} }, workspaces: { state: () => new Promise(() => {}), places: () => new Promise(() => {}) } }))],
-    ["My Cloud's rail in the desktop window", () => { vi.stubGlobal("window", { ogb: { platform: "darwin", cloudPlan: { state: () => new Promise(() => {}) }, workspaces: { state: () => new Promise(() => {}), places: () => new Promise(() => {}) } } }); fixture.config = { cloudHome: true }; }],
+    ["My Cloud's rail in the desktop window", () => { vi.stubGlobal("window", { omini: { platform: "darwin", cloudPlan: { state: () => new Promise(() => {}) }, workspaces: { state: () => new Promise(() => {}), places: () => new Promise(() => {}) } } }); fixture.config = { cloudHome: true }; }],
     ["My Cloud in a browser", () => { vi.stubGlobal("window", {}); fixture.config = { cloudHome: true }; }],
   ];
   it.each(SIMPLE_PEOPLE)("shows Simple's ten entries for %s", (_who, set) => {
@@ -183,7 +183,7 @@ describe("the Settings window", () => {
   });
 
   it("opens an old phone link on Devices, under its title, with the phones and how they reach this computer while they load", () => {
-    vi.stubGlobal("ogb", desktopHere().ogb);
+    vi.stubGlobal("omini", desktopHere().omini);
     const html = render("phone");
     expect(html).toMatch(/data-settings-page-open="devices"/);
     expect(html).toMatch(/<h2[^>]*>Devices<\/h2>/);
@@ -192,7 +192,7 @@ describe("the Settings window", () => {
   });
 
   it("on My Cloud's page in the window: Devices keeps its name and lists the Cloud's phones, and This app rows it can't reach say so", () => {
-    vi.stubGlobal("window", { ogb: { platform: "darwin", workspaces: { state: () => new Promise(() => {}), places: () => new Promise(() => {}) } } });
+    vi.stubGlobal("window", { omini: { platform: "darwin", workspaces: { state: () => new Promise(() => {}), places: () => new Promise(() => {}) } } });
     fixture.config = { cloudHome: true };
     const phone = render("phone");
     expect(phone).toMatch(/<h2[^>]*>Devices<\/h2>/);
@@ -210,7 +210,7 @@ describe("the Settings window", () => {
   it("decides This app's rows and the account's place from one home: a Cloud page that is the app's home has them live", () => {
     fixture.advanced = true;
     fixture.config = { cloudHome: true };
-    const cloudPage = (home: boolean) => vi.stubGlobal("window", { ogb: { platform: "darwin", workspaces: { state: () => new Promise(() => {}), places: () => new Promise(() => {}) },
+    const cloudPage = (home: boolean) => vi.stubGlobal("window", { omini: { platform: "darwin", workspaces: { state: () => new Promise(() => {}), places: () => new Promise(() => {}) },
       rail: { openComputer: () => Promise.resolve() },
       ...(home ? { home: {}, openAtLogin: { state: () => new Promise(() => {}), set: () => new Promise(() => {}) }, exportDiagnostics: () => Promise.resolve() } : {}) } });
     cloudPage(false);

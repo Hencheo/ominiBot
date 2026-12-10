@@ -106,7 +106,7 @@ it("opens a page by its link, and an app from another conversation at its messag
 it("names no conversation while the bot has only one, and shows what is loaded when the server cannot answer", async () => {
   library = { pages: [], apps: [], files: [] };
   await render(makeBot({ tasks: [{ threadId: "t1", title: "Launch plan", createdAt: 1 }] }));
-  expect(rows("page").map((row) => row.textContent)).toEqual(["Page m1https://aaaaaaaaaaaaaaaaaaaa.mausbot.page/"]);
+  expect(rows("page").map((row) => row.textContent)).toEqual(["Page m1https://aaaaaaaaaaaaaaaaaaaa.ominibot.page/"]);
   expect(rows("app").map((row) => row.textContent)).toEqual(["App m2"]);
   vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 500 })));
   await render(makeBot({ id: "other" }));

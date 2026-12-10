@@ -55,7 +55,7 @@ export function useChoosesVisibility(): boolean {
   const state = useStoreSelector((s) => ({ config: s.config }), sameFields);
   const ownerOrAdmin = useOwnerOrAdmin();
   const teamName = useTeamName();
-  return !window.ogb && ownerOrAdmin === true && Boolean(state.config) && !teamName;
+  return !window.omini && ownerOrAdmin === true && Boolean(state.config) && !teamName;
 }
 
 export function visibilityLabel(visibility: BotVisibility | undefined): string {

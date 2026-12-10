@@ -54,7 +54,7 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
   const [noDesktop, setNoDesktop] = useState(false);
   const desktopView = stream && state.config?.browserEngine?.desktopView === true && !noDesktop;
   // The desktop app shows this browser natively over the page area; the stream underneath shows through any overlay.
-  const paneMode = stream && state.config?.browserEngine?.pane === true && Boolean(window.ogb?.browserPane);
+  const paneMode = stream && state.config?.browserEngine?.pane === true && Boolean(window.omini?.browserPane);
   // The page shows as a remote desktop or a native pane, not from the stream's pictures: the stream's tab list, which comes
   // once the browser runs, ends the starting state rather than a first picture.
   const pageNotFromFrames = useRef(false);
@@ -348,7 +348,7 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
   }, [stream, covered, connected]);
   paneShown.current = paneVisible;
   useEffect(() => {
-    const bridge = window.ogb?.browserPane;
+    const bridge = window.omini?.browserPane;
     if (!paneMode || !bridge) return;
     const threadId = scopedThread ?? null;
     const profile = bot.browserProfile ?? null;

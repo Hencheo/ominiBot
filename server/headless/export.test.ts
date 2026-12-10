@@ -1,4 +1,4 @@
-import "../testing/scrub-ambient-omb-env.ts";
+import "../testing/scrub-ambient-omini-env.ts";
 
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
@@ -16,7 +16,7 @@ import type { HeadlessIo } from "./output.ts";
 import { safeName } from "./export.ts";
 import { runHeadless } from "./main.ts";
 
-const dir = mkdtempSync(join(tmpdir(), "omb-export-"));
+const dir = mkdtempSync(join(tmpdir(), "omini-export-"));
 let server: Server;
 let origin: string;
 
@@ -125,7 +125,7 @@ const run = async (argv: string[]) => {
   const out: string[] = [];
   const err: string[] = [];
   const io: HeadlessIo = { out: (text) => out.push(text), err: (text) => err.push(text), readStdin: async () => "" };
-  const code = await runHeadless(argv, { io, env: { OPENMAUSBOT_URL: origin } });
+  const code = await runHeadless(argv, { io, env: { OMINIBOT_URL: origin } });
   return { code, result: out.length ? JSON.parse(out.join("\n")) : undefined, err };
 };
 

@@ -62,7 +62,7 @@ const plain = () => {
 
 beforeEach(() => {
   setLocale("en");
-  vi.stubGlobal("ogb", undefined);
+  vi.stubGlobal("omini", undefined);
   f.api.mockReset();
   f.track.mockReset();
   f.dispatch.mockReset();
@@ -169,7 +169,7 @@ describe("Move from Grok Bot", () => {
   });
 
   it("on the desktop app looks once it is open, and offers what it found in one tap", async () => {
-    vi.stubGlobal("ogb", { remoteClient: { active: false } });
+    vi.stubGlobal("omini", { remoteClient: { active: false } });
     f.api.mockImplementation(async (path: string) => (path === "/api/setup-import/grok"
       ? { files: [{ name: "grok-bot-export-drew.json", modifiedAt: 1, text: EXPORT }], bots: ["Job Search", "Scout"] }
       : path === "/api/mcp/servers" ? { servers: [] } : {}));
@@ -182,7 +182,7 @@ describe("Move from Grok Bot", () => {
   });
 
   it("on the desktop app says each Bot's chat comes over, then counts it or says why it didn't", async () => {
-    vi.stubGlobal("ogb", { remoteClient: { active: false } });
+    vi.stubGlobal("omini", { remoteClient: { active: false } });
     let history: unknown = { messages: 214 };
     f.api.mockImplementation(async (path: string) => (path.startsWith("/api/teams/import")
       ? { bots: [{ id: "b1", name: "Job Search", threadId: "t1" }], routines: [], connections: [] }
@@ -205,7 +205,7 @@ describe("Move from Grok Bot", () => {
   it("on the desktop app gives a link for Grok Bot, shows the Bots that arrive through it, and ends the link once they are imported", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const openExternal = vi.fn();
-    vi.stubGlobal("ogb", { remoteClient: { active: false }, openExternal });
+    vi.stubGlobal("omini", { remoteClient: { active: false }, openExternal });
     const link = "https://quiet-test-words.trycloudflare.com/mcp/move/abc";
     let made = false, sent = false;
     const calls: string[] = [];
@@ -227,8 +227,8 @@ describe("Move from Grok Bot", () => {
     await act(async () => button("Get the link")!.click());
     await tick();
     expect(host.querySelector<HTMLInputElement>('input[aria-label="Link for Grok Bot"]')!.value).toBe(link);
-    expect(shown()).toContain("open Connect apps, choose Add a custom connector at the bottom, name it MausBot, paste this as the Server URL, then choose Add plugin");
-    await act(async () => button("Add the MausBot bot in Grok Bot")!.click());
+    expect(shown()).toContain("open Connect apps, choose Add a custom connector at the bottom, name it OminiBot, paste this as the Server URL, then choose Add plugin");
+    await act(async () => button("Add the OminiBot bot in Grok Bot")!.click());
     expect(openExternal).toHaveBeenCalledWith("https://x.ai/bot/3i4Tvjckmdk05UwntFeNo");
     expect(host.querySelector("[data-grok-move-arrived]")).toBeNull();
 
@@ -236,7 +236,7 @@ describe("Move from Grok Bot", () => {
     await act(async () => { vi.advanceTimersByTime(3_000); });
     await tick();
     expect(shown()).toContain("Arrived from Grok Bot: Job Search");
-    expect(shown()).toContain("The link works for an hour, while MausBot stays open.");
+    expect(shown()).toContain("The link works for an hour, while OminiBot stays open.");
     await act(async () => { vi.advanceTimersByTime(3_000); });
     await tick();
     expect(calls.at(-1)).toBe("GET /api/setup-import/grok/connector?after=1");
@@ -253,7 +253,7 @@ describe("Move from Grok Bot", () => {
   });
 
   it("ends the link when the dialog closes", async () => {
-    vi.stubGlobal("ogb", { remoteClient: { active: false } });
+    vi.stubGlobal("omini", { remoteClient: { active: false } });
     const calls: string[] = [];
     f.api.mockImplementation(async (path: string, init?: { method?: string }) => {
       if (!path.startsWith("/api/setup-import/grok/connector")) return path === "/api/mcp/servers" ? { servers: [] } : {};
@@ -270,7 +270,7 @@ describe("Move from Grok Bot", () => {
 
   it("says when the link stopped, keeps the Bots that had arrived, and offers a new link", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-    vi.stubGlobal("ogb", { remoteClient: { active: false } });
+    vi.stubGlobal("omini", { remoteClient: { active: false } });
     let stopped = false;
     f.api.mockImplementation(async (path: string) => {
       if (!path.startsWith("/api/setup-import/grok/connector")) return path === "/api/mcp/servers" ? { servers: [] } : {};
@@ -294,7 +294,7 @@ describe("Move from Grok Bot", () => {
   });
 
   it("offers no link where the app cannot make one, and says so when making it fails", async () => {
-    vi.stubGlobal("ogb", { remoteClient: { active: false } });
+    vi.stubGlobal("omini", { remoteClient: { active: false } });
     await open();
     expect(host.querySelector("[data-grok-move-connect]")).toBeNull();
     await act(async () => root.unmount());

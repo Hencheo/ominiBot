@@ -34,12 +34,12 @@ describe("asking a started process to list its tools again", () => {
     expect(tools.ready).toBe(false);
     expect(tools.frame({ type: "control_response", response: { subtype: "error", request_id: "prestart-ready", error_code: "unsupported_request" } })).toBe(true);
     expect(tools.ready).toBe(true);
-    const done = tools.relist(["agents", "data", "ogb", "email"]);
+    const done = tools.relist(["agents", "data", "omini", "email"]);
     expect(sent.map((frame) => frame.request)).toEqual([{ subtype: "mcp_reconnect", serverName: "data" }, { subtype: "mcp_reconnect", serverName: "email" }]);
     expect(tools.frame({ type: "control_response", response: { subtype: "success", request_id: "someone-else" } })).toBe(false);
     for (const frame of sent) expect(tools.frame({ type: "control_response", response: { subtype: "success", request_id: frame.request_id } })).toBe(true);
     expect(await done).toBe(true);
-    expect(await tools.relist(["agents", "ogb"])).toBe(true);
+    expect(await tools.relist(["agents", "omini"])).toBe(true);
   });
 
   it("is not usable after a failure, a frame that never left, a close, or a CLI that does not know the request", async () => {
@@ -93,7 +93,7 @@ describe("ClaudeDriver: a process started before the first message (fake CLI)", 
   beforeEach(async () => {
     ensureDirs();
     chmodSync(FAKE_CLI, 0o755);
-    scratch = mkdtempSync(join(tmpdir(), "omb-prestart-test-"));
+    scratch = mkdtempSync(join(tmpdir(), "omini-prestart-test-"));
     launches = join(scratch, "launches.jsonl"); prompts = join(scratch, "prompts.jsonl"); relists = join(scratch, "relists.jsonl");
     process.env.FAKE_CLAUDE_LAUNCHES = launches;
     process.env.FAKE_CLAUDE_PROMPTS = prompts;

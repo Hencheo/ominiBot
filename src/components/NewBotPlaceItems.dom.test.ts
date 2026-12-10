@@ -32,11 +32,11 @@ beforeEach(() => {
   said = joined("computer");
   choice = { home: "cloud", state: "ready", ais: [{ name: "Claude", kind: "claudeAgent" }, { name: "Included AI", kind: "included" }] };
   store.instances = [{ displayName: "Claude", driverKind: "claude", snapshot: { state: "available" } }, { displayName: "Codex", driverKind: "codex", snapshot: { state: "available" } }];
-  window.ogb = { placesTogether: page } as never;
+  window.omini = { placesTogether: page } as never;
   for (const fn of [...Object.values(page), onHere, onClose]) fn.mockClear();
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
 });
-afterEach(async () => { await act(async () => root.unmount()); container.remove(); resetPlacesTogetherForTest(); vi.unstubAllGlobals(); delete (window as { ogb?: unknown }).ogb; });
+afterEach(async () => { await act(async () => root.unmount()); container.remove(); resetPlacesTogetherForTest(); vi.unstubAllGlobals(); delete (window as { omini?: unknown }).omini; });
 
 it("with the switch off it is the one New bot item, and main is asked nothing about the other place", async () => {
   said = { v: 1, available: true, on: false, here: "computer", other: null };

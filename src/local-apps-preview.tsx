@@ -139,7 +139,7 @@ if (view === "app") openLocalApp(LOCAL[0]!.id);
 if (params.get("desktop") === "1" || view === "window") {
   let installed = [LOCAL[0]!.id];
   let onDesktop: string[] = [];
-  (window as { ogb?: unknown }).ogb = {
+  (window as { omini?: unknown }).omini = {
     localApps: { openWindow: async () => true, openChat: async () => true },
     appInstall: {
       list: async () => ({ available: true, apps: installed.map((id) => ({ id, name: "", path: null, desktop: onDesktop.includes(id) })) }),

@@ -17,9 +17,9 @@ import { localDesktopPage, useWelcomeViewer } from "../onboarding/WelcomeGate";
 
 /** An organization runs this desktop: null while main answers; false in a browser. */
 function useOrganization(): boolean | null {
-  const [organization, setOrganization] = useState<boolean | null>(window.ogb?.organization ? null : false);
+  const [organization, setOrganization] = useState<boolean | null>(window.omini?.organization ? null : false);
   useEffect(() => {
-    const org = window.ogb?.organization;
+    const org = window.omini?.organization;
     if (!org) return;
     let active = true;
     const read = (next: { status: string; organization?: unknown }) => { if (active) setOrganization(next.status !== "signed-out" && Boolean(next.organization)); };
@@ -30,7 +30,7 @@ function useOrganization(): boolean | null {
   return organization;
 }
 
-function useCloudAccount(bridge: NonNullable<Window["ogb"]>["cloudAccount"]): CloudAccountState | null {
+function useCloudAccount(bridge: NonNullable<Window["omini"]>["cloudAccount"]): CloudAccountState | null {
   const [account, setAccount] = useState<CloudAccountState | null>(null);
   useEffect(() => {
     if (!bridge) return;
@@ -50,7 +50,7 @@ export interface Announcements {
   person: PersonRecord;
   writer: RecordWriter;
   viewer: WelcomeViewer | null;
-  /** This desktop's MausBot Cloud sign-in, on its own page. */
+  /** This desktop's OminiBot Cloud sign-in, on its own page. */
   account: CloudAccountState | null;
   /** The app's Add a Cloud and Cloud sign-in are here: This computer's page. */
   cloudBridge: boolean;
@@ -63,10 +63,10 @@ export function useAnnouncements(now: () => number = Date.now): Announcements {
   const { state, dispatch } = useStore();
   useAnnouncementRecord();
   const viewer = useWelcomeViewer();
-  const remote = window.ogb?.remoteClient?.active === true;
+  const remote = window.omini?.remoteClient?.active === true;
   const local = localDesktopPage();
-  const bridge = !remote && local ? window.ogb?.cloudAccount : undefined;
-  const desktop = remote ? undefined : window.ogb?.desktopNotices;
+  const bridge = !remote && local ? window.omini?.cloudAccount : undefined;
+  const desktop = remote ? undefined : window.omini?.desktopNotices;
   const desktopState = useDesktopNotices(desktop);
   const organization = useOrganization();
   const account = useCloudAccount(bridge);
@@ -77,7 +77,7 @@ export function useAnnouncements(now: () => number = Date.now): Announcements {
   const sponsors = SPONSOR_CARDS_FOR_TEAM_MEMBERS || !team || viewer?.canSave === true;
   const facts: HistoryFacts = {
     branded, organization, remote, team, canSave, sponsors,
-    cloudSale: Boolean(bridge && desktop), cloudCards: Boolean(bridge || (!remote && cloudHome && window.ogb?.cloudPlan)),
+    cloudSale: Boolean(bridge && desktop), cloudCards: Boolean(bridge || (!remote && cloudHome && window.omini?.cloudPlan)),
     modelgo: modelgoOfferable(state.config?.managedPolicy),
   };
   const surface = announcementSurface(local, cloudHome);

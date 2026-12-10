@@ -104,7 +104,7 @@ export function HomeScreen({ bridge, manage }: { bridge: HomeBridge; manage?: ()
   const text = homeScreenText(view, useNow(view?.screen === "working"));
   const act = (action: () => Promise<unknown>) => { setFailed(false); void action().catch(() => setFailed(true)); };
   // Its checkout's page again when this app keeps it (the Cloud it is buying), else the Cloud page, where it can be paid.
-  const reopen = window.ogb?.cloudAdd?.reopen;
+  const reopen = window.omini?.cloudAdd?.reopen;
   const run: Partial<Record<HomeAction, () => Promise<unknown>>> = {
     retry: () => {
       if (pressing.current) return Promise.resolve();

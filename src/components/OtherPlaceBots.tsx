@@ -28,7 +28,7 @@ function saidOf(state: PlacesTogetherState | null): Said | null {
 }
 
 /** My Cloud's page, opened from this computer's page (main's own switch, which wakes it as opening it always does). */
-const openMyCloud = () => (window.ogb?.remoteClient?.active ? undefined : window.ogb?.cloudSendPage?.openMyCloud);
+const openMyCloud = () => (window.omini?.remoteClient?.active ? undefined : window.omini?.cloudSendPage?.openMyCloud);
 
 /** `icons`: the avatars-only sidebar, where the line is its icon alone, its words its tooltip and label. */
 export function OtherPlaceLine({ query = "", icons = false }: { query?: string; icons?: boolean }) {

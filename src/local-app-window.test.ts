@@ -46,11 +46,11 @@ describe("an app's own window", () => {
 
   it("hands Go to chat to the main window as a chat link", async () => {
     const openChat = vi.fn(async () => true);
-    vi.stubGlobal("ogb", { localApps: { openWindow: vi.fn(), openChat } });
+    vi.stubGlobal("omini", { localApps: { openWindow: vi.fn(), openChat } });
     await show();
     const go = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("Go to chat"))!;
     act(() => go.click());
-    expect(openChat).toHaveBeenCalledWith("openmausbot://thread/sales?bot=mira");
+    expect(openChat).toHaveBeenCalledWith("ominibot://thread/sales?bot=mira");
   });
 
   it("offers no chat outside the desktop app", async () => {

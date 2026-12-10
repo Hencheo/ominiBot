@@ -159,7 +159,7 @@ test("the team bring handlers receive the same dynamic translator as one home", 
 
 test("a first move waits for the person's choice, asked on whichever page is open; with one bot there is nothing to choose", async () => {
   const CLOUD = "https://omb-t-1.fly.dev";
-  const folder = mkdtempSync(join(tmpdir(), "omb-move-choice-"));
+  const folder = mkdtempSync(join(tmpdir(), "omini-move-choice-"));
   const launch = (bots) => {
     const handlers = new Map();
     let kept = null, url = "http://127.0.0.1:4100/";
@@ -174,8 +174,8 @@ test("a first move waits for the person's choice, asked on whichever page is ope
     return { main, ask: (channel, page, ...args) => handlers.get(channel)({ page }, ...args), kept: () => kept, show: (next) => { url = next; } };
   };
   const named = (count) => Array.from({ length: count }, (_, i) => ({ id: `b${i}`, name: `Bot ${i}` }));
-  const asked = launch([...named(3), { id: "maus", name: "Maus", defaultBot: { v: 1 } }]);
-  const alone = launch([...named(1), { id: "maus", name: "Maus", defaultBot: { v: 1 } }]);
+  const asked = launch([...named(3), { id: "omini", name: "Omini", defaultBot: { v: 1 } }]);
+  const alone = launch([...named(1), { id: "omini", name: "Omini", defaultBot: { v: 1 } }]);
   try {
     await asked.main.kick();
     assert.equal(asked.kept(), null, "nothing starts by itself");
@@ -196,7 +196,7 @@ test("a first move waits for the person's choice, asked on whichever page is ope
 
 test("the move step's commands: main's own dialog is asked only when the person asked for them and they aren't lent yet, before the move starts; a failure goes on the move's line", async () => {
   const CLOUD = "https://omb-t-1.fly.dev";
-  const root = mkdtempSync(join(tmpdir(), "omb-move-commands-"));
+  const root = mkdtempSync(join(tmpdir(), "omini-move-commands-"));
   let n = 0;
   const launch = ({ terminal = false, allow = async () => {} } = {}) => {
     const handlers = new Map(), asked = [];

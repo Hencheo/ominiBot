@@ -2,13 +2,13 @@ import { existsSync, lstatSync, mkdtempSync, readFileSync, readlinkSync, symlink
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { launchVerificationServer, type VerificationServer } from "../../scripts/control-omb.ts";
+import { launchVerificationServer, type VerificationServer } from "../../scripts/control-omini.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
 import { runHeadless } from "./main.ts";
 import type { HeadlessIo } from "./output.ts";
 
 let fixture: VerificationServer;
-const dir = mkdtempSync(join(tmpdir(), "omb-connect-existing-"));
+const dir = mkdtempSync(join(tmpdir(), "omini-connect-existing-"));
 
 beforeAll(async () => { fixture = await launchVerificationServer(); }, 120_000);
 afterAll(async () => {

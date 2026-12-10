@@ -20,7 +20,7 @@ const text = () => host.textContent ?? "";
 
 beforeEach(() => {
   bridge = { sources: vi.fn(async () => SOURCES), offer: vi.fn(), import: vi.fn() };
-  (window as unknown as { ogb: unknown }).ogb = { browserCookies: bridge };
+  (window as unknown as { omini: unknown }).omini = { browserCookies: bridge };
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -28,7 +28,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   host.remove();
-  delete (window as unknown as { ogb?: unknown }).ogb;
+  delete (window as unknown as { omini?: unknown }).omini;
 });
 
 const render = async (site = "github.com") => {

@@ -35,7 +35,7 @@ export function openPlacedMenu(menu: MenuState): void {
 /** The ⋯ button on a My Cloud row of this computer's page. Elsewhere (My Cloud's own page lists this computer's bots)
  * its row keeps no menu, as before. */
 export function PlacedRowActions({ bot, selected, simpleRow }: { bot: Bot; selected: boolean; simpleRow: boolean }) {
-  const placed = isPlacedBot(bot) && bot.placedFrom.place.kind === "my-cloud" && Boolean(window.ogb?.placesTogether?.openInPlace) ? bot : null;
+  const placed = isPlacedBot(bot) && bot.placedFrom.place.kind === "my-cloud" && Boolean(window.omini?.placesTogether?.openInPlace) ? bot : null;
   useEffect(() => {
     if (!placed) return;
     rows.set(placed.id, placed);

@@ -1,5 +1,5 @@
 {
-  "name": "openmausbot",
+  "name": "ominibot",
   "private": true,
   "version": "0.1.187",
   "description": "A local-first chat app for running a team of AI agents.",
@@ -13,7 +13,7 @@
     "email": "46266943+milind-soni@users.noreply.github.com"
   },
   "license": "Apache-2.0",
-  "desktopName": "com.openmausbot.app.desktop",
+  "desktopName": "com.ominibot.app.desktop",
   "type": "module",
   "main": "electron/boot.mjs",
   "engines": {
@@ -27,15 +27,15 @@
     "check:contrast": "node scripts/check-skin-contrast.mjs",
     "i18n:check": "node scripts/generate-locale.mjs --check",
     "dev": "vite",
-    "docs:dev": "pnpm --filter @openmausbot/docs dev",
-    "docs:build": "pnpm --filter @openmausbot/docs build",
-    "docs:preview": "pnpm --filter @openmausbot/docs preview",
+    "docs:dev": "pnpm --filter @ominibot/docs dev",
+    "docs:build": "pnpm --filter @ominibot/docs build",
+    "docs:preview": "pnpm --filter @ominibot/docs preview",
     "companion": "node --experimental-strip-types companion/src/index.ts",
-    "omb": "node --experimental-strip-types server/openmausbot.ts",
-    "pair": "node --experimental-strip-types server/openmausbot.ts pair",
+    "omini": "node --experimental-strip-types server/ominibot.ts",
+    "pair": "node --experimental-strip-types server/ominibot.ts pair",
     "dev:server": "node --experimental-strip-types server/dev-server.ts",
     "mcp": "node --experimental-strip-types scripts/mcp-server.ts",
-    "control:omb": "node --experimental-strip-types scripts/control-omb.ts",
+    "control:omini": "node --experimental-strip-types scripts/control-omini.ts",
     "shots": "node --experimental-strip-types scripts/shots.ts",
     "eval": "node --experimental-strip-types evals/runners/run-evals.ts",
     "dev:desktop": "node scripts/prepare-cloudflared.mjs --current && electron .",
@@ -89,10 +89,10 @@
     "broker:check": "pnpm broker:types && tsc -p cloudflare/composio-broker/tsconfig.json",
     "broker:test": "vitest run --config cloudflare/composio-broker/vitest.config.ts",
     "broker:deploy": "wrangler deploy --config cloudflare/composio-broker/wrangler.jsonc",
-    "control-plane:types": "pnpm --filter @openmausbot/control-plane types",
-    "control-plane:check": "pnpm --filter @openmausbot/control-plane check",
-    "control-plane:test": "pnpm --filter @openmausbot/control-plane test",
-    "control-plane:dry-run": "pnpm --filter @openmausbot/control-plane dry-run"
+    "control-plane:types": "pnpm --filter @ominibot/control-plane types",
+    "control-plane:check": "pnpm --filter @ominibot/control-plane check",
+    "control-plane:test": "pnpm --filter @ominibot/control-plane test",
+    "control-plane:dry-run": "pnpm --filter @ominibot/control-plane dry-run"
   },
   "dependencies": {
     "@1password/sdk": "0.5.0",

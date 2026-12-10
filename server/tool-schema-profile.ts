@@ -30,7 +30,7 @@ const PROFILES: Record<ToolSchemaProfileId, ToolSchemaProfile> = {
   gemini: { id: "gemini", provider: "Gemini", maxSchemaBytes: 2_000, maxDepth: 20, measureInlined: false, maxListBytes: 56_000 },
 };
 
-export const TOOL_SCHEMA_PROFILE_ENV = "OMB_TOOL_SCHEMA_PROFILE";
+export const TOOL_SCHEMA_PROFILE_ENV = "OMINI_TOOL_SCHEMA_PROFILE";
 
 export function toolSchemaProfile(id: unknown): ToolSchemaProfile | undefined {
   return typeof id === "string" && Object.hasOwn(PROFILES, id) ? PROFILES[id as ToolSchemaProfileId] : undefined;

@@ -2,8 +2,8 @@
 import { expect, it } from "vitest";
 
 it("reads a key written on localStorage back through window.localStorage", () => {
-  localStorage.setItem("omb", "kept");
-  expect(window.localStorage.getItem("omb")).toBe("kept");
-  localStorage.removeItem("omb");
-  expect(window.localStorage.getItem("omb")).toBeNull();
+  localStorage.setItem("omini", "kept");
+  expect(window.localStorage.getItem("omini")).toBe("kept");
+  localStorage.removeItem("omini");
+  expect(window.localStorage.getItem("omini")).toBeNull();
 });

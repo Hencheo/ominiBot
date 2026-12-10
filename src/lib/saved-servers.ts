@@ -1,4 +1,4 @@
-type Saved = Awaited<ReturnType<NonNullable<NonNullable<Window["ogb"]>["environments"]>["state"]>>;
+type Saved = Awaited<ReturnType<NonNullable<NonNullable<Window["omini"]>["environments"]>["state"]>>;
 /** One place saved on this computer, as Settings reads it. */
 export type SavedServer = Saved["environments"][number];
 

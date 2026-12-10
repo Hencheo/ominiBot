@@ -28,12 +28,12 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   lent = false;
   said = state();
-  window.ogb = { placesTogether: page } as never;
+  window.omini = { placesTogether: page } as never;
   for (const fn of Object.values(page)) fn.mockClear();
   onClose.mockClear();
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
 });
-afterEach(async () => { await act(async () => root.unmount()); container.remove(); resetPlacesTogetherForTest(); vi.unstubAllGlobals(); delete (window as { ogb?: unknown }).ogb; });
+afterEach(async () => { await act(async () => root.unmount()); container.remove(); resetPlacesTogetherForTest(); vi.unstubAllGlobals(); delete (window as { omini?: unknown }).omini; });
 
 it("drawn, it tells main once (which turns the default on) and takes no focus: the person keeps typing", async () => {
   const input = document.createElement("textarea");

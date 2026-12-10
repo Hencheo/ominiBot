@@ -12,7 +12,7 @@ const { once } = require("node:events");
 const { setTimeout: delay } = require("node:timers/promises");
 
 const root = resolve(__dirname, "..");
-const home = mkdtempSync(join(tmpdir(), "omb-phone-auth-smoke-"));
+const home = mkdtempSync(join(tmpdir(), "omini-phone-auth-smoke-"));
 app.setPath("userData", join(home, "electron"));
 const children = [];
 let logs = "";
@@ -62,19 +62,19 @@ app.whenReady().then(async () => {
     claude: { driver: "claudeAgent", config: { cli: join(root, "server/testing/fake-claude-cli.ts") } },
   } }));
   const env = {
-    HOME: home, USERPROFILE: home, OMB_DATA_DIR: home, PATH: "",
+    HOME: home, USERPROFILE: home, OMINI_DATA_DIR: home, PATH: "",
     ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-    OMB_PORT: String(harnessPort), OMB_WEBHOOK_PORT: String(webhookPort),
-    OMB_COMPANION_PORT: String(phonePort), OMB_CONTROL_PORT: String(controlPort),
+    OMINI_PORT: String(harnessPort), OMINI_WEBHOOK_PORT: String(webhookPort),
+    OMINI_COMPANION_PORT: String(phonePort), OMINI_CONTROL_PORT: String(controlPort),
     FAKE_CLAUDE_MODE: "happy",
   };
-  const harness = fork("dist-server/index.js", { ...env, OMB_DESKTOP_PARENT: "1" });
+  const harness = fork("dist-server/index.js", { ...env, OMINI_DESKTOP_PARENT: "1" });
   await until(() => api(harnessPort, "/api/health").catch(() => null));
   assert.equal((await api(harnessPort, "/api/bots", "POST", {})).status, 403);
-  harness.postMessage({ type: "openmausbot:desktop-mutation-token", token: owner, companionToken: relay });
+  harness.postMessage({ type: "ominibot:desktop-mutation-token", token: owner, companionToken: relay });
   const sidecar = fork("dist-companion/index.js", env);
   // The app hands over the control token at spawn, as Electron main does; the relay credential comes later.
-  sidecar.once("spawn", () => sidecar.postMessage({ type: "openmausbot:companion-mutation-token", controlToken: control }));
+  sidecar.once("spawn", () => sidecar.postMessage({ type: "ominibot:companion-mutation-token", controlToken: control }));
   await until(() => api(controlPort, "/state", "GET", undefined, controlHeaders).catch(() => null));
   assert.equal((await api(controlPort, "/pairing", "POST")).status, 403, "control needs the app's token");
   const pairing = await api(controlPort, "/pairing", "POST", undefined, controlHeaders);
@@ -88,7 +88,7 @@ app.whenReady().then(async () => {
   assert.equal((await api(harnessPort, "/api/bots", "POST", {}, {
     "x-openmausbot-companion": "1", "x-openmausbot-companion-device": paired.body.device.id,
   })).status, 403);
-  sidecar.postMessage({ type: "openmausbot:companion-mutation-token", token: relay });
+  sidecar.postMessage({ type: "ominibot:companion-mutation-token", token: relay });
   await until(async () => (await phone("/api/bots")).status === 200);
   const created = await phone("/api/bots", "POST", { modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } }, {
     "x-openmausbot-companion-auth": "forged", "x-openmausbot-desktop-owner": "forged",
@@ -110,9 +110,9 @@ app.whenReady().then(async () => {
   sidecar.kill();
   await sidecarExited;
   const nextRelay = randomBytes(32).toString("base64url");
-  harness.postMessage({ type: "openmausbot:desktop-mutation-token", token: owner, companionToken: nextRelay });
+  harness.postMessage({ type: "ominibot:desktop-mutation-token", token: owner, companionToken: nextRelay });
   const restarted = fork("dist-companion/index.js", env);
-  restarted.once("spawn", () => restarted.postMessage({ type: "openmausbot:companion-mutation-token", token: nextRelay, controlToken: control }));
+  restarted.once("spawn", () => restarted.postMessage({ type: "ominibot:companion-mutation-token", token: nextRelay, controlToken: control }));
   await until(() => phone("/api/bots").then((r) => r.status === 200).catch(() => false));
   assert.equal((await phone(`/api/bots/${id}/read`, "POST", {})).status, 200);
   assert.equal((await api(phonePort, `/api/bots/${id}/read`, "POST", {})).status, 401);
@@ -127,7 +127,7 @@ app.whenReady().then(async () => {
   console.error(error);
   process.exitCode = 1;
 }).finally(async () => {
-  const evidence = join(tmpdir(), `omb-phone-auth-${Date.now()}.log`);
+  const evidence = join(tmpdir(), `omini-phone-auth-${Date.now()}.log`);
   writeFileSync(evidence, logs.replaceAll(owner, "[redacted]").replaceAll(relay, "[redacted]").replaceAll(control, "[redacted]"));
   console.log(`Fixture log: ${evidence}`);
   for (const child of children.reverse()) {

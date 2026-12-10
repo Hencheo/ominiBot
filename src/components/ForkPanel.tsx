@@ -16,7 +16,7 @@ import { useRoomWorkStatuses } from "./room-feed/use-room-work";
 import { FEED_MIN_WIDTH } from "./room-feed/feed-fit";
 import { PANEL_MIN_WIDTH, readPanelWidth, useComputerPanelResize } from "./computer-panel-resize";
 
-const PANEL_WIDTH_KEY = "omb-thread-panel-width";
+const PANEL_WIDTH_KEY = "omini-thread-panel-width";
 const PANEL_DEFAULT_WIDTH = 440;
 const BESIDE_INBOX_DEFAULT_MAX = 400;
 

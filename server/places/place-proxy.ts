@@ -23,9 +23,9 @@ import { PASS, type RouteContext, type RouteHandler } from "../routes/table.ts";
 /** The live stream of the one bot open in place: `?bot=<cloud:id>`, and `since` (or Last-Event-ID) to resume. */
 export const PLACE_EVENTS_PATH = `/api/places/${PLACE_KEY}/events`;
 const OWNER_HEADER = "x-openmausbot-desktop-owner";
-const CLOUD_POWER_HEADER = "x-omb-cloud-power";
-const BACKGROUND_HEADER = "x-omb-background";
-const SESSION_TOKEN = /^omb_sess_[\w-]{8,256}$/;
+const CLOUD_POWER_HEADER = "x-omini-cloud-power";
+const BACKGROUND_HEADER = "x-omini-background";
+const SESSION_TOKEN = /^omini_sess_[\w-]{8,256}$/;
 const OWN_ID = /^[\w-]{1,128}$/;
 /** How long one forwarded request may take: a send on a Cloud that has to start first takes about 20 s. */
 const REQUEST_MS = 90_000;
@@ -117,7 +117,7 @@ function sameToken(given: unknown, expected: string): boolean {
 
 /** A message main sends this server over its private port: My Cloud's address and the owner session for it, or none. */
 export function parsePlaceSession(message: unknown): PlaceSession | null | undefined {
-  if (!record(message) || message.type !== "openmausbot:place-session" || message.place !== PLACE_KEY) return undefined;
+  if (!record(message) || message.type !== "ominibot:place-session" || message.place !== PLACE_KEY) return undefined;
   if (message.token === null) return null;
   if (typeof message.origin !== "string" || typeof message.token !== "string" || !SESSION_TOKEN.test(message.token)) return undefined;
   let origin: URL;
@@ -447,7 +447,7 @@ export function listenPlacePort(port: Port | undefined, proxy: PlaceProxy = plac
     const message = event.data;
     const session = parsePlaceSession(message);
     if (session !== undefined) { proxy.setSession(session); return; }
-    if (record(message) && message.type === "openmausbot:desktop-mutation-token" && typeof message.token === "string") proxy.setOwnerToken(message.token);
+    if (record(message) && message.type === "ominibot:desktop-mutation-token" && typeof message.token === "string") proxy.setOwnerToken(message.token);
   });
 }
 listenPlacePort((process as NodeJS.Process & { parentPort?: Port }).parentPort);

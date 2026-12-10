@@ -22,11 +22,11 @@ test("an app's own page is on the asking server, for a well-formed id only", () 
   assert.equal(appIdFrom({ id: ID }), null);
 });
 
-test("openmausbot://app/<id> reaches the page as a chat link", () => {
-  assert.equal(chatLinkFrom(`openmausbot://app/${ID}`), `openmausbot://app/${ID}`);
-  assert.equal(chatLinkFrom(`OPENMAUSBOT://APP/${ID}`), `OPENMAUSBOT://APP/${ID}`);
-  assert.equal(chatLinkFrom("openmausbot://apps/x"), null);
-  assert.equal(chatLinkFrom(`openmausbot://app/${"x".repeat(2000)}`), null);
+test("ominibot://app/<id> reaches the page as a chat link", () => {
+  assert.equal(chatLinkFrom(`ominibot://app/${ID}`), `ominibot://app/${ID}`);
+  assert.equal(chatLinkFrom(`OMINIBOT://APP/${ID}`), `OMINIBOT://APP/${ID}`);
+  assert.equal(chatLinkFrom("ominibot://apps/x"), null);
+  assert.equal(chatLinkFrom(`ominibot://app/${"x".repeat(2000)}`), null);
 });
 
 test("a window opens at its remembered size, within the largest screen", () => {
@@ -38,7 +38,7 @@ test("a window opens at its remembered size, within the largest screen", () => {
 });
 
 test("sizes are kept per app, the newest hundred", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "omb-app-windows-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "omini-app-windows-"));
   const sizes = createAppWindowSizes({ file: () => path.join(dir, "app-windows.json") });
   sizes.set(ID, { width: 900.6, height: 700 });
   sizes.set("not an id", { width: 1, height: 1 });
@@ -91,7 +91,7 @@ function install(overrides = {}) {
     },
     BrowserWindow: FakeWindow,
     senderOrigin: (event) => event.origin,
-    webPreferences: () => ({ contextIsolation: true, preload: "/app/preload.cjs", additionalArguments: ["--omb-app-version=1"] }),
+    webPreferences: () => ({ contextIsolation: true, preload: "/app/preload.cjs", additionalArguments: ["--omini-app-version=1"] }),
     openChat: (link) => { chats.push(link); return true; },
     openExternal: async (url) => { external.push(url); },
     sizes: { get: (id) => saved.get(id) ?? null, set: (id, size) => saved.set(id, size) },
@@ -109,7 +109,7 @@ test("opens one window per app, with the main window's preload, and focuses it a
   assert.equal(await call("local-apps:open-window", fromMain, ID), true);
   const [win] = FakeWindow.made;
   assert.equal(win.loaded, `http://127.0.0.1:8799/local-app?id=${ID}`);
-  assert.deepEqual(win.options.webPreferences, { contextIsolation: true, preload: "/app/preload.cjs", additionalArguments: ["--omb-app-version=1"] });
+  assert.deepEqual(win.options.webPreferences, { contextIsolation: true, preload: "/app/preload.cjs", additionalArguments: ["--omini-app-version=1"] });
   assert.equal(win.options.show, false);
   assert.ok(isLocalAppWindow(win));
   assert.equal(await call("local-apps:open-window", fromMain, ID), true);
@@ -168,18 +168,18 @@ test("only an app's own window may bring up the main window, and only on a chat"
   const { call, chats } = install();
   await call("local-apps:open-window", fromMain, ID);
   const own = { sender: FakeWindow.made[0].webContents };
-  assert.equal(await call("local-apps:open-chat", own, "openmausbot://thread/t1?bot=b1"), true);
-  assert.equal(await call("local-apps:open-chat", own, `openmausbot://app/${ID}`), false);
+  assert.equal(await call("local-apps:open-chat", own, "ominibot://thread/t1?bot=b1"), true);
+  assert.equal(await call("local-apps:open-chat", own, `ominibot://app/${ID}`), false);
   assert.equal(await call("local-apps:open-chat", own, "https://example.com"), false);
-  assert.equal(await call("local-apps:open-chat", { sender: new FakeContents() }, "openmausbot://thread/t1?bot=b1"), false);
-  assert.deepEqual(chats, ["openmausbot://thread/t1?bot=b1"]);
+  assert.equal(await call("local-apps:open-chat", { sender: new FakeContents() }, "ominibot://thread/t1?bot=b1"), false);
+  assert.deepEqual(chats, ["ominibot://thread/t1?bot=b1"]);
 });
 
 test("a launcher's app opens in its own window on this computer's server once it is up, never in the main window", async () => {
   const { createAppLaunches } = await import("./app-launches.mjs");
   const later = [];
   const launches = createAppLaunches({ later: (run) => { later.push(run); } });
-  launches.fromUrl(`openmausbot://app/${ID}?window=1`);
+  launches.fromUrl(`ominibot://app/${ID}?window=1`);
   let up = false;
   install({ launches, ready: () => up, launchOrigin: () => "http://127.0.0.1:8799" });
   assert.equal(FakeWindow.made.length, 0);
@@ -187,13 +187,13 @@ test("a launcher's app opens in its own window on this computer's server once it
   later.splice(0).forEach((run) => run());
   assert.equal(FakeWindow.made.length, 1);
   assert.equal(FakeWindow.made[0].loaded, `http://127.0.0.1:8799/local-app?id=${ID}`);
-  launches.fromArgs(["exe", `openmausbot://app/${ID}?window=1`]);
+  launches.fromArgs(["exe", `ominibot://app/${ID}?window=1`]);
   assert.equal(FakeWindow.made.length, 1);
   assert.equal(FakeWindow.made[0].focused, 1);
 });
 
 test("on Windows an installed app's window takes its launcher's taskbar details", async () => {
-  const details = { appId: "com.openmausbot.app.localapp.0123456789abcdef", relaunchCommand: "x", relaunchDisplayName: "Board" };
+  const details = { appId: "com.ominibot.app.localapp.0123456789abcdef", relaunchCommand: "x", relaunchDisplayName: "Board" };
   const { call } = install({ windowDetails: async (id) => (id === ID ? details : null) });
   await call("local-apps:open-window", fromMain, ID);
   await call("local-apps:open-window", fromMain, OTHER);

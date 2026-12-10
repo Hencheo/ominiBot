@@ -14,7 +14,7 @@ const f = vi.hoisted(() => ({ found: null as unknown as Announcements, dispatch:
 vi.mock("./use-announcements", () => ({ useAnnouncements: () => f.found }));
 vi.mock("@/state/store", () => ({ useStore: () => ({ state: f.state, dispatch: f.dispatch }), api: vi.fn() }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
-vi.mock("@/components/Avatar", () => ({ MausAvatar: () => null }));
+vi.mock("@/components/Avatar", () => ({ OminiAvatar: () => null }));
 vi.mock("../lazy-screens", () => ({ GrokMoveDialog: () => createElement("div", { "data-grok-move-dialog": "" }) }));
 vi.mock("@/lib/announcement-history", async original => ({ ...await original<typeof import("@/lib/announcement-history")>(), rememberNoticeSeen: f.remembered }));
 const { AnnouncementsPage } = await import("./AnnouncementsPage");
@@ -24,7 +24,7 @@ const { track } = await import("@/lib/analytics");
 const NOW = Date.parse("2026-11-18T10:00:00Z");
 const browser: HistoryFacts = { branded: false, organization: false, cloudSale: false, cloudCards: false, remote: false, team: false, canSave: true, sponsors: true, modelgo: true };
 const desktop: HistoryFacts = { ...browser, cloudSale: true, cloudCards: true };
-const card: AnnouncementCard = { id: "phone-app-2026-11", kind: "product", title: { en: "MausBot on your phone", "pt-br": "MausBot no seu celular" }, body: "Chat with your bots anywhere.",
+const card: AnnouncementCard = { id: "phone-app-2026-11", kind: "product", title: { en: "OminiBot on your phone", "pt-br": "OminiBot no seu celular" }, body: "Chat with your bots anywhere.",
   primary: { label: "Open", action: { open: "my_cloud" } }, starts: "2026-11-20T00:00:00Z", ends: "2027-01-01T00:00:00Z" } as AnnouncementCard;
 const markRead = vi.fn();
 const found = (facts: HistoryFacts, extra: Partial<Announcements> = {}): Announcements => ({
@@ -46,7 +46,7 @@ beforeEach(() => {
   host = document.createElement("div"); document.body.append(host);
   vi.stubGlobal("open", vi.fn());
 });
-afterEach(async () => { await act(async () => root?.unmount()); root = null; host.remove(); vi.unstubAllGlobals(); delete (window as { ogb?: unknown }).ogb; });
+afterEach(async () => { await act(async () => root?.unmount()); root = null; host.remove(); vi.unstubAllGlobals(); delete (window as { omini?: unknown }).omini; });
 
 describe("Announcements", () => {
   it("lists everything announced here, newest first, each with its date, words and buttons; an offer that ended says so", async () => {
@@ -58,7 +58,7 @@ describe("Announcements", () => {
     const teams = rows()[1]!;
     expect(teams.querySelector("time")?.getAttribute("datetime")).toBe("2026-11-17T00:00:00.000Z");
     expect(teams.textContent).toContain("Nov 17, 2026");
-    expect(teams.textContent).toContain("MausBot is better with your team");
+    expect(teams.textContent).toContain("OminiBot is better with your team");
     expect(teams.textContent).toContain("Show again");
     const hunt = rows().find(row => row.dataset.announcementItem === "product-hunt-launch-2026-10")!;
     expect(hunt.querySelector("[data-announcement-ended]")?.textContent).toBe("Ended");
@@ -125,7 +125,7 @@ describe("Announcements", () => {
     setLocale("pt-br");
     f.found = found(browser);
     await open();
-    expect(rows()[0]!.textContent).toContain("MausBot no seu celular");
+    expect(rows()[0]!.textContent).toContain("OminiBot no seu celular");
     expect(document.querySelector("h1")?.textContent).toBe("Anúncios");
   });
 
@@ -135,7 +135,7 @@ describe("Announcements", () => {
     const releases = [release("0.1.175", "2026-11-21T05:17:00Z"), release("0.1.173", "2026-11-19T23:52:37Z")];
     const install = vi.fn(async () => {});
     const desktopApp = (state: Partial<UpdaterState> | null) => {
-      (window as { ogb?: unknown }).ogb = { app: { version: "0.1.173" }, updater: { onState: (listener: (next: UpdaterState) => void) => { if (state) listener(state as UpdaterState); return () => {}; }, install } };
+      (window as { omini?: unknown }).omini = { app: { version: "0.1.173" }, updater: { onState: (listener: (next: UpdaterState) => void) => { if (state) listener(state as UpdaterState); return () => {}; }, install } };
     };
     const withReleases = (facts = browser, list = releases) => found(facts, { items: announcementHistory({ facts, cards: [card], feedUpdatedAt: null, now: NOW, releases: list }) });
     const row = (version: string) => document.querySelector<HTMLElement>(`[data-release="${version}"]`)!;

@@ -50,7 +50,7 @@ function OtherWay({ instance, open, onToggle }: { instance: InstanceInfo; open: 
  * (`onChoose`). */
 export function ConnectAi({ hosted = false, tested, onChoose }: { hosted?: boolean; tested: WelcomeAiNow | null; onChoose?: (instanceId: string) => void }) {
   const { state, dispatch } = useStore();
-  const organisation = organisationSignIn(window.ogb, { hosted });
+  const organisation = organisationSignIn(window.omini, { hosted });
   const [failed, setFailed] = useState(false);
   const [checking, setChecking] = useState(false);
   const [open, setOpen] = useState<string | null>(null);

@@ -72,7 +72,7 @@ export function HandoffExchangeView({ exchange: { asker, helper, threadId, id, e
   };
   const bots = useStoreSelector((state) => state.bots);
   const { dragProps, noDragStyle } = useCaptionChrome();
-  const remoteClient = window.ogb?.remoteClient?.active === true;
+  const remoteClient = window.omini?.remoteClient?.active === true;
 
   useEffect(() => {
     let current = true;

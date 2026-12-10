@@ -18,7 +18,7 @@ const HOUR = 3_600_000;
  * that runs at every start, one due now, a scheduled call due now, a webhook and an app event, all on.
  */
 function frozenCopy({ exportOnly = false } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-thaw-"));
+  const dir = mkdtempSync(join(tmpdir(), "omini-thaw-"));
   dirs.push(dir);
   let clock = Date.UTC(2026, 9, 20, 8, 0);
   const now = () => clock;

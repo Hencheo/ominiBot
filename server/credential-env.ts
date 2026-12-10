@@ -6,45 +6,45 @@ export const WORKSPACE_CREDENTIAL_ENV = [
   "XAI_API_KEY",
   "MISTRAL_API_KEY",
   "CEREBRAS_API_KEY",
-  "OMB_GROQ_API_KEY",
-  "OMB_GREENFERENCE_API_KEY",
-  "OMB_MODELGO_API_KEY",
-  "OMB_META_API_KEY",
-  "OMB_DEEPSEEK_API_KEY",
-  "OMB_ANTHROPIC_API_KEY",
-  "OMB_ANTHROPIC_API_URL",
-  "OMB_HOSTED_MODEL_TOKEN",
-  "OMB_HOSTED_MODELS",
+  "OMINI_GROQ_API_KEY",
+  "OMINI_GREENFERENCE_API_KEY",
+  "OMINI_MODELGO_API_KEY",
+  "OMINI_META_API_KEY",
+  "OMINI_DEEPSEEK_API_KEY",
+  "OMINI_ANTHROPIC_API_KEY",
+  "OMINI_ANTHROPIC_API_URL",
+  "OMINI_HOSTED_MODEL_TOKEN",
+  "OMINI_HOSTED_MODELS",
   "OPENAI_COMPAT_API_KEY",
   "OPENAI_COMPAT_URL",
-  "OMB_OPENAI_API_KEY",
-  "OMB_OPENROUTER_API_KEY",
+  "OMINI_OPENAI_API_KEY",
+  "OMINI_OPENROUTER_API_KEY",
   "BOX_TOKEN",
   "OPENCODE_API_KEY",
-  "OMB_TTS_KEY",
-  "OMB_FISH_AUDIO_API_KEY",
-  "OMB_GEMINI_API_KEY",
-  "OMB_JEV_API_KEY",
-  "OMB_OPENROUTER_DECIDER_KEY",
-  "OMB_WORKERS_AI_TOKEN",
-  "OMB_CUSTOM_DECIDER_KEY",
-  "OMB_OPENAI_IMAGE_KEY",
-  "OMB_CUSTOM_IMAGE_KEY",
-  "OMB_GEMINI_IMAGE_KEY",
-  "OMB_OPENAI_LIVE_KEY", "OMB_TREG_KEY", "OMB_POSTIZ_API_KEY",
+  "OMINI_TTS_KEY",
+  "OMINI_FISH_AUDIO_API_KEY",
+  "OMINI_GEMINI_API_KEY",
+  "OMINI_JEV_API_KEY",
+  "OMINI_OPENROUTER_DECIDER_KEY",
+  "OMINI_WORKERS_AI_TOKEN",
+  "OMINI_CUSTOM_DECIDER_KEY",
+  "OMINI_OPENAI_IMAGE_KEY",
+  "OMINI_CUSTOM_IMAGE_KEY",
+  "OMINI_GEMINI_IMAGE_KEY",
+  "OMINI_OPENAI_LIVE_KEY", "OMINI_TREG_KEY", "OMINI_POSTIZ_API_KEY",
   "COMPOSIO_API_KEY",
-  "OMB_COMPOSIO_BROKER_TOKEN",
-  "OMB_CLOUD_BOAT_TOKEN",
-  "OMB_CLOUD_VOICE_TOKEN",
-  "OMB_CLOUD_DECIDER_TOKEN",
-  "OMB_CLOUD_AI_TOKEN", "OMB_CLOUD_X_TOKEN", "OMB_CLOUD_HOSTING_TOKEN", "OMB_CLOUD_CONNECTED_APPS_GRANT",
+  "OMINI_COMPOSIO_BROKER_TOKEN",
+  "OMINI_CLOUD_BOAT_TOKEN",
+  "OMINI_CLOUD_VOICE_TOKEN",
+  "OMINI_CLOUD_DECIDER_TOKEN",
+  "OMINI_CLOUD_AI_TOKEN", "OMINI_CLOUD_X_TOKEN", "OMINI_CLOUD_HOSTING_TOKEN", "OMINI_CLOUD_CONNECTED_APPS_GRANT",
   // Not credentials, but they point a shell-capable agent at app-owned state.
-  "OMB_BROWSER_CONNECTION", "OMB_USER_DATA", "OMB_BOAT_API",
+  "OMINI_BROWSER_CONNECTION", "OMINI_USER_DATA", "OMINI_BOAT_API",
 ] as const;
 
-/** Operator secrets only this process reads, plus every `OMB_CLOUD_` var (the underscore leaves out OMB_CLOUDFLARED_PATH). */
-export const CONTROL_PLANE_ENV = ["OMB_LICENSE_KEY", "OMB_INSTALLATION_CREDENTIAL"] as const;
-export const CONTROL_PLANE_ENV_PREFIX = "OMB_CLOUD_";
+/** Operator secrets only this process reads, plus every `OMINI_CLOUD_` var (the underscore leaves out OMINI_CLOUDFLARED_PATH). */
+export const CONTROL_PLANE_ENV = ["OMINI_LICENSE_KEY", "OMINI_INSTALLATION_CREDENTIAL"] as const;
+export const CONTROL_PLANE_ENV_PREFIX = "OMINI_CLOUD_";
 
 /** Names compare case-insensitively because Windows environments do. */
 export function stripControlPlaneEnv(env: Record<string, string | undefined>): void {
@@ -59,12 +59,12 @@ export function stripWorkspaceCredentialEnv(env: Record<string, string | undefin
   stripControlPlaneEnv(env);
 }
 
-const DESKTOP_STORE_KEY_ENV: ReadonlySet<string> = new Set(["MISTRAL_API_KEY", "CEREBRAS_API_KEY", "OPENAI_COMPAT_API_KEY", "OMB_OPENAI_API_KEY", "OMB_OPENROUTER_API_KEY"]);
+const DESKTOP_STORE_KEY_ENV: ReadonlySet<string> = new Set(["MISTRAL_API_KEY", "CEREBRAS_API_KEY", "OPENAI_COMPAT_API_KEY", "OMINI_OPENAI_API_KEY", "OMINI_OPENROUTER_API_KEY"]);
 
 /** A key an operator set on the server. Security: under the desktop app these variables hold workspace keys from its
  * encrypted store, which reach only the instances the workspace routes, never one with a URL of its own. */
 export function operatorEnvKey(name: string, env: NodeJS.ProcessEnv = process.env): string | undefined {
-  return env.OMB_DESKTOP_PARENT === "1" && DESKTOP_STORE_KEY_ENV.has(name) ? undefined : env[name];
+  return env.OMINI_DESKTOP_PARENT === "1" && DESKTOP_STORE_KEY_ENV.has(name) ? undefined : env[name];
 }
 
 /** A connection inherits the workspace OPENAI_COMPAT_MODEL and _PROVIDER only at the workspace server's address (or none): another server can't serve them. */

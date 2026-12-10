@@ -12,7 +12,7 @@ const reply = (id: string, at: number, text: string, extra: Partial<Message> = {
 const app = (id: string, at: number, title: string, doc = `doc-${id}`): Message =>
   ({ id, parentId: null, at, role: "bot", kind: "app", text: title, app: { v: 1, source: { kind: "html" }, title, doc, rev: 0 } }) as unknown as Message;
 const record = (pageId: string, updatedAt: number, cards: Array<[string, string]>, over: Partial<PublishedPageRecord> = {}): PublishedPageRecord => ({
-  pageId, url: `https://${pageId}.mausbot.page/`, title: `Page ${pageId}`, botId: "scout", source: `/work/${pageId}`,
+  pageId, url: `https://${pageId}.ominibot.page/`, title: `Page ${pageId}`, botId: "scout", source: `/work/${pageId}`,
   cards: cards.map(([threadId, messageId]) => ({ threadId, messageId })), createdAt: updatedAt, updatedAt, ...over,
 });
 

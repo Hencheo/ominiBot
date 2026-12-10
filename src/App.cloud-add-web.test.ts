@@ -16,11 +16,11 @@ vi.mock("./state/store", async (original) => ({
 vi.mock("./lib/analytics", () => ({ initAnalytics: () => {}, track: (...args: unknown[]) => track(...args), emailGateDone: () => true }));
 const { default: App } = await import("./App");
 
-function render(cloudAdd: AppState["cloudAdd"], ogb?: unknown): { opened: ReturnType<typeof vi.fn>; done: () => void } {
+function render(cloudAdd: AppState["cloudAdd"], omini?: unknown): { opened: ReturnType<typeof vi.fn>; done: () => void } {
   vi.stubGlobal("fetch", () => new Promise(() => {}));
   const opened = vi.fn(() => null);
   vi.stubGlobal("open", opened);
-  if (ogb) (window as { ogb?: unknown }).ogb = ogb;
+  if (omini) (window as { omini?: unknown }).omini = omini;
   state = { ...initialState, connected: true, hydrated: true, cloudAdd };
   dispatched = []; track.mockClear();
   const container = document.createElement("div");
@@ -30,7 +30,7 @@ function render(cloudAdd: AppState["cloudAdd"], ogb?: unknown): { opened: Return
   return { opened, done: () => { root.unmount(); container.remove(); } };
 }
 
-afterEach(() => { delete (window as { ogb?: unknown }).ogb; vi.unstubAllGlobals(); });
+afterEach(() => { delete (window as { omini?: unknown }).omini; vi.unstubAllGlobals(); });
 
 it("in a browser, Try Cloud opens the Cloud website's checkout in the same tap, counts it and leaves nothing waiting", () => {
   const { opened, done } = render({ source: "app_onboarding" });

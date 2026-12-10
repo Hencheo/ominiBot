@@ -86,5 +86,5 @@ it("reads the bot again as background work when the stream starts over", async (
   await settle();
   const [path, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0]!;
   expect(String(path)).toBe("/api/bots/cloud%3Ascout?messages=80");
-  expect(new Headers((init as RequestInit).headers).get("x-omb-background")).toBe("1");
+  expect(new Headers((init as RequestInit).headers).get("x-omini-background")).toBe("1");
 });

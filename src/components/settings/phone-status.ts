@@ -37,7 +37,7 @@ function serverPhoneState(): Promise<PhonePlaceState> {
 /** Phones paired with the place on screen, as the outer menu and the nav say it in a few words. */
 export function usePhonePlaceState(enabled = true): PhonePlaceState {
   const policy = useStoreSelector((state) => state.config?.managedPolicy);
-  const here = companionBridge() !== null && window.ogb?.remoteClient?.active !== true;
+  const here = companionBridge() !== null && window.omini?.remoteClient?.active !== true;
   const local = useSidebarPhoneStatus();
   const [server, setServer] = useState<PhonePlaceState>({ kind: "checking" });
   useEffect(() => {

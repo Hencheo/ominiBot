@@ -34,7 +34,7 @@ export function chatOfApp(app: LocalApp, state: Pick<AppState, "bots">): Action 
 }
 
 export function openAppWindow(id: string): (() => void) | undefined {
-  const bridge = window.ogb?.localApps;
+  const bridge = window.omini?.localApps;
   return bridge ? () => void bridge.openWindow(id).catch(() => undefined) : undefined;
 }
 

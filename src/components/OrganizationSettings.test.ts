@@ -69,7 +69,7 @@ beforeEach(() => {
     disconnect: vi.fn().mockResolvedValue({ status: "signed-out" }),
     onState: vi.fn(callback => { push = callback; return unsubscribe; }),
   };
-  vi.stubGlobal("window", { ogb: { organization: bridge } });
+  vi.stubGlobal("window", { omini: { organization: bridge } });
   vi.stubGlobal("fetch", vi.fn());
   setLocale("en");
 });
@@ -90,7 +90,7 @@ describe("optional desktop Organisation settings", () => {
   });
 
   it("does not acknowledge local Settings from a companion renderer", async () => {
-    vi.stubGlobal("window", { ogb: { organization: bridge, remoteClient: { active: true } } });
+    vi.stubGlobal("window", { omini: { organization: bridge, remoteClient: { active: true } } });
     render(); fixture.effects[0](); await flush();
     expect(bridge.settingsOpened).not.toHaveBeenCalled();
     expect(bridge.state).not.toHaveBeenCalled();
@@ -193,7 +193,7 @@ describe("optional desktop Organisation settings", () => {
   it("explains a lapsed Admin licence without a sign-in loop and shows Company models unavailable", async () => {
     await ready({ ...connected, status: "license-expired" });
     const html = render().html;
-    expect(html).toContain("Your organization&#x27;s OpenMaus Admin license has expired. Contact your admin.");
+    expect(html).toContain("Your organization&#x27;s Omini Admin license has expired. Contact your admin.");
     expect(html).not.toContain("Disconnect below, then sign in again");
     expect(html).not.toContain("Sign in with your organization");
     expect(html).toContain("Unavailable until the licence is renewed");
@@ -274,7 +274,7 @@ describe("optional desktop Organisation settings", () => {
     expect(render().html).toContain("Sign in with your organization");
   });
 
-  it.each([{}, { ogb: { remoteClient: { active: true } } }])("has no sign-in controls without the local desktop bridge", (windowState) => {
+  it.each([{}, { omini: { remoteClient: { active: true } } }])("has no sign-in controls without the local desktop bridge", (windowState) => {
     vi.stubGlobal("window", windowState);
     expect(render().html).toContain("desktop app on this computer");
     expect(render().html).not.toContain("Sign in with your organization");

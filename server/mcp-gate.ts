@@ -26,11 +26,11 @@ function gateEnvironment(): NodeJS.ProcessEnv {
   if (process.argv.length === 2) return process.env;
   try {
     const key = process.argv[3];
-    if (process.argv.length !== 4 || process.argv[2] !== "--config-env" || !key || !/^OMB_GATE_CONFIG_[a-f0-9]{64}$/.test(key)) throw new Error();
+    if (process.argv.length !== 4 || process.argv[2] !== "--config-env" || !key || !/^OMINI_GATE_CONFIG_[a-f0-9]{64}$/.test(key)) throw new Error();
     const value = JSON.parse(process.env[key] ?? "");
     if (!value || typeof value !== "object" || Array.isArray(value)
-      || !["OMB_GATE_NAME", "OMB_GATE_UPSTREAM"].every(name => typeof value[name] === "string")
-      || (typeof value.OMB_GATE_TOOL_SCOPE !== "string" && typeof value[GATE_APPS_ENV] !== "string")
+      || !["OMINI_GATE_NAME", "OMINI_GATE_UPSTREAM"].every(name => typeof value[name] === "string")
+      || (typeof value.OMINI_GATE_TOOL_SCOPE !== "string" && typeof value[GATE_APPS_ENV] !== "string")
       || !Object.entries(value).every(([name, setting]) => GATE_ENV_KEYS.includes(name) && typeof setting === "string")) throw new Error();
     return value;
   } catch {
@@ -38,15 +38,15 @@ function gateEnvironment(): NodeJS.ProcessEnv {
   }
 }
 /** The gate's own settings never reach the upstream server's environment. */
-const GATE_ENV_KEYS = ["OMB_GATE_NAME", "OMB_GATE_SPILL_DIR", "OMB_GATE_BUDGET", "OMB_GATE_UPSTREAM", "OMB_GATE_SPILL_HINT", "OMB_GATE_TOOL_SCOPE", "OMB_GATE_DIRECTORY", GATE_APPS_ENV];
+const GATE_ENV_KEYS = ["OMINI_GATE_NAME", "OMINI_GATE_SPILL_DIR", "OMINI_GATE_BUDGET", "OMINI_GATE_UPSTREAM", "OMINI_GATE_SPILL_HINT", "OMINI_GATE_TOOL_SCOPE", "OMINI_GATE_DIRECTORY", GATE_APPS_ENV];
 const gateEnv = gateEnvironment();
-const NAME = gateEnv.OMB_GATE_NAME || "mcp";
-const SPILL_DIR = gateEnv.OMB_GATE_SPILL_DIR || "";
-const rawBudget = Number(gateEnv.OMB_GATE_BUDGET);
+const NAME = gateEnv.OMINI_GATE_NAME || "mcp";
+const SPILL_DIR = gateEnv.OMINI_GATE_SPILL_DIR || "";
+const rawBudget = Number(gateEnv.OMINI_GATE_BUDGET);
 const BUDGET = Number.isFinite(rawBudget) && rawBudget >= 0 ? rawBudget : DEFAULT_RESULT_BUDGET;
 const SPILL_MAX_AGE_MS = 24 * 60 * 60_000;
-const SPILL_HINT = gateEnv.OMB_GATE_SPILL_HINT === "1";
-const DIRECTORY = gateEnv.OMB_GATE_DIRECTORY === "1";
+const SPILL_HINT = gateEnv.OMINI_GATE_SPILL_HINT === "1";
+const DIRECTORY = gateEnv.OMINI_GATE_DIRECTORY === "1";
 const SCHEMA_PROFILE = toolSchemaProfileFromEnv(process.env);
 const TOOL_LIMIT = toolLimitFromEnv(process.env);
 /** Read from the process env, so the plain (non --config-env) mounts an ACP engine spawns carry it. */
@@ -58,7 +58,7 @@ function fail(message: string): never {
 }
 
 function toolScope(): ToolScope | undefined {
-  const raw = gateEnv.OMB_GATE_TOOL_SCOPE;
+  const raw = gateEnv.OMINI_GATE_TOOL_SCOPE;
   if (raw === undefined) return;
   let value: unknown;
   try { value = JSON.parse(raw); } catch { fail("invalid tool selection JSON"); }
@@ -90,13 +90,13 @@ interface Upstream {
 function upstreamSpec(): Upstream {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(gateEnv.OMB_GATE_UPSTREAM ?? "");
+    parsed = JSON.parse(gateEnv.OMINI_GATE_UPSTREAM ?? "");
   } catch {
-    fail("OMB_GATE_UPSTREAM is not valid JSON");
+    fail("OMINI_GATE_UPSTREAM is not valid JSON");
   }
   const spec = parsed as Upstream | null;
   if (!spec || typeof spec !== "object" || typeof spec.command !== "string" || !spec.command) {
-    fail("OMB_GATE_UPSTREAM needs a command");
+    fail("OMINI_GATE_UPSTREAM needs a command");
   }
   return spec;
 }
@@ -227,7 +227,7 @@ const spec = upstreamSpec();
 if (SPILL_DIR) sweepSpill(SPILL_DIR);
 
 const childEnv: NodeJS.ProcessEnv = { ...process.env, ...spec.env };
-for (const key of Object.keys(childEnv)) if (key.startsWith("OMB_GATE_")) delete childEnv[key];
+for (const key of Object.keys(childEnv)) if (key.startsWith("OMINI_GATE_")) delete childEnv[key];
 // The gate fits and records the list; a relay behind it doing so too would record the fitted list as the full one.
 delete childEnv[TOOL_LIST_SHARE_ENV];
 delete childEnv[TOOL_LIST_RECORD_ENV];

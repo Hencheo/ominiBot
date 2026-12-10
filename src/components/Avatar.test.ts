@@ -5,22 +5,22 @@ import { describe, expect, it } from "vitest";
 import {
   BotAvatar,
   InitialsAvatar,
-  MausAvatar,
+  OminiAvatar,
   resolveBotAvatarOutcome,
   type BotAvatarProps,
-  type MausAvatarProps,
+  type OminiAvatarProps,
 } from "./Avatar";
 import { MASCOT_BODIES } from "../../shared/mascot-bodies";
 
-const render = (props: Partial<MausAvatarProps>) =>
-  renderToStaticMarkup(createElement(MausAvatar, { color: "green", animated: false, ...props }));
+const render = (props: Partial<OminiAvatarProps>) =>
+  renderToStaticMarkup(createElement(OminiAvatar, { color: "green", animated: false, ...props }));
 
 const renderBot = (bot: Partial<BotAvatarProps["bot"]>) =>
   renderToStaticMarkup(
     createElement(BotAvatar, { bot: { color: "green", ...bot }, animated: false }),
   );
 
-describe("MausAvatar body", () => {
+describe("OminiAvatar body", () => {
   it("wears the cursor when no body is given", () => {
     expect(render({})).toContain(MASCOT_BODIES.cursor.fit);
   });
@@ -40,7 +40,7 @@ describe("MausAvatar body", () => {
   it("falls back to the cursor for an unknown body", () => {
     // SAFETY: "hexagram" is deliberately not a MascotBodyId, to exercise the runtime fallback for persisted or streamed
     // data.
-    expect(render({ bodyId: "hexagram" as MausAvatarProps["bodyId"] })).toContain(
+    expect(render({ bodyId: "hexagram" as OminiAvatarProps["bodyId"] })).toContain(
       MASCOT_BODIES.cursor.fit,
     );
   });
@@ -132,7 +132,7 @@ describe("theme hooks on faces", () => {
   });
 
   it("says which state a bot's custom picture is in, so a theme can show it", () => {
-    const picture = (state?: MausAvatarProps["state"]) => renderToStaticMarkup(createElement(BotAvatar, {
+    const picture = (state?: OminiAvatarProps["state"]) => renderToStaticMarkup(createElement(BotAvatar, {
       bot: { color: "green", avatarUrl: "/api/attachments/a.png", avatarCrop: "circle" }, animated: false, ...(state ? { state } : {}),
     }));
     expect(picture("working")).toMatch(/data-avatar="picture"[^>]*data-bot-state="working"/);

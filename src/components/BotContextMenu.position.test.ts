@@ -131,7 +131,7 @@ describe("bot actions menu viewport placement", () => {
     expect(html).not.toContain("shadow-2xl");
   });
 
-  it("offers no Chief of Staff crown on a team, where each person's MausBot is their Chief", () => {
+  it("offers no Chief of Staff crown on a team, where each person's OminiBot is their Chief", () => {
     fixture.advanced = true;
     setTeamPeople({ people: [{ email: "ada@acme.test", name: "Ada", role: "admin", you: true }], me: { email: "ada@acme.test", name: "Ada", role: "admin", you: true }, admin: true, needsYou: [] });
     const html = render();
@@ -145,11 +145,11 @@ describe("bot actions menu viewport placement", () => {
   it("shows the platform New thread shortcut hint only for the selected bot", () => {
     expect(render()).not.toContain("<kbd");
     fixture.selectedId = bot.id;
-    const win = globalThis.window as unknown as { ogb?: { platform?: string } };
+    const win = globalThis.window as unknown as { omini?: { platform?: string } };
     for (const advanced of [false, true]) {
       fixture.advanced = advanced;
       for (const [platform, expected] of [["darwin", "⌘ ⇧ N"], ["win32", "Ctrl Shift N"], ["linux", "Ctrl Shift N"]] as const) {
-        win.ogb = { platform };
+        win.omini = { platform };
         const html = render();
         expect(html).toContain("<kbd");
         expect(html).toContain(expected);

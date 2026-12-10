@@ -11,11 +11,11 @@ import { overviewStatus, SettingsPageHeader } from "./SettingsPageHeader";
 
 beforeEach(() => {
   setLocale("en");
-  (window as unknown as { ogb: unknown }).ogb = { app: { version: "9.8.7", ownPage: false } };
+  (window as unknown as { omini: unknown }).omini = { app: { version: "9.8.7", ownPage: false } };
 });
 
 afterEach(() => {
-  delete (window as unknown as { ogb?: unknown }).ogb;
+  delete (window as unknown as { omini?: unknown }).omini;
 });
 
 describe("overviewStatus on a Cloud's page in the desktop window", () => {

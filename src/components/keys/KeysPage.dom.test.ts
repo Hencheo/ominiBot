@@ -496,7 +496,7 @@ describe("Boat's credit offer on the Boat card", () => {
   afterEach(() => {
     BOAT_OFFER.until = null;
     applyBrand({ brand: DEFAULT_BRAND, source: "default", file: "" });
-    delete (window as unknown as { ogb?: unknown }).ogb;
+    delete (window as unknown as { omini?: unknown }).omini;
     vi.unstubAllGlobals();
   });
 
@@ -507,7 +507,7 @@ describe("Boat's credit offer on the Boat card", () => {
       expect(offer(), JSON.stringify(box)).not.toBeNull();
       expect(offer()!.closest("[hidden]")).toBeNull();
       const words = offer()!.textContent!;
-      for (const text of ["$50 of Boat credit for you", "Boat runs the cloud computers behind MausBot.", "You claim it yourself: it isn't automatic."]) {
+      for (const text of ["$50 of Boat credit for you", "Boat runs the cloud computers behind OminiBot.", "You claim it yourself: it isn't automatic."]) {
         expect(words).toContain(text);
       }
       expect(buttons().map((button) => button.textContent)).toEqual(["Get Boat", "I bought it: claim my $50"]);
@@ -521,7 +521,7 @@ describe("Boat's credit offer on the Boat card", () => {
 
   it("Get Boat opens boat.dev and the claim drafts the email to Boat; both stay for a later visit and save nothing", async () => {
     const openExternal = vi.fn(async () => true);
-    (window as unknown as { ogb?: unknown }).ogb = { openExternal };
+    (window as unknown as { omini?: unknown }).omini = { openExternal };
     page(); openComputers();
     flushSync(() => buttons()[0]!.click());
     await vi.waitFor(() => expect(openExternal).toHaveBeenCalledWith("https://boat.dev"));
@@ -749,7 +749,7 @@ describe("Your own servers (SSH)", () => {
     type(field("Office CPU cores"), "3");
     await answered(() => button(rowFor("office-vps"), "Save").click());
     expect(lastBody()).toEqual({ vpsServers: [{ name: "Office", sshAlias: "office-vps", cpus: 3 }] });
-    render(() => createElement(VpsServerEditor, { key: "gone", serverId: "vps:office-vps/openmausbot-vps-bot-abc" }));
+    render(() => createElement(VpsServerEditor, { key: "gone", serverId: "vps:office-vps/ominibot-vps-bot-abc" }));
     expect(aliases()).toEqual([]);
   });
 

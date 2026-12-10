@@ -36,7 +36,7 @@ const bot = (id: string, extra: Partial<Bot> = {}): Bot => ({
 const row = (id: string, over: Partial<PlaceBotRow> = {}): PlaceBotRow => ({ home: "cloud", id, threadId: `t-${id}`, name: id[0]!.toUpperCase() + id.slice(1), color: "blue", ...over });
 const said = (over: Partial<PlacesTogetherState> = {}): PlacesTogetherState => ({ v: 1, available: true, on: true, here: "computer",
   other: { home: "cloud", state: "ready", bots: [row("scout", { title: "Open issues" }), row("tech", { unread: true, title: "Deploy check", lastAt: 9_000, preview: "Deploy **passed** on staging." })] }, ...over });
-const OWN = [bot("mausbot", { chiefOfStaff: true }), bot("git"), bot("ledger")];
+const OWN = [bot("ominibot", { chiefOfStaff: true }), bot("git"), bot("ledger")];
 
 const dispatch = vi.fn();
 let host: HTMLDivElement, root: Root, answer: () => Promise<PlacesTogetherState>;
@@ -98,13 +98,13 @@ afterEach(async () => {
   resetPlaceChatForTest();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  delete (window as { ogb?: unknown }).ogb;
+  delete (window as { omini?: unknown }).omini;
 });
 const settled = () => act(async () => { for (let i = 0; i < 5; i++) await new Promise((done) => setTimeout(done, 0)); });
 
 describe("a My Cloud bot opens in this window", () => {
   it("a click opens its conversation in this page's store, by its place's id: the window never moves", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     await render();
     await act(async () => q('[data-sidebar-bot-row="cloud:scout"]')!.click());
     await settled();
@@ -124,7 +124,7 @@ describe("a My Cloud bot opens in this window", () => {
   });
 
   it("opens on My Cloud's page instead when main can't ready it, or this computer's server can't read it", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     await render();
     page.openInPlace.mockImplementation(async () => ({ ok: false }));
     await act(async () => q('[data-sidebar-bot-row="cloud:scout"]')!.click());
@@ -139,7 +139,7 @@ describe("a My Cloud bot opens in this window", () => {
   });
 
   it("a session My Cloud signed out is replaced once, and the bot opens here all the same", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     await render();
     const good = served;
     let first = true;
@@ -153,7 +153,7 @@ describe("a My Cloud bot opens in this window", () => {
 
   it("an app without it opens on My Cloud's page, as before", async () => {
     const { openInPlace: _gone, ...older } = page;
-    window.ogb = { placesTogether: older } as never;
+    window.omini = { placesTogether: older } as never;
     await render();
     await act(async () => q('[data-sidebar-bot-row="cloud:scout"]')!.click());
     expect(page.open.mock.calls).toEqual([["scout"]]);
@@ -161,7 +161,7 @@ describe("a My Cloud bot opens in this window", () => {
   });
 
   it("the row's menu opens My Cloud's own page at that bot, and offers nothing that changes it", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     await render();
     await act(async () => q('[data-placed-actions="cloud:scout"]')!.click());
     // Choosing the menu's button chooses nothing else: the bot is not opened by it.
@@ -177,7 +177,7 @@ describe("a My Cloud bot opens in this window", () => {
   });
 
   it("the bot open in place is drawn once, as its row, which shows it chosen", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     const open = { ...bot("scout"), id: "cloud:scout", threadId: "cloud:t1", name: "Scout" };
     await act(async () => root.render(createElement(BotEditorStore, {
       value: { state: { ...initialState, connected: true, bots: [...OWN, open], selectedId: "cloud:scout" }, dispatch, flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {} },

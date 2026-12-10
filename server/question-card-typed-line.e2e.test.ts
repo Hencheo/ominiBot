@@ -4,7 +4,7 @@ import { connect, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-omini.ts";
 import { CARD_SETTLE_MS } from "./host/ask-cards.ts";
 
 const POLL = { timeout: 30_000, interval: 100 };
@@ -32,7 +32,7 @@ it("in the bot's own chat, a line typed while its ask_user card waits answers th
     const threadId = bot.activeTaskId as string;
     writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: { script: [{
       key: "Q", match: ["ASK-ME"], timeoutMs: 120_000,
-      steps: [{ server: "ogb", tool: "ask_user", arguments: { question: "Which color?", choices: ["Blue", "Green"] }, capture: { answer: "([\\s\\S]+)" } }],
+      steps: [{ server: "omini", tool: "ask_user", arguments: { question: "Which color?", choices: ["Blue", "Green"] }, capture: { answer: "([\\s\\S]+)" } }],
       reply: "Q: answered",
     }] } }));
     await control("send", "--bot", bot.id, "--task", threadId, "--text", "ASK-ME");
@@ -76,10 +76,10 @@ it("in the bot's own chat, a line typed while Claude's own question of several p
     const threadId = bot.activeTaskId as string;
     await control("send", "--bot", bot.id, "--task", threadId, "--text", "Ask me two things");
     await expect.poll(() => {
-      try { return JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).mcpConfig?.mcpServers?.ogb?.args[1]; } catch { return undefined; }
+      try { return JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).mcpConfig?.mcpServers?.omini?.args[1]; } catch { return undefined; }
     }, POLL).toEqual(expect.any(String));
     // The turn's question broker, as Claude's own AskUserQuestion reaches it through the permission proxy.
-    socket = connect(JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).mcpConfig.mcpServers.ogb.args[1]);
+    socket = connect(JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).mcpConfig.mcpServers.omini.args[1]);
     socket.on("error", () => {});
     await new Promise<void>((resolve, reject) => { socket!.once("connect", resolve); socket!.once("error", reject); });
     let replies = "";

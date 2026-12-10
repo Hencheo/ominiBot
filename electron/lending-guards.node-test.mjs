@@ -13,7 +13,7 @@ import { createLendingActivity } from "./lending-activity.mjs";
 import { helperMissing, SCREEN_LOCKED } from "./lent-screen-failures.mjs";
 
 async function scratch(t) {
-  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "omb-lending-guards-")));
+  const dir = await realpath(await mkdtemp(path.join(tmpdir(), "omini-lending-guards-")));
   t.after(() => rm(dir, { recursive: true, force: true }));
   return dir;
 }
@@ -394,7 +394,7 @@ test("a locked screen is refused in one plain sentence before the driver is reac
 
 test("a missing or quarantined driver says how to restore it, and names no path", async t => {
   const dir = await scratch(t);
-  const gone = path.join(dir, "Program Files", "OpenMausBot", "resources", "cua-driver.exe");
+  const gone = path.join(dir, "Program Files", "OminiBot", "resources", "cua-driver.exe");
   const { results } = await lend(t, dir, {
     folders: [], computer: true, cuaConnection: async () => ({ mcpCommand: gone, mcpArgs: ["mcp"], mcpEnv: {} }),
     jobs: [{ action: "computer_call", tool_name: "get_desktop_state", arguments: {} }],
@@ -406,8 +406,8 @@ test("a missing or quarantined driver says how to restore it, and names no path"
 test("computer control that never started gives its reason as a fix the person can make", async t => {
   for (const [reason, expected] of [
     ["cua-driver binary not found", helperMissing()],
-    ["embedded host failed: Packaged background CUA driver is missing; reinstall OpenMausBot", helperMissing()],
-    ["Accessibility and Screen Recording required; grant access in System Settings and restart OpenMausBot", /allow Accessibility and Screen Recording/],
+    ["embedded host failed: Packaged background CUA driver is missing; reinstall OminiBot", helperMissing()],
+    ["Accessibility and Screen Recording required; grant access in System Settings and restart OminiBot", /allow Accessibility and Screen Recording/],
     ["no running cua-driver daemon", /Computer control is not running on this computer/],
   ]) {
     const dir = await scratch(t);
@@ -425,7 +425,7 @@ test("the lent driver gets the host's system environment, never its credentials"
   t.after(() => { for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key]; Object.assign(process.env, saved); });
   // Real folders: on Windows USERPROFILE is os.homedir(), which sharing resolves to keep the home out of reach.
   for (const name of ["profile-home", "temp", "tmp"]) await mkdir(path.join(dir, name));
-  Object.assign(process.env, { SystemRoot: "C:\\Windows", USERPROFILE: path.join(dir, "profile-home"), TEMP: path.join(dir, "temp"), TMP: path.join(dir, "tmp"), ANTHROPIC_API_KEY: "sk-ant-fixture", OMB_CONTROL_TOKEN: "fixture-token" });
+  Object.assign(process.env, { SystemRoot: "C:\\Windows", USERPROFILE: path.join(dir, "profile-home"), TEMP: path.join(dir, "temp"), TMP: path.join(dir, "tmp"), ANTHROPIC_API_KEY: "sk-ant-fixture", OMINI_CONTROL_TOKEN: "fixture-token" });
   const connection = await environmentDriver(dir);
   const { results } = await lend(t, dir, {
     folders: [], computer: true, cuaConnection: async () => connection,
@@ -437,7 +437,7 @@ test("the lent driver gets the host's system environment, never its credentials"
   assert.equal(seen.TEMP, path.join(dir, "temp"));
   assert.equal(seen.CUA_DRIVER_RS_TELEMETRY_ENABLED, "0");
   assert.equal(seen.ANTHROPIC_API_KEY, undefined);
-  assert.equal(seen.OMB_CONTROL_TOKEN, undefined);
+  assert.equal(seen.OMINI_CONTROL_TOKEN, undefined);
 });
 
 test("a Windows path in a failure collapses to its file name before it leaves this computer", async t => {
@@ -451,7 +451,7 @@ test("a Windows path in a failure collapses to its file name before it leaves th
 });
 
 test("direct executor: through the whole system drive, the home folder's hidden files, Library and AppData stay unchangeable", async t => {
-  const home = await realpath(await mkdtemp(path.join(tmpdir(), "omb-drive-home-")));
+  const home = await realpath(await mkdtemp(path.join(tmpdir(), "omini-drive-home-")));
   const saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
   t.after(async () => {
     for (const [name, value] of Object.entries(saved)) if (value === undefined) delete process.env[name]; else process.env[name] = value;
@@ -471,7 +471,7 @@ test("direct executor: through the whole system drive, the home folder's hidden 
 });
 
 test("another name for a hidden home entry (an 8.3 alias such as APPDAT~1, here a hard link) counts as that entry", async t => {
-  const home = await realpath(await mkdtemp(path.join(tmpdir(), "omb-alias-home-")));
+  const home = await realpath(await mkdtemp(path.join(tmpdir(), "omini-alias-home-")));
   t.after(() => rm(home, { recursive: true, force: true }));
   await writeFile(path.join(home, ".vimrc"), "set number\n");
   // Windows gives .vimrc the short name VIMRC~1 itself, so the hard link takes a number it never hands out first.

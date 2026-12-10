@@ -27,12 +27,12 @@ export function AccountPage() {
   const summary = useAccountSummary();
   const computer = useSwitchToComputer();
   const [signingOut, setSigningOut] = useState(false);
-  const bridge = ctx.client ? undefined : window.ogb?.cloudAccount;
+  const bridge = ctx.client ? undefined : window.omini?.cloudAccount;
   // A Cloud's page in the desktop window that isn't the app's home: the account lives on This computer until main
   // shares it (S2). The same `home` decides This app's rows, so the two never disagree.
   const elsewhere = ctx.desktop && !ctx.client && !ctx.here && !ctx.home && !bridge;
   const email = summary.email ?? (summary.plan ? profile?.email ?? null : null);
-  const sheet = window.ogb?.accountSheet;
+  const sheet = window.omini?.accountSheet;
   // Main refuses the sheet on a page that isn't the person's own (a self-hosted VPS), and the click would do nothing.
   const sheetOffered = useSheetOffered(elsewhere);
   const computerBadge = <PlaceBadge place={{ kind: "computer", name: computer.name, color: null }} size={14} />;
@@ -47,7 +47,7 @@ export function AccountPage() {
     {bridge && <CloudAccountSettings part="account" advanced={ctx.advanced} linkRequest={linkRequest} avatar={<YouAvatar size={32} />}
       onSignIn={() => dispatch({ type: "openCloudAdd", source: "app_settings", signIn: true })} />}
     {elsewhere && (
-      <SettingsGroup label={t("settings.account.mausbot", { app: productName() })} block="mausbot-account">
+      <SettingsGroup label={t("settings.account.ominibot", { app: productName() })} block="ominibot-account">
         <SettingsRows icons>
           {/* The same card as on This computer: who is signed in (live, it is the person's own), then the way to sign out
               or switch accounts, which happens on This computer, in Sign out's place. Refresh is This computer's only. */}
@@ -59,7 +59,7 @@ export function AccountPage() {
       </SettingsGroup>
     )}
     {!ctx.desktop && (
-      <SettingsGroup block="mausbot-account">
+      <SettingsGroup block="ominibot-account">
         <SettingsRows>
           <SettingRow title={t("settings.account.signedInTo", { place: place.name })} subtitle={profile?.email}>{null}</SettingRow>
           {session?.kind === "session" && (
@@ -81,7 +81,7 @@ export function AccountPage() {
         <SettingsRows><InertRow title={t("settings.account.orgSignIn")} control={<button type="button" className="ui-button" tabIndex={-1}>{t("settings.account.signIn")}</button>} /></SettingsRows>
       </SettingsGroup>
     )}
-    {ctx.desktop && !ctx.client && window.ogb?.updatesConsent && (
+    {ctx.desktop && !ctx.client && window.omini?.updatesConsent && (
       <SettingsGroup label={t("settings.account.emails", { app: productName() })} block="emails">
         <SettingsRows><UpdatesConsentRow /></SettingsRows>
       </SettingsGroup>

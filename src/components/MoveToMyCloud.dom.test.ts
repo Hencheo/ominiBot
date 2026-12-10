@@ -25,11 +25,11 @@ async function type(value: string) {
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  window.ogb = { cloudSendPage: page } as never;
+  window.omini = { cloudSendPage: page } as never;
   for (const fn of [page.moveBots, page.moveEverything, onClose]) fn.mockClear();
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
 });
-afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); delete (window as { ogb?: unknown }).ogb; });
+afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); delete (window as { omini?: unknown }).omini; });
 
 it("Move everything is one press, and closes the dialog", async () => {
   await render(named(4));
@@ -102,7 +102,7 @@ const noLending = { paused: false, folderLent: false, terminal: false };
 
 it("before Move, says what changes for the bot from its real setup, four lines at most until asked for more", async () => {
   const moveChanges = vi.fn(async () => ({ facts, lending: noLending }));
-  window.ogb = { cloudSendPage: { ...page, moveChanges } } as never;
+  window.omini = { cloudSendPage: { ...page, moveChanges } } as never;
   await menu({ id: "ada", name: "Ada" });
   await click(q("[data-item]"));
   await act(async () => {});
@@ -118,7 +118,7 @@ it("before Move, says what changes for the bot from its real setup, four lines a
 
 it("the folder is lent by default, commands only when turned on, and the choice goes with Move", async () => {
   const moveChanges = vi.fn(async () => ({ facts: { ...facts, engine: null, skills: [], hidden: [], teammates: [] }, lending: noLending }));
-  window.ogb = { cloudSendPage: { ...page, moveChanges } } as never;
+  window.omini = { cloudSendPage: { ...page, moveChanges } } as never;
   await menu({ id: "ada", name: "Ada" });
   await click(q("[data-item]"));
   await act(async () => {});
@@ -126,7 +126,7 @@ it("the folder is lent by default, commands only when turned on, and the choice 
   expect(q('[data-move-choice="folder"]')!.textContent).toBe("Let Ada open and edit ~/code/app");
   expect(toggle("folder")!.getAttribute("aria-checked")).toBe("true");
   expect(toggle("commands")!.getAttribute("aria-checked")).toBe("false");
-  expect(q('[data-move-choice="commands"]')!.textContent).toBe("Let your Clouds run commands on this computerAs you, for the bots on all your own Clouds, while this computer is on. You confirm on this computer and can turn it off from the OpenMausBot icon.");
+  expect(q('[data-move-choice="commands"]')!.textContent).toBe("Let your Clouds run commands on this computerAs you, for the bots on all your own Clouds, while this computer is on. You confirm on this computer and can turn it off from the OminiBot icon.");
   await click(toggle("commands"));
   expect(q("[data-move-change=commands]")).toBeNull();
   await click(toggle("folder"));
@@ -137,7 +137,7 @@ it("the folder is lent by default, commands only when turned on, and the choice 
 
 it("offers nothing already lent, and says so: a folder inside one lent and commands on leave only the facts", async () => {
   const moveChanges = vi.fn(async () => ({ facts: { ...facts, tools: [], skills: [], hidden: [], teammates: [], engine: null }, lending: { paused: false, folderLent: true, terminal: true } }));
-  window.ogb = { cloudSendPage: { ...page, moveChanges } } as never;
+  window.omini = { cloudSendPage: { ...page, moveChanges } } as never;
   await menu({ id: "ada", name: "Ada" });
   await click(q("[data-item]"));
   await act(async () => {});
@@ -149,7 +149,7 @@ it("offers nothing already lent, and says so: a folder inside one lent and comma
 
 it("while lending is paused it says so, offers nothing, and leaves the folder to be lent as moves always did once it resumes", async () => {
   const moveChanges = vi.fn(async () => ({ facts: { ...facts, tools: [], skills: [], hidden: [], teammates: [], engine: null }, lending: { paused: true, folderLent: false, terminal: false } }));
-  window.ogb = { cloudSendPage: { ...page, moveChanges } } as never;
+  window.omini = { cloudSendPage: { ...page, moveChanges } } as never;
   await menu({ id: "ada", name: "Ada" });
   await click(q("[data-item]"));
   await act(async () => {});
@@ -161,7 +161,7 @@ it("while lending is paused it says so, offers nothing, and leaves the folder to
 
 it("in the chooser, a folder turned off stays off even when Move is pressed before the new choice is read", async () => {
   const moveChanges = vi.fn(async () => ({ facts: { ...facts, engine: null, tools: [], skills: [], hidden: [], teammates: [] }, lending: noLending }));
-  window.ogb = { cloudSendPage: { ...page, moveChanges } } as never;
+  window.omini = { cloudSendPage: { ...page, moveChanges } } as never;
   await render(named(4));
   await click(q('[data-move-bot="b1"]'));
   await act(async () => {});
@@ -182,7 +182,7 @@ it("the move's line says when commands asked for with it could not be turned on,
 
 it("in the chooser, what the person turned off stays off while they tick more bots", async () => {
   const moveChanges = vi.fn(async () => ({ facts: { ...facts, engine: null, tools: [], skills: [], hidden: [], teammates: [] }, lending: noLending }));
-  window.ogb = { cloudSendPage: { ...page, moveChanges } } as never;
+  window.omini = { cloudSendPage: { ...page, moveChanges } } as never;
   await render(named(4));
   await click(q('[data-move-bot="b1"]'));
   await act(async () => {});
@@ -197,7 +197,7 @@ it("in the chooser, what the person turned off stays off while they tick more bo
 
 it("the chooser says what changes for the bots ticked, and sends the choice with them", async () => {
   const moveChanges = vi.fn(async () => ({ facts: { ...facts, folders: 2, engine: null, tools: [], skills: [], hidden: [], teammates: [] }, lending: noLending }));
-  window.ogb = { cloudSendPage: { ...page, moveChanges } } as never;
+  window.omini = { cloudSendPage: { ...page, moveChanges } } as never;
   await render(named(4));
   expect(q("[data-move-changes]")).toBeNull();
   await click(q('[data-move-bot="b1"]'));
@@ -213,7 +213,7 @@ it("the chooser says what changes for the bots ticked, and sends the choice with
 });
 
 it("a bot's menu leaves it out for the helper, a bot on its way, and when My Cloud can't take bots", async () => {
-  await menu({ id: "maus", name: "Maus", defaultBot: { v: 1 } });
+  await menu({ id: "omini", name: "Omini", defaultBot: { v: 1 } });
   expect(q("[data-item]")).toBeNull();
   await menu({ id: "moving-one", name: "Pip" });
   expect(q("[data-item]")).toBeNull();

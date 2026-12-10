@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-omini.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 it("turns named skills on and off across a Chief's teammates with one call, and one Undo puts them all back", async () => {

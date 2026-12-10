@@ -44,7 +44,7 @@ describe("copying a conversation whose earlier messages are still loading", () =
   it("uses the existing desktop fallback after the history has loaded", async () => {
     const bridge = vi.fn(async () => true);
     vi.stubGlobal("navigator", {});
-    vi.stubGlobal("window", { ogb: { copyText: bridge } });
+    vi.stubGlobal("window", { omini: { copyText: bridge } });
     expect(await copyText(Promise.resolve("Full conversation"))).toBe("copied");
     expect(bridge).toHaveBeenCalledWith("Full conversation");
   });
@@ -56,7 +56,7 @@ describe("copying a conversation whose earlier messages are still loading", () =
     const bridge = vi.fn();
     vi.stubGlobal("ClipboardItem", DeferredClipboardItem);
     vi.stubGlobal("navigator", { clipboard: { write, writeText } });
-    vi.stubGlobal("window", { ogb: { copyText: bridge } });
+    vi.stubGlobal("window", { omini: { copyText: bridge } });
     const result = copyText(content.promise);
     content.reject(new Error("History could not load"));
     expect(await result).toBe("failed");
@@ -81,7 +81,7 @@ describe("copying a conversation whose earlier messages are still loading", () =
     const writeText = vi.fn(() => new Promise(() => {}));
     vi.stubGlobal("ClipboardItem", DeferredClipboardItem);
     vi.stubGlobal("navigator", { clipboard: { write, writeText } });
-    vi.stubGlobal("window", { ogb: { copyText: bridge } });
+    vi.stubGlobal("window", { omini: { copyText: bridge } });
     const result = copyText(content.promise);
     await vi.advanceTimersByTimeAsync(WEB_WRITE_TIMEOUT_MS * 2);
     expect(bridge).not.toHaveBeenCalled();
@@ -102,7 +102,7 @@ describe("copying a conversation whose earlier messages are still loading", () =
     const writeText = vi.fn();
     vi.stubGlobal("ClipboardItem", DeferredClipboardItem);
     vi.stubGlobal("navigator", { clipboard: { write, writeText } });
-    vi.stubGlobal("window", { ogb: { copyText: bridge } });
+    vi.stubGlobal("window", { omini: { copyText: bridge } });
     expect(await copyText(Promise.resolve("Full conversation"))).toBe("copied");
     expect(write).toHaveBeenCalledOnce();
     expect(writeText).not.toHaveBeenCalled();

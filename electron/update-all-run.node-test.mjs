@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { appPlan, createUpdateAll, serverPlan, surveyServer, UPDATE_ALL } from "./update-all-run.mjs";
 
-const COMMAND = "cd /opt/mausbot && sudo ./update.sh";
+const COMMAND = "cd /opt/ominibot && sudo ./update.sh";
 
 /** A saved server's update routes. Each read of GET /api/updates/server first applies the next of `steps` (the host's
  * runner moving on), so a test lays out what the server goes through, poll by poll. */

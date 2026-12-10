@@ -68,7 +68,7 @@ beforeEach(() => {
     if (action.type === "toggleAppSettings" && action.section) fx.section = action.section;
     for (const listener of Array.from(fx.listeners)) listener();
   });
-  vi.stubGlobal("ogb", undefined);
+  vi.stubGlobal("omini", undefined);
   vi.stubGlobal("fetch", () => new Promise(() => {}));
   host = document.createElement("div");
   document.body.append(host);
@@ -139,7 +139,7 @@ describe("an Advanced setting found from Simple", () => {
   });
 
   it("opens an old link to Activity at the top of Data in the desktop app, where only a browser has Activity", async () => {
-    vi.stubGlobal("ogb", { platform: "darwin" });
+    vi.stubGlobal("omini", { platform: "darwin" });
     fx.section = "activity";
     flushSync(() => root.render(createElement(SettingsModal)));
     await vi.waitFor(() => expect(body().getAttribute("data-settings-page-body")).toBe("data"));

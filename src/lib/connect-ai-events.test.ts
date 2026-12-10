@@ -72,7 +72,7 @@ describe("the sign-in gate", () => {
   it("is counted on the desktop app's own page only", () => {
     signInGateShown("signed_out");
     expect(sent("sign_in_gate")).toEqual([]);
-    vi.stubGlobal("window", { ...globalThis.window, ogb: { environments: {} } });
+    vi.stubGlobal("window", { ...globalThis.window, omini: { environments: {} } });
     try {
       signInGateShown("service_trust");
       signInGateShown("/pair?code=SECRET" as never);

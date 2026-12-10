@@ -18,7 +18,7 @@ it("falls back to the session's own address only when other devices can safely u
 });
 
 it("an emailed code names the configured server, or a private one, never a host a stranger's request claims", () => {
-  expect(signInMailTarget("https://maus.example.com", "https://evil.example")).toBe("maus.example.com");
+  expect(signInMailTarget("https://maus.example.com", "https://evil.example")).toBe("omini.example.com");
   expect(signInMailTarget(null, "http://192.168.1.20:8799")).toBe("192.168.1.20:8799");
   expect(signInMailTarget(null, "https://evil.example")).toBeNull();
   expect(signInMailTarget(null, "http://127.0.0.1:8799")).toBeNull();

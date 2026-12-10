@@ -73,7 +73,7 @@ export function ImportDialog({ initialUrl, onClose, onAdded }: { initialUrl?: st
   const folderInput = useRef<HTMLInputElement>(null);
   const titleId = useId();
   const fieldId = useId();
-  const pick = window.ogb?.remoteClient?.active ? undefined : window.ogb?.pickFolder;
+  const pick = window.omini?.remoteClient?.active ? undefined : window.omini?.pickFolder;
   const team = useTeamTemplatesOwner();
 
   const preview = async (next: ImportSource) => {

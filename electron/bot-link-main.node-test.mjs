@@ -26,7 +26,7 @@ function harness({ origin = CLOUD, pairStatus = 200, on = false, putFails = fals
       return answer(200, server);
     },
     fetch: async (url, init) => {
-      cloudCalls.push({ url, method: init.method, credentials: init.credentials, background: init.headers["x-omb-background"] === "1", ...(init.body ? { body: JSON.parse(init.body) } : {}) });
+      cloudCalls.push({ url, method: init.method, credentials: init.credentials, background: init.headers["x-omini-background"] === "1", ...(init.body ? { body: JSON.parse(init.body) } : {}) });
       if (init.method === "DELETE") return answer(200, { ok: true });
       return pairStatus === 200 ? answer(200, { token: "link-sign-in-0123456789", place: { id: "cloud-1", name: "My Cloud" } }) : answer(pairStatus, { error: "no" });
     },

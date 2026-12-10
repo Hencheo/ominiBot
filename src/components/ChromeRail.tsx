@@ -13,7 +13,7 @@ export function ChromeRail() {
   usePageLanguage(effectiveLanguage(useLanguageChoice(), undefined));
   // The page beside the rail chose its skin. A worn theme chooses its own skin, so ask the server what is worn now
   // rather than painting that page's skin over the theme's.
-  useEffect(() => window.ogb?.rail?.onSkin?.((skin) => {
+  useEffect(() => window.omini?.rail?.onSkin?.((skin) => {
     void loadTheme().then(() => { if (!wornTheme()) wearSkin(skin); });
   }), []);
   const accounts = useAccountsSheet();

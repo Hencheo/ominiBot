@@ -12,7 +12,7 @@ import {
   type RemoteAccessDiagnosis,
   type RemoteAccessFacts,
 } from "@/lib/remote-access-diagnosis";
-import type { CompanionAccountState } from "../types/ogb";
+import type { CompanionAccountState } from "../types/omini";
 import type { CompanionState } from "@/lib/companion-types";
 import { SettingsFoldRow } from "./SettingsPrimitives";
 

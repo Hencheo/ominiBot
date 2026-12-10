@@ -57,7 +57,7 @@ describe("the cancel sheet", () => {
     expect(chips()).toEqual([["Missing a feature", "false"], ["Too expensive", "false"], ["Hard to set up", "false"], ["Didn't work as I expected", "false"],
       ["Not using it right now", "false"], ["Something else", "false"]]);
     expect(document.activeElement?.textContent).toBe("Missing a feature");
-    expect([...sheet()!.querySelectorAll("label")].map(label => label.textContent)).toEqual(["What did you expect MausBot to do? (optional)", "What could we have done better? (optional)"]);
+    expect([...sheet()!.querySelectorAll("label")].map(label => label.textContent)).toEqual(["What did you expect OminiBot to do? (optional)", "What could we have done better? (optional)"]);
     const call = sheet()!.querySelector<HTMLAnchorElement>(`a[href="${CLOUD_CALL_URL}"]`)!;
     expect([call.textContent, call.getAttribute("target"), call.parentElement!.textContent]).toEqual(["Book 30 minutes with Milind", "_blank", "Rather talk it through? Book 30 minutes with Milind"]);
     // One tap picks a reason; the same tap again lets it go.
@@ -179,7 +179,7 @@ describe("the plan cards", () => {
 
   it("this computer's Settings: Cancel trial for the account that pays, through main's own bridge; nothing for anyone else", async () => {
     const bridge = accountBridge(paidState(trial));
-    vi.stubGlobal("window", Object.assign(window, { ogb: { cloudAccount: bridge } }));
+    vi.stubGlobal("window", Object.assign(window, { omini: { cloudAccount: bridge } }));
     await show(createElement(CloudAccountSettings));
     expect(text()).toContain("Pro");
     expect(button("Manage subscription")).toBeTruthy();
@@ -189,7 +189,7 @@ describe("the plan cards", () => {
     expect(bridge.cancelPlan).toHaveBeenCalledExactlyOnceWith({ answer: "feature" });
     expect(text()).toContain("The Cloud page's Billing opened in your browser.");
     await act(async () => root.unmount()); root = createRoot(container);
-    vi.stubGlobal("window", Object.assign(window, { ogb: { cloudAccount: accountBridge(paidState()) } }));
+    vi.stubGlobal("window", Object.assign(window, { omini: { cloudAccount: accountBridge(paidState()) } }));
     await show(createElement(CloudAccountSettings));
     expect(text()).toContain("Pro");
     expect(button("Cancel trial")).toBeUndefined();
@@ -197,7 +197,7 @@ describe("the plan cards", () => {
     // Cancelled during the trial: Keep my plan is the way back, so the trial's own button doesn't offer a second one.
     const ending = { ...paidState(cancelledTrial), trial: { state: "ending" as const, tier: "pro", endsAt: END, amount: 4900, chargeAt: null, holdUntil: null, deleteAt: END + 3 * DAY, keep: "portal" as const } };
     await act(async () => root.unmount()); root = createRoot(container);
-    vi.stubGlobal("window", Object.assign(window, { ogb: { cloudAccount: accountBridge(ending) } }));
+    vi.stubGlobal("window", Object.assign(window, { omini: { cloudAccount: accountBridge(ending) } }));
     await show(createElement(CloudAccountSettings));
     expect(button("Keep my plan")).toBeTruthy();
     expect(button("Subscribe to keep it")).toBeUndefined();

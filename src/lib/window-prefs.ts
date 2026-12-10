@@ -23,7 +23,7 @@ import { onWindowPrefChanged } from "./window-pref-changes";
 import { serverFetch } from "./relay-server";
 
 type Pref<I extends WindowPrefId> = { read(): unknown; write(value: WindowPrefValue<I>): unknown };
-const ogb = () => (typeof window === "undefined" ? undefined : window.ogb);
+const omini = () => (typeof window === "undefined" ? undefined : window.omini);
 const companion = () => (pageIsThisComputer() ? companionBridge() : null);
 const route = (name: CompanionRoute): { read(): unknown; write(on: boolean): unknown } => ({
   read: async () => (await companion()?.state())?.routes?.[name]?.on,
@@ -62,13 +62,13 @@ const PREFS: { [I in WindowPrefId]: Pref<I> } = {
     },
   },
   "appearance.showComputers": {
-    read: async () => { const state = await ogb()?.rail?.state?.(); return state?.available ? !state.hidden : undefined; },
-    write: (on) => ogb()?.rail?.setHidden?.(!on),
+    read: async () => { const state = await omini()?.rail?.state?.(); return state?.available ? !state.hidden : undefined; },
+    write: (on) => omini()?.rail?.setHidden?.(!on),
   },
-  "appearance.windowFrame": { read: async () => (await ogb()?.windowFrame?.state())?.on, write: (on) => ogb()?.windowFrame?.set(on) },
+  "appearance.windowFrame": { read: async () => (await omini()?.windowFrame?.state())?.on, write: (on) => omini()?.windowFrame?.set(on) },
   "appearance.sidebarColor": {
     read: async () => {
-      const workspaces = ogb()?.remoteClient?.active ? undefined : ogb()?.workspaces;
+      const workspaces = omini()?.remoteClient?.active ? undefined : omini()?.workspaces;
       const look = await workspaces?.look?.();
       return look?.change ? look.swatch ?? "none" : undefined;
     },
@@ -82,14 +82,14 @@ const PREFS: { [I in WindowPrefId]: Pref<I> } = {
   },
   "general.notificationFeed": { read: () => notificationFeedEnabled(), write: (on) => setNotificationFeed(on) },
   "general.analytics": { read: () => analyticsEnabled(), write: (on) => setAnalyticsEnabled(on) },
-  "general.openAtLogin": { read: async () => { const state = await ogb()?.openAtLogin?.state(); return state?.available ? state.on : undefined; }, write: (on) => ogb()?.openAtLogin?.set(on) },
+  "general.openAtLogin": { read: async () => { const state = await omini()?.openAtLogin?.state(); return state?.available ? state.on : undefined; }, write: (on) => omini()?.openAtLogin?.set(on) },
   "general.talkShortcut": {
-    read: async () => { const state = await ogb()?.talkShortcut?.state(); return state?.available ? { enabled: state.enabled, key: state.key } : undefined; },
-    write: (change) => ogb()?.talkShortcut?.set(change),
+    read: async () => { const state = await omini()?.talkShortcut?.state(); return state?.available ? { enabled: state.enabled, key: state.key } : undefined; },
+    write: (change) => omini()?.talkShortcut?.set(change),
   },
   "account.productEmails": {
-    read: async () => { const state = await ogb()?.updatesConsent?.state(); return state?.available ? state.status === "opted_in" : undefined; },
-    write: (on) => ogb()?.updatesConsent?.choose({ status: on ? "opted_in" : "withdrawn" }),
+    read: async () => { const state = await omini()?.updatesConsent?.state(); return state?.available ? state.status === "opted_in" : undefined; },
+    write: (on) => omini()?.updatesConsent?.choose({ status: on ? "opted_in" : "withdrawn" }),
   },
   "remote.wifi": route("wifi"),
   "remote.relay": route("relay"),

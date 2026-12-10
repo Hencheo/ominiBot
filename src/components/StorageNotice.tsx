@@ -50,7 +50,7 @@ function Shown({ scope, band, percent, className }: { scope: string; band: "near
  * after usage falls well under the line and crosses it again. Only an owner or admin, never a paired client, reads the report. */
 export function StorageNotice({ className }: { className?: string }) {
   const admin = useOwnerOrAdmin() === true;
-  const client = typeof window !== "undefined" && window.ogb?.remoteClient?.active === true;
+  const client = typeof window !== "undefined" && window.omini?.remoteClient?.active === true;
   const read = useStorageReport({ enabled: admin && !client, delayMs: FIRST_READ_MS, everyMs: READ_EVERY_MS, background: true });
   const answer = read.status === "ready" ? read.answer : null;
   const scope = answer ? storageScope(answer) : null;

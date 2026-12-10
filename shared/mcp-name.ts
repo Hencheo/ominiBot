@@ -1,6 +1,6 @@
-/** Names OpenMausBot gives its own MCP servers; a custom server may not take one. */
+/** Names OminiBot gives its own MCP servers; a custom server may not take one. */
 export const RESERVED_MCP_NAMES: ReadonlySet<string> = new Set([
-  "ogb",
+  "omini",
   "computer",
   "agents",
   "composio",
@@ -10,8 +10,8 @@ export const RESERVED_MCP_NAMES: ReadonlySet<string> = new Set([
   "device",
   "phone",
   "dweb",
-  "openmausbot_connectors",
-  "openmausbot_phone",
+  "ominibot_connectors",
+  "ominibot_phone",
 ]);
 
 /** A server name from any text: lowercase letters, numbers, `_` and `-`, starting with a letter, at most 32. */
@@ -20,7 +20,7 @@ export function slugMcpName(raw: string): string {
   return /^[a-z]/.test(slug) ? slug : slug ? `mcp-${slug}`.slice(0, 32).replace(/-+$/, "") : "";
 }
 
-/** What OpenMausBot names a server another tool calls `raw`; a name OpenMausBot keeps for itself gets an mcp- prefix. */
+/** What OminiBot names a server another tool calls `raw`; a name OminiBot keeps for itself gets an mcp- prefix. */
 export function importedMcpServerName(raw: string): string {
   const slug = slugMcpName(raw);
   return RESERVED_MCP_NAMES.has(slug) ? `mcp-${slug}`.slice(0, 32) : slug;

@@ -58,7 +58,7 @@ let companion: CompanionState = {
   routes: { wifi: { on: full || shown === "one", since: now - 9e8 }, relay: { on: full, since: now - 9e8 }, tailscale: tailRoute, https: { on: false, since: null } },
   tailnetShare: ready && tailscale !== "unshared" ? { on: true, origin: "http://ada-macbook.tail4c2e.ts.net:8799", https: false, problem: null } : undefined,
   e2e: { enabled: params.get("e2e") !== "0", relay: "connected", node: "relay1.openmausbot.com", descriptor: null },
-  ...(params.get("code") === "1" ? { pairing: { code: "482913", token: "omb_pair_PreviewPreviewPreviewPreviewPreviewPreviewP", expiresAt: now + 10 * MIN } } : {}),
+  ...(params.get("code") === "1" ? { pairing: { code: "482913", token: "omini_pair_PreviewPreviewPreviewPreviewPreviewPreviewP", expiresAt: now + 10 * MIN } } : {}),
   ...(params.get("notice") === "1" ? { notices: ["wifi" as const] } : {}),
 };
 const alwaysOnHome = { available: true, on: homeParam === "on", platform: "darwin", openAtLogin: homeParam === "on", awake: homeParam === "on" ? "holding" as const : "off" as const, updates: "by-itself" as const };
@@ -71,7 +71,7 @@ const companionBridge = {
   setRoute: (route: "wifi" | "relay", on: boolean) => reply({ routes: { ...companion.routes!, [route]: { on, since: now } } }),
   pairing: (open: boolean) => {
     if (open && join === "phone") window.setTimeout(() => void reply({ pairing: null, devices: [...companion.devices, { id: "new-phone", name: "Ada’s Pixel 10", createdAt: Date.now(), lastSeenAt: Date.now(), cloudDesktopAccess: false, e2eAt: Date.now(), routes: "any", route: "wifi" }], connectedDeviceIds: [...(companion.connectedDeviceIds ?? []), "new-phone"] }), 2500);
-    return reply({ pairing: open ? { code: "482913", token: "omb_pair_PreviewPreviewPreviewPreviewPreviewPreviewP", expiresAt: Date.now() + 10 * MIN } : null });
+    return reply({ pairing: open ? { code: "482913", token: "omini_pair_PreviewPreviewPreviewPreviewPreviewPreviewP", expiresAt: Date.now() + 10 * MIN } : null });
   },
   cloudDesktop: (id: string, on: boolean) => reply({ devices: companion.devices.map((device) => (device.id === id ? { ...device, cloudDesktopAccess: on } : device)) }),
   browserControl: (id: string, on: boolean) => reply({ devices: companion.devices.map((device) => (device.id === id ? { ...device, browserControlAccess: on } : device)) }),
@@ -108,13 +108,13 @@ const updateView = updateAllShot === "running" ? { running: true, rows: {
 } } : { running: false, rows: {} };
 const updateSurvey = {
   servers: [
-    { id: "mini", plan: { updates: false, why: "by-hand", current: "0.1.171", latest: "0.1.175", command: "npm install -g openmausbot@0.1.175" } },
+    { id: "mini", plan: { updates: false, why: "by-hand", current: "0.1.171", latest: "0.1.175", command: "npm install -g ominibot@0.1.175" } },
     { id: "vps", plan: { updates: true, current: "0.1.170", latest: "0.1.175", activeTurns: 1 } },
     { id: "lan", plan: { updates: true, current: "0.1.171", latest: "0.1.175", activeTurns: 0 } },
   ],
   app: { version: "0.1.182", handoff: false }, view: updateView,
 };
-const ogb = {
+const omini = {
   platform: "darwin",
   app: { version: "0.1.180" },
   ...(updates && place === "computer" ? {
@@ -147,7 +147,7 @@ const ogb = {
       } },
   } : {}),
 };
-(globalThis as unknown as { ogb: unknown }).ogb = ogb;
+(globalThis as unknown as { omini: unknown }).omini = omini;
 
 const sessions = full ? [
   { id: "s-mini", label: "Studio Mac mini", scopes: ["admin", "client"], createdAt: now - 9e8, lastSeenAt: now - 2 * MIN, expiresAt: now + 9e8 },
@@ -162,10 +162,10 @@ const BOTS = [
 const row = (botId: string, kind: string, computerId: string | null, state: string, extra: object = {}) => ({ botId, kind, computerId, name: null, state, stateAt: state === "unknown" ? null : now - MIN, ...extra });
 const botMode = params.get("bots") ?? "full";
 const botRows = !full || botMode === "none" ? [] : botMode === "unknown" ? [
-  row("b1", "cloud", "cloud:b1", "unknown"), row("b2", "vps", "vps:gpu/omb-b2", "unknown", { vps: { serverId: "vps:gpu", alias: "gpu", container: "omb-b2" } }),
+  row("b1", "cloud", "cloud:b1", "unknown"), row("b2", "vps", "vps:gpu/omini-b2", "unknown", { vps: { serverId: "vps:gpu", alias: "gpu", container: "omini-b2" } }),
 ] : [
   row("b1", "local", "local", "ready"), row("b2", "local", "local", "ready"), row("b3", "cloud", "cloud:b3", "asleep"),
-  row("b4", "vps", "vps:gpu/omb-b4", "ready", { vps: { serverId: "vps:gpu", alias: "gpu", container: "omb-b4" } }), row("b5", "browser", null, "unknown"),
+  row("b4", "vps", "vps:gpu/omini-b4", "ready", { vps: { serverId: "vps:gpu", alias: "gpu", container: "omini-b4" } }), row("b5", "browser", null, "unknown"),
   ...(ten ? [row("b5", "cloud", "cloud:b5", "ready")] : []),
 ];
 const ANSWERS: Record<string, unknown> = {

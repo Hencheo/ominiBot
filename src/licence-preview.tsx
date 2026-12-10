@@ -2,7 +2,7 @@
 // the packaged app. Every request is answered here, so it needs no server.
 // ?state=connected|pasted|env|kept|grace|graceover|lapsed|over|domains|waiting|never|unlicensed&page=overview|people&skin=midnight|daylight&lang=pt-br
 // `never`: a free server install that never had a licence (no card, as before the card existed). `waiting`: connected to
-// MausBot, no licence yet. `unlicensed`: a server from before the card, or a desktop.
+// OminiBot, no licence yet. `unlicensed`: a server from before the card, or a desktop.
 import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
@@ -68,7 +68,7 @@ class QuietEventSource {
 }
 Object.assign(window, { EventSource: QuietEventSource });
 try {
-  localStorage.setItem("omb-advanced-mode", params.get("mode") === "advanced" ? "1" : "0");
+  localStorage.setItem("omini-advanced-mode", params.get("mode") === "advanced" ? "1" : "0");
 } catch { /* blocked storage */ }
 
 const [{ StoreProvider }, { useStoreDispatch, useStoreSelector }, { SettingsModal }, { applySkin, readSkin, SKIN_IDS }, { loadLocale }] = await Promise.all([

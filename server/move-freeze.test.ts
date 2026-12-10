@@ -10,7 +10,7 @@ import { PASS } from "./routes/table.ts";
 import { WaitManager, type WaitNotice } from "./waits.ts";
 
 const dirs: string[] = [];
-const dataDir = () => { const dir = mkdtempSync(join(tmpdir(), "omb-move-freeze-")); dirs.push(dir); return dir; };
+const dataDir = () => { const dir = mkdtempSync(join(tmpdir(), "omini-move-freeze-")); dirs.push(dir); return dir; };
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
 function schedule() {
@@ -186,7 +186,7 @@ describe("/api/move/freeze", () => {
     expect(await ask(garage, "GET", "/api/bots", {}, "loopback", "phone-1")).toEqual({ status: 410, body: { error: "This computer's bots moved to Garage server. Open Garage server from your phone instead.", code: "home_moved", place: "Garage server" } });
   });
 
-  it("is only for OpenMausBot on this computer, never a paired device", async () => {
+  it("is only for OminiBot on this computer, never a paired device", async () => {
     const freeze = createMoveFreeze({ dataDir: dataDir() });
     const route = createMoveFreezeRoutes({ freeze, busy: () => null, restart() {} });
     expect(await ask(route, "POST", undefined, {}, "session")).toMatchObject({ status: 403 });

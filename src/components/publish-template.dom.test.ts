@@ -28,7 +28,7 @@ vi.mock("@/lib/session", async (importOriginal) => ({
 }));
 vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => fixture.advanced, readAdvancedMode: () => fixture.advanced, setAdvancedMode: vi.fn() }));
 vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => fixture.advanced }));
-vi.mock("./Avatar", () => ({ BotAvatar: () => null, MausAvatar: () => null }));
+vi.mock("./Avatar", () => ({ BotAvatar: () => null, OminiAvatar: () => null }));
 
 const { ChatMoreMenu } = await import("./ChatMoreMenu");
 const { BotContextMenu } = await import("./SidebarBotMenu");
@@ -75,7 +75,7 @@ afterEach(() => {
   if (close) click(close);
   flushSync(() => root.unmount());
   document.body.innerHTML = "";
-  delete (window as { ogb?: unknown }).ogb;
+  delete (window as { omini?: unknown }).omini;
 });
 
 describe("Publish in the chat's ⋯", () => {
@@ -110,7 +110,7 @@ describe("Publish in the chat's ⋯", () => {
   });
 
   it("offers Save folder… on the desktop, and doesn't publish a template holding a key", async () => {
-    (window as { ogb?: unknown }).ogb = { pickFolder: vi.fn(async () => null) };
+    (window as { omini?: unknown }).omini = { pickFolder: vi.fn(async () => null) };
     fixture.api.mockResolvedValue({ ...card, secret: true });
     const menu = openMenu(bot);
     click(menu?.querySelector('[data-menu-key="publish"]'));
@@ -128,7 +128,7 @@ describe("Publish in the chat's ⋯", () => {
     const menu = openMenu(bot);
     click(menu?.querySelector('[data-menu-key="publish"]'));
     click(document.querySelector('[data-sidebar-popover-submenu] [data-menu-key="publish:community"]'));
-    await vi.waitFor(() => expect(document.body.textContent).toContain("Sign in to MausBot to publish"));
+    await vi.waitFor(() => expect(document.body.textContent).toContain("Sign in to OminiBot to publish"));
     await settle();
     expect(calls().map(([path]) => path)).toEqual(["/api/share/export"]);
   });

@@ -11,10 +11,10 @@ let hold: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   hold = vi.fn(async (input: { held: boolean }) => ({ held: input.held }));
-  (window as unknown as { ogb: unknown }).ogb = { browserPane: { show: vi.fn(), hold } };
+  (window as unknown as { omini: unknown }).omini = { browserPane: { show: vi.fn(), hold } };
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
 });
-afterEach(async () => { await act(async () => root.unmount()); container.remove(); delete (window as unknown as { ogb?: unknown }).ogb; vi.unstubAllGlobals(); });
+afterEach(async () => { await act(async () => root.unmount()); container.remove(); delete (window as unknown as { omini?: unknown }).omini; vi.unstubAllGlobals(); });
 
 const settle = () => act(async () => { await new Promise((done) => setTimeout(done, 0)); });
 const button = (name: string) => [...container.querySelectorAll("button")].find((one) => one.textContent?.trim() === name || one.getAttribute("aria-label") === name);

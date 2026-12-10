@@ -1,7 +1,7 @@
 // A personal Cloud's bots browse in the Cloud's own browser sandbox at the provider (remote.ts), so a page's memory and
 // CPU are not the home's. Decided once per browser session, when its browser opens; a session never moves while it runs.
 // Every case this cannot serve opens the home's browser exactly as before, with one log line naming why. A desktop
-// install never builds this. The one operator lever, never a product setting: OMB_CLOUD_BROWSER=home keeps every browser
+// install never builds this. The one operator lever, never a product setting: OMINI_CLOUD_BROWSER=home keeps every browser
 // in the home, and after a day of it the sandbox is deleted.
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
@@ -30,7 +30,7 @@ export const TTL_REFRESH_MS = 10 * 60_000;
 
 const READY_STATES = new Set(["idle", "ready", "running"]);
 
-export const cloudBrowserLever = (env: NodeJS.ProcessEnv = process.env): boolean => env.OMB_CLOUD_BROWSER?.trim() === "home";
+export const cloudBrowserLever = (env: NodeJS.ProcessEnv = process.env): boolean => env.OMINI_CLOUD_BROWSER?.trim() === "home";
 
 export interface CloudBrowserDeps {
   dataDir: string;

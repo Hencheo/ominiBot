@@ -16,9 +16,9 @@ afterEach(() => {
 describe("window preferences", () => {
   it("applies a frame with the preference's setter and ignores a value the schema refuses", async () => {
     applyWindowPref({ kind: "window-pref", id: "general.sendKey", value: "mod-enter" });
-    expect(values.get("omb-send-key")).toBe("mod-enter");
+    expect(values.get("omini-send-key")).toBe("mod-enter");
     applyWindowPref({ kind: "window-pref", id: "general.sendKey", value: "space" });
-    expect(values.get("omb-send-key")).toBe("mod-enter");
+    expect(values.get("omini-send-key")).toBe("mod-enter");
     applyWindowPref({ kind: "window-pref", id: "general.notificationSounds", value: false });
     applyWindowPref({ kind: "window-pref", id: "appearance.pinnedCircles", value: true });
     expect(await windowPrefValues()).toMatchObject({ "general.sendKey": "mod-enter", "general.notificationSounds": false, "appearance.pinnedCircles": true });
@@ -47,9 +47,9 @@ describe("window preferences", () => {
   it("reads and switches a remote route through the companion bridge on this computer's page", async () => {
     const routes = { wifi: { on: false, since: null }, relay: { on: true, since: 1 } };
     const setRoute = vi.fn(async (route: "wifi" | "relay", on: boolean) => { routes[route].on = on; return { routes } as never; });
-    const ogb = { companion: { state: async () => ({ routes, keepAwake: false }), setRoute } };
-    vi.stubGlobal("window", { ogb });
-    vi.stubGlobal("ogb", ogb);
+    const omini = { companion: { state: async () => ({ routes, keepAwake: false }), setRoute } };
+    vi.stubGlobal("window", { omini });
+    vi.stubGlobal("omini", omini);
     expect(await windowPrefValues()).toMatchObject({ "remote.wifi": false, "remote.relay": true, "remote.keepAwake": false });
     applyWindowPref({ kind: "window-pref", id: "remote.wifi", value: true });
     expect(setRoute).toHaveBeenCalledWith("wifi", true);

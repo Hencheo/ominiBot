@@ -93,7 +93,7 @@ export function scrubbedLine(card: Pick<TemplateCard, "scrubbed">): string {
 }
 
 /** Credits that name nobody: what templates carried before "Published by", and the community's own. */
-const NOBODY = new Set(["community", "mausbot community", "mausbot user", "openmausbot user", "a mausbot user"]);
+const NOBODY = new Set(["community", "ominibot community", "ominibot user", "ominibot user", "a ominibot user"]);
 
 /** The name a "Published by" line shows, or null when the credit names nobody. */
 export function creditShown(name: string | undefined): string | null {
@@ -104,7 +104,7 @@ export function creditShown(name: string | undefined): string | null {
 /** Puts the template's folder on this device: a folder the person picks on the desktop app, a .zip download elsewhere.
  * The folder's path when it was written, null when cancelled or downloaded. */
 export async function saveTemplateFolder(card: Pick<TemplateCard, "id" | "name">): Promise<string | null> {
-  const pick = window.ogb?.remoteClient?.active ? undefined : window.ogb?.pickFolder;
+  const pick = window.omini?.remoteClient?.active ? undefined : window.omini?.pickFolder;
   if (pick) {
     const chosen = await pick();
     if (!chosen) return null;

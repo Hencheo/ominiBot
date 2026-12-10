@@ -13,7 +13,7 @@ import { parseSendSummary, planSend } from "../electron/cloud-send-parts.mjs";
 import { hostTimeout } from "./testing/host-timeout.ts";
 
 let fx: CloudSendFixture;
-beforeAll(async () => { fx = await launchCloudSendFixture({ onePasswordToken: `ops_fake-back-${randomBytes(8).toString("hex")}`, env: { OMB_ENVIRONMENT_LABEL: "MacBook Air" } }); }, hostTimeout(90_000));
+beforeAll(async () => { fx = await launchCloudSendFixture({ onePasswordToken: `ops_fake-back-${randomBytes(8).toString("hex")}`, env: { OMINI_ENVIRONMENT_LABEL: "MacBook Air" } }); }, hostTimeout(90_000));
 afterAll(async () => { await fx?.close(); });
 
 const MY_CLOUD = { id: "my-cloud", name: "My Cloud" };
@@ -117,7 +117,7 @@ it("a bot that went to My Cloud comes back: its line here is brought up to date,
   expect((await carry(`bot:${rover.id}`)).status).toBe(200);
   expect(await others(), "a bot coming back changes none of this computer's other bots").toEqual(before);
   expect(await botOn(fx.local, rover.id), "still hidden while it comes").toMatchObject({ hidden: true, movedTo: { back: true } });
-  expect((await fx.local("PUT", "/api/cloud-send/kind", { v: 1, key: `bot:${rover.id}`, dataDir: "/omb-data", record: { hidden: false } })).status).toBe(200);
+  expect((await fx.local("PUT", "/api/cloud-send/kind", { v: 1, key: `bot:${rover.id}`, dataDir: "/omini-data", record: { hidden: false } })).status).toBe(200);
   expect(await botOn(fx.local, rover.id), "a shown switch waits for the arrival").toMatchObject({ hidden: true, movedTo: { back: true, archived: false } });
   expect((await carry(`routine:${evening}`)).status).toBe(200);
   expect((await carry(`webhook:${orders}`)).status).toBe(200);

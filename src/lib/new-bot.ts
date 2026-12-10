@@ -60,7 +60,7 @@ async function createNewBot(section: string | undefined, bots: readonly Bot[], t
     const { bot, paused } = await request<{ bot: Bot; paused?: true }>("/api/bots", { method: "POST", body: JSON.stringify(name ? { name } : {}) });
     return { bot, warnings: [] as string[], startsOnAsk: false, ...(paused ? { paused } : {}) };
   }
-  if (typeof window !== "undefined" && window.ogb?.remoteClient?.active) {
+  if (typeof window !== "undefined" && window.omini?.remoteClient?.active) {
     const { bot, paused } = await request<{ bot: Bot; paused?: true }>("/api/bots", { method: "POST", body: JSON.stringify({ ...(section === undefined ? {} : { section }), ...(name ? { name } : {}) }) });
     return { bot, warnings: [] as string[], startsOnAsk: false, ...(paused ? { paused } : {}) };
   }

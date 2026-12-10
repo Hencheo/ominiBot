@@ -37,7 +37,7 @@ beforeEach(() => {
 afterEach(() => {
   flushSync(() => root.unmount());
   host.remove();
-  delete (globalThis as { ogb?: unknown }).ogb;
+  delete (globalThis as { omini?: unknown }).omini;
 });
 
 type Act = (call: (companion: unknown) => Promise<CompanionState>) => Promise<CompanionState>;
@@ -85,7 +85,7 @@ describe("on the spare computer", () => {
   it("one switch turns it on; then what it did, the status, the next step and the Mac's own settings", async () => {
     let saved = home();
     const set = vi.fn(async (on: boolean) => (saved = home({ on, openAtLogin: on, awake: on ? "holding" : "off" })));
-    (globalThis as { ogb?: unknown }).ogb = { platform: "darwin", alwaysOnHome: { state: vi.fn(async () => saved), set } };
+    (globalThis as { omini?: unknown }).omini = { platform: "darwin", alwaysOnHome: { state: vi.fn(async () => saved), set } };
     sessions.list = [{ id: "laptop", lastSeenAt: Date.now() }, { id: "old", lastSeenAt: Date.now() - 2 * RECENT_SESSION_MS }];
     const { onAddPhone } = render(companionState(1));
     await vi.waitFor(() => expect($("[data-always-on-switch] [role=switch]")).not.toBeNull());
@@ -118,7 +118,7 @@ describe("on the spare computer", () => {
   });
 
   it("Add your other computer opens the page's own steps for a computer, whether or not the share is on yet", async () => {
-    (globalThis as { ogb?: unknown }).ogb = { platform: "darwin", alwaysOnHome: { state: async () => home({ on: true, openAtLogin: true, awake: "holding" }), set: vi.fn() } };
+    (globalThis as { omini?: unknown }).omini = { platform: "darwin", alwaysOnHome: { state: async () => home({ on: true, openAtLogin: true, awake: "holding" }), set: vi.fn() } };
     const { act, onAddComputer } = render(companionState(0));
     await vi.waitFor(() => expect($("[data-always-on-add-computer]")).not.toBeNull());
     flushSync(() => $<HTMLButtonElement>("[data-always-on-add-computer]")!.click());
@@ -129,14 +129,14 @@ describe("on the spare computer", () => {
   });
 
   it("with no way in on, the status says nothing can reach it yet", async () => {
-    (globalThis as { ogb?: unknown }).ogb = { platform: "darwin", alwaysOnHome: { state: async () => home({ on: true, openAtLogin: true, awake: "holding" }), set: vi.fn() } };
+    (globalThis as { omini?: unknown }).omini = { platform: "darwin", alwaysOnHome: { state: async () => home({ on: true, openAtLogin: true, awake: "holding" }), set: vi.fn() } };
     const closed = { ...companionState(1), enabled: false, routes: { wifi: off, relay: off, tailscale: off, https: off } as CompanionState["routes"] };
     render(closed);
     await vi.waitFor(() => expect($("[data-always-on-status]")?.textContent).toBe("Home is on · no phone or computer can reach it yet"));
   });
 
   it("an organization that keeps remote access off: neither next step turns a way in on, and it says why", async () => {
-    (globalThis as { ogb?: unknown }).ogb = { platform: "darwin", alwaysOnHome: { state: async () => home({ on: true, openAtLogin: true, awake: "holding" }), set: vi.fn() } };
+    (globalThis as { omini?: unknown }).omini = { platform: "darwin", alwaysOnHome: { state: async () => home({ on: true, openAtLogin: true, awake: "holding" }), set: vi.fn() } };
     const c = { busy: false, accountBusy: false, act: vi.fn() } as unknown as PhoneSetupController;
     flushSync(() => root.render(createElement(AlwaysOnHomeSection, { c, state: companionState(0), onAddPhone: vi.fn(), onAddComputer: vi.fn(), onConnect: vi.fn(), blocked: "Managed by Acme" })));
     await vi.waitFor(() => expect($("[data-always-on-add-phone]")).not.toBeNull());
@@ -146,7 +146,7 @@ describe("on the spare computer", () => {
   });
 
   it("on Windows the Mac's settings are left out, and a Linux package's updates say where they come from", async () => {
-    (globalThis as { ogb?: unknown }).ogb = { platform: "linux", alwaysOnHome: { state: async () => home({ on: true, platform: "linux", openAtLogin: true, awake: "holding", updates: "package" }), set: vi.fn() } };
+    (globalThis as { omini?: unknown }).omini = { platform: "linux", alwaysOnHome: { state: async () => home({ on: true, platform: "linux", openAtLogin: true, awake: "holding", updates: "package" }), set: vi.fn() } };
     render(companionState(0));
     await vi.waitFor(() => expect($("[data-always-on-details]")).not.toBeNull());
     expect(text()).toContain("Use this computer as an always-on home");
@@ -170,7 +170,7 @@ describe("on the main computer", () => {
 
   it("walks through adding one: the steps, then Connect, which is Add your own server's steps", async () => {
     const env = environments([{ id: "local", name: "This computer", kind: "local" }]);
-    (globalThis as { ogb?: unknown }).ogb = { platform: "darwin", environments: env, workspaces: { probe: vi.fn(), makeHome: vi.fn() } };
+    (globalThis as { omini?: unknown }).omini = { platform: "darwin", environments: env, workspaces: { probe: vi.fn(), makeHome: vi.fn() } };
     render(companionState(0));
     await vi.waitFor(() => expect($("[data-settings-disclosure=add-always-on] button")).not.toBeNull());
     expect(text()).toContain("Add a Mac mini or other always-on computer");
@@ -190,7 +190,7 @@ describe("on the main computer", () => {
       { id: "mini", name: "Mac mini", kind: "remote", origin: "http://mini.tail1234.ts.net:8799" },
     ], [{ id: "mini", state: "connected", since: 1, version: "0.1.166", behind: false, install: null }]);
     const makeHome = vi.fn(async () => ({ started: true }));
-    (globalThis as { ogb?: unknown }).ogb = { platform: "darwin", environments: env, workspaces: { probe: vi.fn(), makeHome, places: vi.fn(async () => ({ places: [], add: {} })), homeOffers: vi.fn(async () => ["mini"]) } };
+    (globalThis as { omini?: unknown }).omini = { platform: "darwin", environments: env, workspaces: { probe: vi.fn(), makeHome, places: vi.fn(async () => ({ places: [], add: {} })), homeOffers: vi.fn(async () => ["mini"]) } };
     render(companionState(0));
     await unfold();
     await vi.waitFor(() => expect($("[data-always-on-move]")).not.toBeNull());
@@ -209,7 +209,7 @@ describe("on the main computer", () => {
   it("says main's own words when it can't move there", async () => {
     const env = environments([{ id: "mini", name: "Mac mini", kind: "remote", origin: "http://mini.tail1234.ts.net:8799" }]);
     const makeHome = vi.fn(async () => { throw new Error("This server can't be your bots' home."); });
-    (globalThis as { ogb?: unknown }).ogb = { platform: "darwin", environments: env, workspaces: { probe: vi.fn(), makeHome, places: vi.fn(async () => ({ places: [], add: {} })), homeOffers: vi.fn(async () => ["mini"]) } };
+    (globalThis as { omini?: unknown }).omini = { platform: "darwin", environments: env, workspaces: { probe: vi.fn(), makeHome, places: vi.fn(async () => ({ places: [], add: {} })), homeOffers: vi.fn(async () => ["mini"]) } };
     render(companionState(0));
     await unfold();
     await vi.waitFor(() => expect($("[data-always-on-move]")).not.toBeNull());
@@ -223,7 +223,7 @@ describe("on the main computer", () => {
     let offers = ["mini"];
     let changed = () => {};
     const homeOffers = vi.fn(async () => offers);
-    (globalThis as { ogb?: unknown }).ogb = { platform: "darwin", environments: env,
+    (globalThis as { omini?: unknown }).omini = { platform: "darwin", environments: env,
       workspaces: { probe: vi.fn(), makeHome: vi.fn(), homeOffers, onChanged: (cb: () => void) => { changed = cb; return () => {}; } } };
     render(companionState(0));
     await vi.waitFor(() => expect(homeOffers).toHaveBeenCalled());
@@ -240,7 +240,7 @@ describe("on the main computer", () => {
 
   it("an older app with no offers to read shows no Make … my home", async () => {
     const env = environments([{ id: "mini", name: "Mac mini", kind: "remote", origin: "http://mini.tail1234.ts.net:8799" }]);
-    (globalThis as { ogb?: unknown }).ogb = { platform: "darwin", environments: env, workspaces: { probe: vi.fn(), makeHome: vi.fn() } };
+    (globalThis as { omini?: unknown }).omini = { platform: "darwin", environments: env, workspaces: { probe: vi.fn(), makeHome: vi.fn() } };
     render(companionState(0));
     await unfold();
     await vi.waitFor(() => expect($("[data-always-on-computer=mini]")).not.toBeNull());
@@ -248,7 +248,7 @@ describe("on the main computer", () => {
   });
 
   it("nothing at all where neither part can run (an older app, or a browser)", () => {
-    (globalThis as { ogb?: unknown }).ogb = {};
+    (globalThis as { omini?: unknown }).omini = {};
     render(companionState(0));
     expect(host.innerHTML).toBe("");
   });

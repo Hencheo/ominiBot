@@ -5,9 +5,9 @@ import { WHATS_NEW_SOURCES } from "@/lib/whats-new";
 
 export type CloudAddRequest = { source: CloudSource; signIn?: true };
 
-/** The desktop's own MausBot Cloud sign-in, which Add a Cloud runs on: none in a browser or on a desktop showing another computer. */
+/** The desktop's own OminiBot Cloud sign-in, which Add a Cloud runs on: none in a browser or on a desktop showing another computer. */
 export function cloudAccountBridge() {
-  return window.ogb?.remoteClient?.active ? undefined : window.ogb?.cloudAccount;
+  return window.omini?.remoteClient?.active ? undefined : window.omini?.cloudAccount;
 }
 
 export interface CloudWebHop { url: string; via: "web" | "cloud_page"; plan?: "pro" | "team" }

@@ -454,22 +454,22 @@ describe("EventBus", () => {
 
   it("reads its bounds from the environment, falling back on unusable values", () => {
     expect(eventLogLimits({
-      OMB_EVENT_LOG_BATCH_LINES: "128",
-      OMB_EVENT_LOG_QUEUE_EVENTS: "512",
-      OMB_EVENT_LOG_QUEUE_BYTES: "1048576",
-      OMB_EVENT_LOG_DRAIN_THREADS: "3",
+      OMINI_EVENT_LOG_BATCH_LINES: "128",
+      OMINI_EVENT_LOG_QUEUE_EVENTS: "512",
+      OMINI_EVENT_LOG_QUEUE_BYTES: "1048576",
+      OMINI_EVENT_LOG_DRAIN_THREADS: "3",
     })).toEqual({ batchLines: 128, queueEvents: 512, queueBytes: 1024 * 1024, drainThreads: 3 });
     expect(eventLogLimits({
-      OMB_EVENT_LOG_BATCH_LINES: "0",
-      OMB_EVENT_LOG_QUEUE_EVENTS: "-5",
-      OMB_EVENT_LOG_QUEUE_BYTES: "eight",
-      OMB_EVENT_LOG_DRAIN_THREADS: "2.5",
+      OMINI_EVENT_LOG_BATCH_LINES: "0",
+      OMINI_EVENT_LOG_QUEUE_EVENTS: "-5",
+      OMINI_EVENT_LOG_QUEUE_BYTES: "eight",
+      OMINI_EVENT_LOG_DRAIN_THREADS: "2.5",
     })).toEqual({ batchLines: 64, queueEvents: 4096, queueBytes: 32 * 1024 * 1024, drainThreads: 8 });
     expect(eventLogLimits({
-      OMB_EVENT_LOG_BATCH_LINES: "999999",
-      OMB_EVENT_LOG_QUEUE_EVENTS: "999999999999",
-      OMB_EVENT_LOG_QUEUE_BYTES: "999999999999999",
-      OMB_EVENT_LOG_DRAIN_THREADS: "9999",
+      OMINI_EVENT_LOG_BATCH_LINES: "999999",
+      OMINI_EVENT_LOG_QUEUE_EVENTS: "999999999999",
+      OMINI_EVENT_LOG_QUEUE_BYTES: "999999999999999",
+      OMINI_EVENT_LOG_DRAIN_THREADS: "9999",
     })).toEqual({ batchLines: 4096, queueEvents: 1_000_000, queueBytes: 1024 * 1024 * 1024, drainThreads: 64 });
   });
 

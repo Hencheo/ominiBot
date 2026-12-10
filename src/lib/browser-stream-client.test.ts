@@ -1,5 +1,5 @@
 // Ported from pingdotgg/t3code@00cdceb1 packages/client-runtime/src/preview/serverBrowserStream.test.ts (MIT License,
-// Copyright (c) 2026 T3 Tools Inc.), with OpenMausBot's routes, its watching viewer's resize and its own messages.
+// Copyright (c) 2026 T3 Tools Inc.), with OminiBot's routes, its watching viewer's resize and its own messages.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { browserStreamAccess, createPreviewStreamClient, type PreviewStreamControl, type PreviewStreamEvents } from "./browser-stream-client";
@@ -34,7 +34,7 @@ class FakeSocket extends EventTarget {
   }
 }
 
-const access = browserStreamAccess("pepper", { protocol: "http:", host: "omb.test" });
+const access = browserStreamAccess("pepper", { protocol: "http:", host: "omini.test" });
 const target = { access, maxWidth: 800, maxHeight: 600 };
 const events = (more: Partial<PreviewStreamEvents> = {}): PreviewStreamEvents => ({
   onFrame: vi.fn(),
@@ -202,17 +202,17 @@ describe("preview stream downloads, uploads and messages", () => {
     expect(onGone).toHaveBeenCalledOnce();
     createPreviewStreamClient(target, events({ onHostSetup }));
     FakeSocket.current.closeWith(4503, JSON.stringify({ need: "libraries" }));
-    expect(onHostSetup).toHaveBeenCalledWith({ need: "libraries", command: "sudo openmausbot browser install --with-deps" });
+    expect(onHostSetup).toHaveBeenCalledWith({ need: "libraries", command: "sudo ominibot browser install --with-deps" });
     // An older server named a command that never existed: the viewer shows the real command, or the steps.
     createPreviewStreamClient(target, events({ onHostSetup }));
-    FakeSocket.current.closeWith(4503, JSON.stringify({ need: "libraries", command: "sudo openmausbot browser setup" }));
-    expect(onHostSetup).toHaveBeenLastCalledWith({ need: "libraries", command: "sudo openmausbot browser install --with-deps" });
+    FakeSocket.current.closeWith(4503, JSON.stringify({ need: "libraries", command: "sudo ominibot browser setup" }));
+    expect(onHostSetup).toHaveBeenLastCalledWith({ need: "libraries", command: "sudo ominibot browser install --with-deps" });
     createPreviewStreamClient(target, events({ onHostSetup }));
-    FakeSocket.current.closeWith(4503, JSON.stringify({ need: "sandbox", command: "sudo openmausbot browser setup" }));
+    FakeSocket.current.closeWith(4503, JSON.stringify({ need: "sandbox", command: "sudo ominibot browser setup" }));
     expect(onHostSetup).toHaveBeenLastCalledWith({ need: "sandbox" });
     createPreviewStreamClient(target, events({ onHostSetup }));
     FakeSocket.current.closeWith(4503, JSON.stringify({ need: "container" }));
-    expect(onHostSetup).toHaveBeenLastCalledWith({ need: "container", command: "OMB_BROWSER_SANDBOX=0" });
+    expect(onHostSetup).toHaveBeenLastCalledWith({ need: "container", command: "OMINI_BROWSER_SANDBOX=0" });
     createPreviewStreamClient(target, events({ onHostSetup }));
     FakeSocket.current.closeWith(4503, "not json");
     expect(onHostSetup).toHaveBeenLastCalledWith({ need: "sandbox" });

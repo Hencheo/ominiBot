@@ -10,7 +10,7 @@ export type AppInstallState = { available: boolean; ids: ReadonlySet<string>; de
 let state: AppInstallState = null;
 const listeners = new Set<() => void>();
 
-const bridge = () => (typeof window === "undefined" ? undefined : window.ogb?.appInstall);
+const bridge = () => (typeof window === "undefined" ? undefined : window.omini?.appInstall);
 const canDesktop = () => typeof bridge()?.addToDesktop === "function" && typeof bridge()?.removeFromDesktop === "function";
 const without = (set: ReadonlySet<string> | undefined, id: string) => new Set([...(set ?? [])].filter((one) => one !== id));
 

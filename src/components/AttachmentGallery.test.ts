@@ -156,8 +156,8 @@ describe("message gallery", () => {
   });
 
   it("sends a Windows path with its backslash before punctuation intact", () => {
-    expect(collectMessageFiles("[report](C:\\Users\\Maus\\.openmausbot\\workspaces\\bot\\report.md)")).toEqual([
-      { path: "C:\\Users\\Maus\\.openmausbot\\workspaces\\bot\\report.md", shownPath: "C:\\Users\\Maus\\.openmausbot\\workspaces\\bot\\report.md", name: "report.md", linked: true },
+    expect(collectMessageFiles("[report](C:\\Users\\Omini\\.ominibot\\workspaces\\bot\\report.md)")).toEqual([
+      { path: "C:\\Users\\Omini\\.ominibot\\workspaces\\bot\\report.md", shownPath: "C:\\Users\\Omini\\.ominibot\\workspaces\\bot\\report.md", name: "report.md", linked: true },
     ]);
   });
 

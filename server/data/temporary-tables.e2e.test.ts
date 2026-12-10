@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../../scripts/control-omini.ts";
 import type { DataPage } from "../../shared/data-surface.ts";
 
 const key = "data-temporary-tables-fixture";
@@ -21,7 +21,7 @@ async function api(method: string, path: string, body?: unknown, headers: Record
 }
 
 beforeAll(async () => {
-  fixture = await launchVerificationServer({ OMB_TEST_INTERNAL_CAPABILITY_KEY: key });
+  fixture = await launchVerificationServer({ OMINI_TEST_INTERNAL_CAPABILITY_KEY: key });
   expect(await runControlOmb(["doctor", "--url", fixture.info.url])).toMatchObject({ ok: true });
 }, 60_000);
 afterAll(async () => { await fixture?.close(); });

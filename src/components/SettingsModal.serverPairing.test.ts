@@ -35,7 +35,7 @@ afterEach(() => {
 const render = () => renderToStaticMarkup(createElement(SettingsModal));
 
 describe("the old phone section, opened by Connect your phone or a link", () => {
-  it("opens Devices on a hosted server reached from a browser (no window.ogb), with no pairing card of its own", () => {
+  it("opens Devices on a hosted server reached from a browser (no window.omini), with no pairing card of its own", () => {
     vi.stubGlobal("window", {});
     const html = render();
     expect(html).toContain('data-settings-page-open="devices"');
@@ -45,20 +45,20 @@ describe("the old phone section, opened by Connect your phone or a link", () => 
 
   it("opens Devices inside the desktop app, on this computer and on the server it owns alike", () => {
     fixture.phonePairing = 3;
-    vi.stubGlobal("window", { ogb: { companion: {} } });
+    vi.stubGlobal("window", { omini: { companion: {} } });
     expect(render()).toContain("DEVICES_PAGE");
-    vi.stubGlobal("window", { ogb: {} });
+    vi.stubGlobal("window", { omini: {} });
     expect(render()).toContain("DEVICES_PAGE");
   });
 
   it("is not a page for a desktop that drives another computer: it opens This app's place of that connection instead", () => {
-    vi.stubGlobal("window", { ogb: { remoteClient: { active: true } } });
+    vi.stubGlobal("window", { omini: { remoteClient: { active: true } } });
     const html = render();
     expect(html).not.toContain("DEVICES_PAGE");
     expect(html).not.toContain('data-settings-page="devices"');
   });
 
-  it("on an OMB Cloud home, which is personal, offers no People section to invite anyone", () => {
+  it("on an OMINI Cloud home, which is personal, offers no People section to invite anyone", () => {
     vi.stubGlobal("window", {});
     expect(render()).toContain(">People<");
     fixture.config = { cloudHome: true };
@@ -68,7 +68,7 @@ describe("the old phone section, opened by Connect your phone or a link", () => 
   });
 
   it("is Devices on this computer and on a server's own page alike, never Phone & devices", () => {
-    vi.stubGlobal("window", { ogb: { companion: {} } });
+    vi.stubGlobal("window", { omini: { companion: {} } });
     expect(render()).toContain(">Devices<");
     vi.stubGlobal("window", {});
     const html = render();

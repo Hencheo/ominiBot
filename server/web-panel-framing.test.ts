@@ -44,7 +44,7 @@ describe("framingOf", () => {
     expect(verdict("http://127.0.0.1:*")).toBe("allowed");
     expect(verdict("http://127.0.0.1")).toBe("blocked");
     expect(verdict("127.0.0.1:8799")).toBe("blocked");
-    expect(verdict("omb.example.com", "https://omb.example.com")).toBe("allowed");
+    expect(verdict("omini.example.com", "https://omb.example.com")).toBe("allowed");
     expect(verdict("*.example.com", "https://omb.example.com")).toBe("allowed");
     expect(verdict("*.example.com", "https://example.com")).toBe("blocked");
     expect(verdict("https://OMB.example.com/", "https://omb.example.com")).toBe("allowed");

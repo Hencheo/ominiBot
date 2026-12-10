@@ -25,11 +25,11 @@ const render = async (...parts: Array<ReturnType<typeof createElement>>) => { aw
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   said = state();
-  window.ogb = { placesTogether: page } as never;
+  window.omini = { placesTogether: page } as never;
   for (const fn of Object.values(page)) fn.mockClear();
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
 });
-afterEach(async () => { await act(async () => root.unmount()); container.remove(); resetPlacesTogetherForTest(); vi.unstubAllGlobals(); delete (window as { ogb?: unknown }).ogb; });
+afterEach(async () => { await act(async () => root.unmount()); container.remove(); resetPlacesTogetherForTest(); vi.unstubAllGlobals(); delete (window as { omini?: unknown }).omini; });
 
 it("draws nothing with the switch off, nothing in a browser, and nothing while the other place has rows: they are in the list", async () => {
   said = state({ on: false, other: null });
@@ -40,7 +40,7 @@ it("draws nothing with the switch off, nothing in a browser, and nothing while t
   expect(q("[data-other-place]")).toBeNull();
   await act(async () => root.unmount());
   resetPlacesTogetherForTest();
-  delete (window as { ogb?: unknown }).ogb;
+  delete (window as { omini?: unknown }).omini;
   root = createRoot(container);
   await render(createElement(OtherPlaceLine, { key: "line" }));
   expect(q("[data-other-place]")).toBeNull();
@@ -55,7 +55,7 @@ it("nothing while the first read is under way: no spinner, the rows come when th
 
 it("a Cloud this window is not signed in to says so in one quiet line that opens it, never a card or a dialog", async () => {
   const openMyCloud = vi.fn(async () => {});
-  window.ogb = { placesTogether: page, cloudSendPage: { openMyCloud } } as never;
+  window.omini = { placesTogether: page, cloudSendPage: { openMyCloud } } as never;
   said = state({ other: { home: "cloud", state: "signin", bots: [] } });
   await render(createElement(OtherPlaceLine, { key: "line" }));
   expect(q("[data-other-place-line]")!.textContent).toBe("Open My Cloud once to sign in.");
@@ -67,7 +67,7 @@ it("a Cloud this window is not signed in to says so in one quiet line that opens
 
 it("a sleeping or unreachable Cloud with nothing kept says so as normal, and the line opens it; while it wakes the line only says so", async () => {
   const openMyCloud = vi.fn(async () => {});
-  window.ogb = { placesTogether: page, cloudSendPage: { openMyCloud } } as never;
+  window.omini = { placesTogether: page, cloudSendPage: { openMyCloud } } as never;
   said = state({ other: { home: "cloud", state: "asleep", bots: [] } });
   await render(createElement(OtherPlaceLine, { key: "line" }));
   expect(q("[data-other-place-line]")!.textContent).toBe("My Cloud is asleep. Open it to see its bots.");
@@ -99,7 +99,7 @@ it("My Cloud's page says so when this computer's bots can't be read, in a line t
 
 it("in the avatars-only sidebar the line is its icon alone, its words its tooltip and label, and it still opens My Cloud", async () => {
   const openMyCloud = vi.fn(async () => {});
-  window.ogb = { placesTogether: page, cloudSendPage: { openMyCloud } } as never;
+  window.omini = { placesTogether: page, cloudSendPage: { openMyCloud } } as never;
   said = state({ other: { home: "cloud", state: "asleep", bots: [] } });
   await render(createElement(OtherPlaceLine, { key: "line", icons: true }));
   const line = q("button[data-other-place-line]")!;

@@ -128,7 +128,7 @@ const cloudAdd = { state: async () => addView, start: async () => ({ outcome: "o
 if (params.has("railpage")) {
   // The window's own rail page: see-through but for the rail, as main.tsx draws it.
   document.documentElement.style.background = document.body.style.background = "transparent";
-  Object.assign(window, { ogb: {
+  Object.assign(window, { omini: {
     platform: windows ? "win32" : "darwin", getCapabilities: capabilities, onCapabilitiesChanged: () => () => {}, applySkin: ok,
     workspaces: { places: async () => rail, open: ok, add: ok, recolor, onChanged: () => () => {} },
     cloudAdd, rail: { expand: ok, onSkin: () => () => {} },
@@ -148,7 +148,7 @@ if (params.has("railpage")) {
   };
   besidePage();
   const update = params.get("update");
-  Object.assign(window, { ogb: {
+  Object.assign(window, { omini: {
     platform: windows ? "win32" : "darwin",
     app: { version: "0.1.130", ownPage: computer },
     getCapabilities: capabilities,
@@ -227,7 +227,7 @@ if (params.has("railpage")) {
     bar.setAttribute("aria-hidden", "true");
     const dark = ["midnight", "foundry", "graphite", "dusk", "halloween", "diwali", "aurora"].includes(params.get("skin") ?? "midnight");
     bar.style.cssText = `position:fixed;inset:0 0 auto 0;height:31px;display:flex;align-items:center;z-index:100;font:12px "Segoe UI",sans-serif;padding-left:12px;${dark ? "background:#202020;color:#fff" : "background:#f3f3f3;color:#000"}`;
-    bar.innerHTML = `<span style="flex:1">MausBot</span>${["\u2013", "\u2610", "\u2715"].map((glyph) => `<span style="width:46px;text-align:center">${glyph}</span>`).join("")}`;
+    bar.innerHTML = `<span style="flex:1">OminiBot</span>${["\u2013", "\u2610", "\u2715"].map((glyph) => `<span style="width:46px;text-align:center">${glyph}</span>`).join("")}`;
     document.body.append(bar);
     const below = document.createElement("style");
     below.textContent = "html { padding-top: 31px !important; box-sizing: border-box !important; } #root { height: calc(100vh - 31px) !important; }";

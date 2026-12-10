@@ -1401,7 +1401,7 @@
       "app_settings"
     ]
   },
-  "default+mausbot": {
+  "default+ominibot": {
     "bytes": 63908,
     "sha256": "34c574ca4b4d7b7e33f9b4777da80868e011adaba7e51b2347fe436b1fbb82ab",
     "tools": [
@@ -1466,7 +1466,7 @@
       "mark_notifications_read"
     ]
   },
-  "skills+shared+voice+mausbot": {
+  "skills+shared+voice+ominibot": {
     "bytes": 69765,
     "sha256": "fb9fafd45ffe8ca8d95664acbcae26b69ca9298279893f373c740593802fb52c",
     "tools": [

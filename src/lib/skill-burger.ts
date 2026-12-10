@@ -9,9 +9,9 @@ import type { SavedWorkflow } from "../../shared/skill-burger/saved";
 
 export type { DraftChoices, DraftView, SavedWorkflow };
 
-const CHANGED = "omb:skill-burgers-changed";
+const CHANGED = "omini:skill-burgers-changed";
 /** A browser where someone switched the run list off starts each burger folded to its top bun. */
-export const RUN_CARD_KEY = "omb-show-run-card";
+export const RUN_CARD_KEY = "omini-show-run-card";
 
 export function burgerStartsFolded(): boolean {
   try {
@@ -28,7 +28,7 @@ function changed(): void {
 export async function saveBurger(input: { botId: string; threadId: string; summary?: string; name?: string } & DraftChoices): Promise<SavedWorkflow> {
   const { skill } = await api<{ skill: SavedWorkflow }>("/api/skill-burgers", { method: "POST", body: JSON.stringify(input) });
   changed();
-  try { globalThis.localStorage?.removeItem("omb-skill-burger-closes"); } catch {}
+  try { globalThis.localStorage?.removeItem("omini-skill-burger-closes"); } catch {}
   return skill;
 }
 

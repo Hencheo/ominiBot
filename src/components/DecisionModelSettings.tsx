@@ -225,8 +225,8 @@ export function DecisionModelSettings() {
     setError(null);
     setVerdict(null);
     try {
-      const status = window.ogb?.setCredential
-        ? await window.ogb.setCredential(KEY_SLOT[provider].credential, draft)
+      const status = window.omini?.setCredential
+        ? await window.omini.setCredential(KEY_SLOT[provider].credential, draft)
         : await api<ConfigStatus>("/api/config", { method: "PUT", body: JSON.stringify({ decider: { [KEY_SLOT[provider].field]: draft } }) });
       applied(status);
       setValue("");

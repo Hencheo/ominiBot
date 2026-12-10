@@ -34,7 +34,7 @@ export function connectionMessage(connection: Pick<ManagedDesktopState, "message
 /** `simple`: Simple mode shows the section only once the person has an organization sign-in; signed out, it draws an
  * empty card, which hides the whole section (search still finds it, tagged Advanced). */
 export function OrganizationSettings({ simple = false }: { simple?: boolean } = {}) {
-  const bridge = window.ogb?.remoteClient?.active ? undefined : window.ogb?.organization;
+  const bridge = window.omini?.remoteClient?.active ? undefined : window.omini?.organization;
   const [connection, setConnection] = useState<ManagedDesktopState | null>(null);
   const [address, setAddress] = useState("");
   const [busy, setBusy] = useState(false);

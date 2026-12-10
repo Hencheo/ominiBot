@@ -42,7 +42,7 @@ function render(card: TemplateCard) {
 }
 const button = (container: HTMLElement, label: string) => [...container.querySelectorAll("button")].find((each) => each.textContent?.trim() === label);
 
-afterEach(() => { vi.clearAllMocks(); delete (window as { ogb?: unknown }).ogb; place.state = {}; place.admin = null; place.own = true; document.body.innerHTML = ""; });
+afterEach(() => { vi.clearAllMocks(); delete (window as { omini?: unknown }).omini; place.state = {}; place.admin = null; place.own = true; document.body.innerHTML = ""; });
 
 describe("a template's chat card", () => {
   it("shows a draft with its counts, Publish and Details, and says nothing private travels", () => {
@@ -83,7 +83,7 @@ describe("a template's chat card", () => {
     const signIn = shown({ ...draft, fallback: "sign_in" });
     expect(signIn).toContain("Save folder…");
     expect(signIn).toContain("Upload on GitHub");
-    expect(signIn).toContain("Sign in to MausBot to publish");
+    expect(signIn).toContain("Sign in to OminiBot to publish");
     expect(signIn).not.toMatch(/\bPublish\b/);
     expect(shown({ ...draft, fallback: "unavailable" })).toContain("Publishing isn't available here");
   });
@@ -161,7 +161,7 @@ describe("a template's chat card", () => {
 
   it("names nobody on a published card credited to the community", () => {
     expect(shown({ ...draft, status: "published", link: "https://github.com/x/y/tree/a/teams/q", publishedBy: "Community" })).not.toContain("Published by");
-    expect(shown({ ...draft, status: "published", link: "https://github.com/x/y/tree/a/teams/q", publishedBy: "MausBot user" })).not.toContain("Published by");
+    expect(shown({ ...draft, status: "published", link: "https://github.com/x/y/tree/a/teams/q", publishedBy: "OminiBot user" })).not.toContain("Published by");
     expect(shown({ ...draft, publishedBy: "Sam" })).not.toContain("Published by Sam");
   });
 
@@ -176,7 +176,7 @@ describe("a template's chat card", () => {
   });
 
   it("saves the folder where the person picks on the desktop app", async () => {
-    (window as { ogb?: unknown }).ogb = { pickFolder: async () => "/Users/sam/Desktop" };
+    (window as { omini?: unknown }).omini = { pickFolder: async () => "/Users/sam/Desktop" };
     api.mockResolvedValueOnce({ path: "/Users/sam/Desktop/quill" });
     const { container, unmount } = render({ ...draft, fallback: "sign_in" });
     try {

@@ -89,8 +89,8 @@ describe("the composer's context button", () => {
   });
 
   it("names the Start fresh chord on its menu row", async () => {
-    const win = globalThis.window as unknown as { ogb?: { platform?: string } };
-    win.ogb = { platform: "win32" };
+    const win = globalThis.window as unknown as { omini?: { platform?: string } };
+    win.omini = { platform: "win32" };
     try {
       await render({ bot: chat({ tokens: 136_000, window: 200_000 }) });
       await press(trigger());
@@ -98,7 +98,7 @@ describe("the composer's context button", () => {
       expect(row.getAttribute("aria-keyshortcuts")).toBe("Meta+Shift+K Control+Shift+K");
       expect(row.querySelector("kbd")!.textContent).toBe("Ctrl Shift K");
     } finally {
-      delete win.ogb;
+      delete win.omini;
     }
   });
 

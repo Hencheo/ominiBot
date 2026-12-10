@@ -70,8 +70,8 @@ function usePairedCount(state: CompanionState, on: boolean): number {
   return phones + signedIn;
 }
 
-const ogb = () => (typeof window === "undefined" ? undefined : window.ogb);
-const isMac = () => ogb()?.platform === "darwin";
+const omini = () => (typeof window === "undefined" ? undefined : window.omini);
+const isMac = () => omini()?.platform === "darwin";
 
 /** On the spare computer: one switch, what it did, and the next step (pair a phone, then another computer). */
 function ThisComputerHome({ home, setHome, c, state, onAddPhone, onAddComputer, blocked }: {
@@ -81,7 +81,7 @@ function ThisComputerHome({ home, setHome, c, state, onAddPhone, onAddComputer, 
   const [failed, setFailed] = useState(false);
   const paired = usePairedCount(state, home.on);
   const set = (on: boolean) => {
-    const bridge = ogb()?.alwaysOnHome;
+    const bridge = omini()?.alwaysOnHome;
     if (!bridge) return;
     setBusy(true); setFailed(false);
     void bridge.set(on).then(setHome, () => setFailed(true)).finally(() => setBusy(false));
@@ -146,8 +146,8 @@ function AlwaysOnDetails({ home, c, onAddPhone, onAddComputer, blocked }: { home
 /** The servers saved by hand on this computer, and those main offers Make … my home for now, read again whenever main
  * says the places changed. */
 function useSavedServers(): { servers: SavedServer[]; status: ServerStatus[]; offers: string[] } {
-  const environments = ogb()?.environments;
-  const workspaces = ogb()?.workspaces;
+  const environments = omini()?.environments;
+  const workspaces = omini()?.workspaces;
   const [servers, setServers] = useState<SavedServer[]>([]);
   const [status, setStatus] = useState<ServerStatus[]>([]);
   const [offers, setOffers] = useState<string[]>([]);
@@ -188,7 +188,7 @@ function AddedComputer({ server, status, offered }: { server: SavedServer; statu
           <div className="truncate text-[14px] leading-5 text-ink">{server.name}</div>
           <div data-always-on-health={status?.state ?? "checking"} className="text-[12px] leading-4 text-ink-secondary">{health}</div>
         </div>
-        <button type="button" className="ui-button" data-always-on-open="" onClick={() => void ogb()?.environments?.switch(server.id)}>{t("alwaysOn.added.open")}</button>
+        <button type="button" className="ui-button" data-always-on-open="" onClick={() => void omini()?.environments?.switch(server.id)}>{t("alwaysOn.added.open")}</button>
         {offered && <button type="button" className="ui-button" data-always-on-move="" disabled={moving} aria-busy={moving || undefined} onClick={move}>{t("rail.makeHome", { name: server.name })}</button>}
       </div>
       {said && <p role="alert" className="text-[12px] leading-4 text-danger">{said}</p>}
@@ -230,14 +230,14 @@ export function AlwaysOnHomeSection({ c, state, onAddPhone, onAddComputer, onCon
   /** the organization's policy keeps remote access off: nothing here turns a way in on */
   blocked?: string | null;
 }) {
-  const bridge = ogb()?.alwaysOnHome;
+  const bridge = omini()?.alwaysOnHome;
   const [home, setHome] = useState<AlwaysOnHomeState | null>(null);
   useEffect(() => {
     let alive = true;
     void bridge?.state().then((next) => { if (alive) setHome(next); }).catch(() => {});
     return () => { alive = false; };
   }, [bridge]);
-  const addHere = Boolean(ogb()?.environments && ogb()?.workspaces?.probe);
+  const addHere = Boolean(omini()?.environments && omini()?.workspaces?.probe);
   if (!home && !addHere) return null;
   return (
     <SettingsGroup label={t("alwaysOn.section")} block="always-on" description={t("alwaysOn.sectionLine")}>

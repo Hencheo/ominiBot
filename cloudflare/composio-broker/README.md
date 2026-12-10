@@ -1,4 +1,4 @@
-# OpenMausBot connected-apps broker
+# OminiBot connected-apps broker
 
 This Worker keeps the shared Composio project key out of desktop builds. Each
 installation receives a random bearer token stored only as a SHA-256 hash in
@@ -11,7 +11,7 @@ only on demand and are never persisted in chat messages.
 Deployment for this repository:
 
 1. `pnpm broker:types`
-2. `pnpm exec wrangler d1 migrations apply openmausbot-composio --remote --config cloudflare/composio-broker/wrangler.jsonc`
+2. `pnpm exec wrangler d1 migrations apply ominibot-composio --remote --config cloudflare/composio-broker/wrangler.jsonc`
 3. For an existing Worker, run `pnpm exec wrangler secret put COMPOSIO_API_KEY --config cloudflare/composio-broker/wrangler.jsonc`, then `pnpm broker:deploy`.
 4. For the very first deploy, put `COMPOSIO_API_KEY=...` in the ignored `.dev.vars.production` file and run `pnpm exec wrangler deploy --config cloudflare/composio-broker/wrangler.jsonc --secrets-file .dev.vars.production`. Delete the file immediately afterward.
 
@@ -24,7 +24,7 @@ its commit, so `wrangler deployments list` shows which commit is live.
 
 Forks should create their own D1 database and rate-limit namespaces, replace
 the IDs in `wrangler.jsonc`, deploy under their own Worker name, and set
-`OMB_COMPOSIO_BROKER_URL` in their packaged build. Running only the local
+`OMINI_COMPOSIO_BROKER_URL` in their packaged build. Running only the local
 server with a Composio project key remains the no-Cloudflare self-host path.
 
 Set `REGISTRATION_MODE` to `closed` to stop issuing new installation tokens
@@ -33,7 +33,7 @@ without affecting existing users.
 ## App events (Composio triggers)
 
 The broker also receives Composio trigger events for every installation and
-queues them until the installation's OMB server collects them. A desktop
+queues them until the installation's OMINI server collects them. A desktop
 needs no public URL: Composio posts to the broker, the server long-polls it.
 
 ```
@@ -51,8 +51,8 @@ Composio --signed POST--> /v1/composio/webhook --> D1 queue per installation <--
 | `PATCH /v1/triggers/:triggerId` `{enabled}` | installation token | Enables or disables the instance at Composio (only disabled once no other binding wants it). A config change is a new `POST` plus a `DELETE` of the old instance. |
 | `DELETE /v1/triggers/:triggerId` | installation token | Removes the binding, its queued events and drop counts, and the Composio instance once nothing else binds it. Also deletes an unbound instance of this installation's Composio user. |
 | `GET /v1/triggers` | installation token | Bindings beside Composio's view (`remote.state`: `enabled`, `disabled` or `missing`), `unbound` instances, drop counts per trigger, limits and today's usage: everything the server's reconciliation needs. |
-| `GET /v1/events?after=<seq>&wait=<0-25>&limit=<1-50>` + header `x-omb-poller` | installation token | Acks every event at or below `after`, then returns the next events in arrival order, holding up to `wait` seconds. One poller at a time per installation: another `x-omb-poller` gets 409 until the 90 s lease runs out. |
-| `POST /v1/events/test` `{triggerId, data}` | installation token | Queues a synthetic event (`type: "omb.test"`) through the same queue and limits. |
+| `GET /v1/events?after=<seq>&wait=<0-25>&limit=<1-50>` + header `x-omini-poller` | installation token | Acks every event at or below `after`, then returns the next events in arrival order, holding up to `wait` seconds. One poller at a time per installation: another `x-omini-poller` gets 409 until the 90 s lease runs out. |
+| `POST /v1/events/test` `{triggerId, data}` | installation token | Queues a synthetic event (`type: "omini.test"`) through the same queue and limits. |
 | `PUT /v1/installation/cloud` `{grant}` | installation token | Marks the installation as a paid Cloud's from an Admin-signed grant. |
 | `POST /v1/installation/share` `{for}` | installation token | A one-time code (10 minutes, only its hash kept) that lets the installation `for` act as this installation's Composio user. |
 | `POST /v1/installation/adopt` `{code}` | installation token | Redeems a code minted for this installation: from then on it acts as that Composio user (`shared_user_id`). Refused with 409 `has_connections` while it has active connected accounts of its own, which stay reachable. The code is spent either way. |
@@ -97,14 +97,14 @@ counts. Status events (`composio.trigger.disabled`,
 
 Registration is open, so a Cloud proves its plan with a grant the Cloud Admin
 signs. The grant is `v1.<machine id>.<signature>`, where the signature is
-`base64url(HMAC-SHA256(CLOUD_GRANT_SECRET, "omb-connected-apps-cloud:v1\n" + machineId))`:
+`base64url(HMAC-SHA256(CLOUD_GRANT_SECRET, "omini-connected-apps-cloud:v1\n" + machineId))`:
 
 ```js
 import { createHmac } from "node:crypto";
-const grant = `v1.${machineId}.${createHmac("sha256", CLOUD_GRANT_SECRET).update(`omb-connected-apps-cloud:v1\n${machineId}`).digest("base64url")}`;
+const grant = `v1.${machineId}.${createHmac("sha256", CLOUD_GRANT_SECRET).update(`omini-connected-apps-cloud:v1\n${machineId}`).digest("base64url")}`;
 ```
 
-The Admin sets it as the machine's `OMB_CLOUD_CONNECTED_APPS_GRANT` secret
+The Admin sets it as the machine's `OMINI_CLOUD_CONNECTED_APPS_GRANT` secret
 for paid plans only. The Cloud's server presents it after registering
 (`server/cloud-connected-apps.ts`). One machine id holds the Cloud limit on one
 installation at a time: presenting the grant again moves it.
@@ -120,8 +120,8 @@ machine, at most once a minute per installation (`wake_requested_at`):
 ```
 POST <CLOUD_ADMIN_URL>/api/cloud/machines/wake
 content-type: application/json
-x-omb-wake-timestamp: <unix seconds>
-x-omb-wake-signature: v1=<base64url(HMAC-SHA256(CLOUD_GRANT_SECRET, "omb-cloud-wake:v1\n" + timestamp + "\n" + machineId))>
+x-omini-wake-timestamp: <unix seconds>
+x-omini-wake-signature: v1=<base64url(HMAC-SHA256(CLOUD_GRANT_SECRET, "omini-cloud-wake:v1\n" + timestamp + "\n" + machineId))>
 
 {"machineId":"<machine id>"}
 ```
@@ -137,7 +137,7 @@ changes nothing.
 
 1. Apply the migration before deploying the code (the old code ignores the
    new tables and columns):
-   `pnpm exec wrangler d1 migrations apply openmausbot-composio --remote --config cloudflare/composio-broker/wrangler.jsonc`
+   `pnpm exec wrangler d1 migrations apply ominibot-composio --remote --config cloudflare/composio-broker/wrangler.jsonc`
 2. Deploy as usual (`wrangler versions upload --preview-alias <name>`, check,
    then `wrangler versions deploy`). Until step 4 the webhook route answers
    503 and no client calls the new routes.

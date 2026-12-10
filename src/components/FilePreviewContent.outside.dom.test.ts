@@ -9,8 +9,8 @@ import { ChatMarkdown } from "./ChatMarkdown";
 import { FilePreviewContent } from "./HtmlFilePreview";
 
 const message = { threadId: "t", messageId: "m" };
-const linked = "/Users/maus/.openmausbot/workspaces/finance-head/Q3%20report";
-const onDisk = "/Users/maus/.openmausbot/workspaces/finance-head/Q3 report";
+const linked = "/Users/omini/.ominibot/workspaces/finance-head/Q3%20report";
+const onDisk = "/Users/omini/.ominibot/workspaces/finance-head/Q3 report";
 let host: HTMLDivElement, root: Root;
 
 beforeEach(() => {
@@ -21,7 +21,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
   vi.unstubAllGlobals();
-  Reflect.deleteProperty(window, "ogb");
+  Reflect.deleteProperty(window, "omini");
   setLocale("en");
 });
 
@@ -54,7 +54,7 @@ describe("a previewed file outside the chat's folders", () => {
 
     it(`${kind}: shows the file in its folder on the desktop`, async () => {
       const revealInFolder = vi.fn(async () => "shown");
-      Object.assign(window, { ogb: { revealInFolder } });
+      Object.assign(window, { omini: { revealInFolder } });
       await show(kind, extension, outside);
       expect(buttons()).toEqual(["Show in folder"]);
       expect(host.textContent).not.toContain("Find this file at this path");
@@ -99,7 +99,7 @@ describe("a linked file outside the chat's folders, opened from the chat", () =>
     const fetch = vi.fn(async (_url: string, _init?: RequestInit) => outside());
     const revealInFolder = vi.fn(async () => "shown");
     vi.stubGlobal("fetch", fetch);
-    Object.assign(window, { ogb: { revealInFolder } });
+    Object.assign(window, { omini: { revealInFolder } });
     await act(async () => root.render(element));
     await act(async () => document.body.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click());
     const show = await vi.waitFor(() => {

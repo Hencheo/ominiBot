@@ -15,7 +15,7 @@ export const PLACE_CHAT_LABEL = "This computer's window";
 /** A click waits this long for My Cloud to wake and sign this in, and no longer: then it opens My Cloud's page instead. */
 export const OPEN_WAIT_MS = 60_000;
 const PAIR_MS = 30_000;
-const SESSION_TOKEN = /^omb_sess_[\w-]{8,256}$/;
+const SESSION_TOKEN = /^omini_sess_[\w-]{8,256}$/;
 
 const record = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -40,7 +40,7 @@ export function createPlaceChatMain({ cloud, grant, wake, server, fetch: fetchIm
 
   const scope = () => { const { origin, account } = cloud(); return origin ? `${origin}\n${account ?? ""}` : null; };
   const tell = (value) => {
-    try { server()?.postMessage({ type: "openmausbot:place-session", place: "cloud", ...value }); } catch (error) { log(`place chat: server not told (${error?.message ?? error})`); }
+    try { server()?.postMessage({ type: "ominibot:place-session", place: "cloud", ...value }); } catch (error) { log(`place chat: server not told (${error?.message ?? error})`); }
   };
 
   async function pair(origin) {

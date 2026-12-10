@@ -6,7 +6,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { Duplex } from "node:stream";
 import { WebSocketServer } from "ws";
 
-export const RELAY_KEY = "box_omb_relay-test-key";
+export const RELAY_KEY = "box_omini_relay-test-key";
 export const RELAY_TOKEN = "relay-token-123";
 
 type Request = { method: string; path: string; body?: Record<string, unknown> };
@@ -82,7 +82,7 @@ export interface FakeComputer {
   close(): Promise<void>;
 }
 
-const legacyName = (owner: string) => `ogb-${owner.slice(0, 8).toLowerCase().replace(/[^a-z0-9]/g, "")}-${createHash("sha256").update(owner).digest("hex").slice(0, 6)}`;
+const legacyName = (owner: string) => `omini-${owner.slice(0, 8).toLowerCase().replace(/[^a-z0-9]/g, "")}-${createHash("sha256").update(owner).digest("hex").slice(0, 6)}`;
 
 export async function startFakeComputer(): Promise<FakeComputer> {
   const secrets = new Map<string, string>();
@@ -174,7 +174,7 @@ export async function startFakeComputer(): Promise<FakeComputer> {
           return send(200, { ok: true, chrome: fake.chromeStarts, policy: fake.policy, home: HOME });
         }
         if (body.action === "erase" && typeof body.key === "string") { fake.erased.push(body.key); fake.cookies.delete(body.key); return send(200, { ok: true }); }
-        if (body.action === "remove-download") fake.files.delete(`${HOME}/.omb-browser/.downloads/${String(body.key)}/${String(body.name)}`);
+        if (body.action === "remove-download") fake.files.delete(`${HOME}/.omini-browser/.downloads/${String(body.key)}/${String(body.name)}`);
         return send(200, { ok: true });
       }
       if (rest === `/sandboxes/${boxId}/commands`) return send(404, { ok: false, code: "not_found" });
@@ -182,7 +182,7 @@ export async function startFakeComputer(): Promise<FakeComputer> {
         if (fake.inbound === "boat-only") return send(409, { ok: false, error: { code: "inbound_closed", message: "Files can't be copied to or from this browser yet: its sandbox takes no direct connections." } });
         const path = String(body.path ?? "");
         const download = rest.endsWith("download-url");
-        if (!new RegExp(`^${HOME}/\\.omb-browser/\\.${download ? "downloads" : "uploads"}/[a-f0-9]{16}/[^/.][^/]*$`).test(path)) return send(404, { ok: false, code: "not_found" });
+        if (!new RegExp(`^${HOME}/\\.omini-browser/\\.${download ? "downloads" : "uploads"}/[a-f0-9]{16}/[^/.][^/]*$`).test(path)) return send(404, { ok: false, code: "not_found" });
         return send(200, { ok: true, url: `${fake.base}/${download ? "file" : "put"}?p=${encodeURIComponent(path)}`, method: download ? "GET" : "PUT", path });
       }
       // The provider's JSON file read and write, as the relay lets a browser sandbox use them: one file in a profile's
@@ -191,7 +191,7 @@ export async function startFakeComputer(): Promise<FakeComputer> {
         if (!fake.jsonFiles) return send(404, { ok: false, error: { code: "not_found", message: "Not found." } });
         const read = req.method === "GET";
         const path = String(read ? url.searchParams.get("path") ?? "" : body.path ?? "");
-        if (!new RegExp(`^${HOME}/\\.omb-browser/\\.${read ? "downloads" : "uploads"}/[a-f0-9]{16}/[^/.][^/]*$`).test(path)) return send(404, { ok: false, code: "not_found" });
+        if (!new RegExp(`^${HOME}/\\.omini-browser/\\.${read ? "downloads" : "uploads"}/[a-f0-9]{16}/[^/.][^/]*$`).test(path)) return send(404, { ok: false, code: "not_found" });
         if (!/^\/(home\/user|tmp)\//.test(path)) return send(400, { ok: false, error: { code: "invalid_path", message: "The path must be under /home/user or /tmp." } });
         if (read) {
           const file = fake.files.get(path);

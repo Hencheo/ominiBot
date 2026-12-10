@@ -2,7 +2,7 @@
 // address, or else a web search. Ported from t3code's resolveAddressBarInput
 // (packages/shared/src/preview.ts, MIT, Copyright (c) 2026 T3 Tools Inc.).
 
-const SEARCH_URL = "https://duckduckgo.com/?q=";
+const SEARCH_URL = "https://www.google.com/search?q=";
 const ADDRESS_HOST = /^(?:localhost|\d{1,3}(?:\.\d{1,3}){3}|\[[\da-f:.]+\])$/i;
 const BARE_HOST_PORT = /^[^/?#:@]+:\d+(?:[/?#]|$)/;
 const LOOPBACK_PREFIX = /^(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1?\])(?::|\/|$)/i;

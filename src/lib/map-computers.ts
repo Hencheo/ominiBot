@@ -151,7 +151,7 @@ export function useShowComputers(defaultOn: boolean): { show: boolean; loaded: b
     let active = true;
     void api("/.well-known/openmausbot/environment", { signal: AbortSignal.timeout(5_000) }).then((environment) => {
       if (!active || typeof environment.environmentId !== "string") return;
-      const storageKey = `omb-team-canvas:${environment.environmentId}:computers`;
+      const storageKey = `omini-team-canvas:${environment.environmentId}:computers`;
       setKey(storageKey);
       try {
         const saved = localStorage.getItem(storageKey);

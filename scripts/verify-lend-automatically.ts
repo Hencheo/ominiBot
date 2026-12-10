@@ -1,15 +1,15 @@
 // This computer working for each Cloud of the person's own, with nothing to set: the menu-bar item's states and its
-// activity window drawn from the real modules, and Settings → MausBot Cloud on this computer's page and on My Cloud's
+// activity window drawn from the real modules, and Settings → OminiBot Cloud on this computer's page and on My Cloud's
 // own page in the real app, against a disposable fake-engine server.
 // Run: node --experimental-strip-types scripts/verify-lend-automatically.ts --shots <dir>
-// It photographs each view in a light and a dark look with a headless Chrome in a throwaway profile (OMB_CDP_CHROME,
+// It photographs each view in a light and a dark look with a headless Chrome in a throwaway profile (OMINI_CDP_CHROME,
 // else the installed Google Chrome), then exits. Nothing here touches this computer's own lending or the person's app.
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { launchVerificationServer, runControlOmb } from "./control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "./control-omini.ts";
 import { mountPreview, type MountedPreview } from "./testing/preview-fixture.ts";
 import { activityPage } from "../electron/lending-activity-window.mjs";
 import { createLendingIndicator } from "../electron/lending-indicator.mjs";
@@ -17,7 +17,7 @@ import { createLendingIndicator } from "../electron/lending-indicator.mjs";
 const at = process.argv.indexOf("--shots");
 const shots = resolve(at === -1 ? "" : process.argv[at + 1] ?? "");
 if (at === -1) throw new Error("--shots <dir> is required");
-const CHROME = process.env.OMB_CDP_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME = process.env.OMINI_CDP_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const ICON = `data:image/png;base64,${readFileSync(new URL("../electron/resources/app-icon.png", import.meta.url)).toString("base64")}`;
 
 /** One page of a headless Chrome over the DevTools protocol: navigate, wait for a selector, photograph. */
@@ -116,7 +116,7 @@ const SETTINGS = [
 const SKINS = [{ id: "daylight", look: "light", dark: false }, { id: "midnight", look: "dark", dark: true }];
 
 mkdirSync(shots, { recursive: true });
-const profile = mkdtempSync(join(tmpdir(), "omb-lend-auto-chrome-"));
+const profile = mkdtempSync(join(tmpdir(), "omini-lend-auto-chrome-"));
 const chrome = await openChrome(profile);
 const fixture = await launchVerificationServer();
 let ui: MountedPreview | undefined;

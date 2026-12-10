@@ -11,8 +11,8 @@ const record = (value: unknown): value is Json => value !== null && typeof value
 
 /** Every switch on: each tool the catalog can list, in the form tools/list sends it. */
 const LISTED = availableTools(catalogProfileFromEnv({
-  OMB_BOT_ID: WATCHER_OPTIONS_CARD_BOT_ID, OMB_CHIEF_OF_STAFF: "1", OMB_SKILL_AUTHORING_ENABLED: "1", OMB_SHARED_COMPUTERS_ENABLED: "1",
-  OMB_VOICE_NOTES: "1", OMB_X_RESEARCH: "1", OMB_RESEARCH: "1", OMB_TEAM_PEOPLE: "1", OMB_TEAM_BOARD: "1", OMB_MAUSBOT: "1",
+  OMINI_BOT_ID: WATCHER_OPTIONS_CARD_BOT_ID, OMINI_CHIEF_OF_STAFF: "1", OMINI_SKILL_AUTHORING_ENABLED: "1", OMINI_SHARED_COMPUTERS_ENABLED: "1",
+  OMINI_VOICE_NOTES: "1", OMINI_X_RESEARCH: "1", OMINI_RESEARCH: "1", OMINI_TEAM_PEOPLE: "1", OMINI_TEAM_BOARD: "1", OMINI_OMINIBOT: "1",
 }));
 
 /** Each keyword the advertised node lacks, with where it sat in the full one. */

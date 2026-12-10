@@ -42,7 +42,7 @@ async function pushEnv(extra: Record<string, string> = {}): Promise<Env> {
     ...env,
     APNS_KEY_ID: "KEY1234567",
     APNS_TEAM_ID: "TEAM123456",
-    APNS_BUNDLE_ID: "com.example.mausbot",
+    APNS_BUNDLE_ID: "com.example.ominibot",
     APNS_PRIVATE_KEY: pem(await crypto.subtle.exportKey("pkcs8", pair.privateKey) as ArrayBuffer),
     APNS_ENVIRONMENTS: "production,sandbox",
     CLOUD_HOME_PUSH_SECRET: SECRET,

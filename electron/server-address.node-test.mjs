@@ -13,7 +13,7 @@ test("http is accepted on private networks and refused on the open internet", ()
     assert.deepEqual(parsed.candidates, [`http://${host}`], host);
     assert.equal(parsed.code, CODE, host);
   }
-  for (const host of ["203.0.113.9:8799", "maus.example.com", "100.128.0.1", "172.32.0.1", "11.0.0.1", "8.8.8.8", "[2001:db8::1]", "box.ts.net.evil.com"]) {
+  for (const host of ["203.0.113.9:8799", "omini.example.com", "100.128.0.1", "172.32.0.1", "11.0.0.1", "8.8.8.8", "[2001:db8::1]", "box.ts.net.evil.com"]) {
     assert.deepEqual(parseServerInput(`http://${host}`), { ok: false, problem: "publicHttp", host: new URL(`http://${host}`).host }, host);
   }
 });
@@ -33,7 +33,7 @@ test("isPrivateHost draws the line at the private ranges", () => {
 
 test("a bare address tries https first, then http only when the host is private", () => {
   assert.deepEqual(parseServerInput("192.168.1.20:8799"), { ok: true, candidates: ["https://192.168.1.20:8799", "http://192.168.1.20:8799"], code: null, credential: null });
-  assert.deepEqual(parseServerInput("maus.example.com").candidates, ["https://maus.example.com"]);
+  assert.deepEqual(parseServerInput("omini.example.com").candidates, ["https://maus.example.com"]);
   assert.deepEqual(parseServerInput(" https://maus.example.com/ ").candidates, ["https://maus.example.com"]);
   assert.deepEqual(parseServerInput("hetzner-1:8799").candidates, ["https://hetzner-1:8799", "http://hetzner-1:8799"]);
   // A tailnet name alone also tries the port a computer sharing itself on the tailnet listens on.
@@ -60,21 +60,21 @@ test("a code alone is moved, not refused without a word", () => {
 test("the wrong kind of code says what it is, in either field", () => {
   assert.equal(parseServerInput("1234 5678").problem, "emailCode");
   assert.equal(parseServerInput("123456").problem, "oldCode");
-  assert.equal(parseServerInput("omb_sess_abc").problem, "scriptKey");
-  assert.equal(parseServerInput("maus.example.com", "12345678").problem, "emailCode");
-  assert.equal(parseServerInput("maus.example.com", "654321").problem, "oldCode");
-  assert.equal(parseServerInput("maus.example.com", "nope").problem, "notACode");
+  assert.equal(parseServerInput("omini_sess_abc").problem, "scriptKey");
+  assert.equal(parseServerInput("omini.example.com", "12345678").problem, "emailCode");
+  assert.equal(parseServerInput("omini.example.com", "654321").problem, "oldCode");
+  assert.equal(parseServerInput("omini.example.com", "nope").problem, "notACode");
   assert.equal(parseServerInput("https://maus.example.com/pair#code=").problem, "notACode");
   assert.equal(parseServerInput("https://maus.example.com/pair#code=%").problem, "notACode");
-  assert.deepEqual(readPairingCode(`omb_pair_${"a".repeat(43)}`), { kind: "credential", credential: `omb_pair_${"a".repeat(43)}` });
+  assert.deepEqual(readPairingCode(`omini_pair_${"a".repeat(43)}`), { kind: "credential", credential: `omini_pair_${"a".repeat(43)}` });
 });
 
 test("app links naming a server are read; a phone's link to a computer is named", () => {
-  const parsed = parseServerInput(`openmausbot://pair?address=${encodeURIComponent("https://maus.example.com")}&code=${CODE}`);
+  const parsed = parseServerInput(`ominibot://pair?address=${encodeURIComponent("https://maus.example.com")}&code=${CODE}`);
   assert.deepEqual(parsed, { ok: true, candidates: ["https://maus.example.com"], code: CODE, credential: null });
-  const token = `omb_pair_${"b".repeat(43)}`;
-  assert.equal(parseServerInput(`openmausbot://pair?address=${encodeURIComponent("http://192.168.1.20:8799")}&token=${token}`).credential, token);
-  assert.equal(parseServerInput("openmausbot://pair?address=192.168.1.20&port=8810&token=x").problem, "phoneLink");
+  const token = `omini_pair_${"b".repeat(43)}`;
+  assert.equal(parseServerInput(`ominibot://pair?address=${encodeURIComponent("http://192.168.1.20:8799")}&token=${token}`).credential, token);
+  assert.equal(parseServerInput("ominibot://pair?address=192.168.1.20&port=8810&token=x").problem, "phoneLink");
 });
 
 test("anything that is not a server address is refused", () => {

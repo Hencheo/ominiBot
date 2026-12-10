@@ -20,16 +20,16 @@ afterEach(() => {
 
 describe("speechBridge", () => {
   it("is the page's own Fish Audio listener where the engine is fish-audio", () => {
-    vi.stubGlobal("window", { ogb: { speechStart: vi.fn() } });
+    vi.stubGlobal("window", { omini: { speechStart: vi.fn() } });
     cacheDesktopCapabilities(withDictation(FISH));
     expect(speechBridge(null)).toBe(fishSpeech);
   });
 
   it("is the desktop app's helper everywhere else", () => {
-    const ogb = { speechStart: vi.fn() };
-    vi.stubGlobal("window", { ogb });
+    const omini = { speechStart: vi.fn() };
+    vi.stubGlobal("window", { omini });
     cacheDesktopCapabilities(withDictation(APPLE));
-    expect(speechBridge(null)).toBe(ogb);
+    expect(speechBridge(null)).toBe(omini);
   });
 
   it("is nothing in a browser", () => {
@@ -40,17 +40,17 @@ describe("speechBridge", () => {
 
 describe("Windows dictation", () => {
   it("listens on the computer through the desktop app's helper when no key is saved", () => {
-    const ogb = { speechStart: vi.fn() };
-    vi.stubGlobal("window", { ogb });
+    const omini = { speechStart: vi.fn() };
+    vi.stubGlobal("window", { omini });
     cacheDesktopCapabilities(withDictation(WINDOWS));
     expect(missingListenKey(withDictation(WINDOWS), null)).toBeNull();
     expect(listensHere(withDictation(WINDOWS), null)).toBe(true);
-    expect(speechBridge(null)).toBe(ogb);
+    expect(speechBridge(null)).toBe(omini);
     expect(recordsClips(speechBridge(null))).toBe(false);
   });
 
   it("keeps hearing through a saved Fish Audio key, as before", () => {
-    vi.stubGlobal("window", { ogb: { speechStart: vi.fn() } });
+    vi.stubGlobal("window", { omini: { speechStart: vi.fn() } });
     cacheDesktopCapabilities(withDictation(WINDOWS));
     expect(listensHere(withDictation(WINDOWS), savedFish)).toBe(true);
     expect(speechBridge(savedFish)).toBe(fishSpeech);
@@ -68,14 +68,14 @@ describe("DeepSeek listening", () => {
   const deepseekSaved = { ...deepseek, deepseek: { configured: true } } as unknown as ConfigStatus;
 
   it("records in the page on the Mac too, instead of the native recognizer, while DeepSeek is the voice", () => {
-    const ogb = { speechStart: vi.fn() };
-    vi.stubGlobal("window", { ogb });
+    const omini = { speechStart: vi.fn() };
+    vi.stubGlobal("window", { omini });
     cacheDesktopCapabilities(withDictation(APPLE));
     const bridge = speechBridge(deepseekSaved);
-    expect(bridge).not.toBe(ogb);
+    expect(bridge).not.toBe(omini);
     expect(recordsClips(bridge)).toBe(true);
-    expect(speechBridge(savedFish)).toBe(ogb);
-    expect(recordsClips(ogb as never)).toBe(false);
+    expect(speechBridge(savedFish)).toBe(omini);
+    expect(recordsClips(omini as never)).toBe(false);
   });
 
   it("needs the DeepSeek key, not a Fish key, and still nothing where dictation is unavailable", () => {
@@ -131,8 +131,8 @@ describe("hearing through ElevenLabs Scribe by choice", () => {
   const chosen = { tts: { hearWith: "elevenlabs" }, savedKeys: { ttsKey: { configured: true } } } as unknown as ConfigStatus;
 
   it("records in the page on the Mac too, over DeepSeek, once the person picks ElevenLabs with their own key", () => {
-    const ogb = { speechStart: vi.fn() };
-    vi.stubGlobal("window", { ogb });
+    const omini = { speechStart: vi.fn() };
+    vi.stubGlobal("window", { omini });
     cacheDesktopCapabilities(withDictation(APPLE));
     const deepseekToo = { ...chosen, tts: { provider: "deepseek", hearWith: "elevenlabs" } } as unknown as ConfigStatus;
     expect(speechBridge(chosen)).toBe(fishSpeech);
@@ -143,13 +143,13 @@ describe("hearing through ElevenLabs Scribe by choice", () => {
   });
 
   it("changes nothing without the choice, or with only the plan's included voice", () => {
-    const ogb = { speechStart: vi.fn() };
-    vi.stubGlobal("window", { ogb });
+    const omini = { speechStart: vi.fn() };
+    vi.stubGlobal("window", { omini });
     cacheDesktopCapabilities(withDictation(APPLE));
     const notChosen = { savedKeys: { ttsKey: { configured: true } } } as unknown as ConfigStatus;
     const included = { ...chosen, tts: { hearWith: "elevenlabs", included: true } } as unknown as ConfigStatus;
-    expect(speechBridge(notChosen)).toBe(ogb);
-    expect(speechBridge(included)).toBe(ogb);
+    expect(speechBridge(notChosen)).toBe(omini);
+    expect(speechBridge(included)).toBe(omini);
     expect(scribeChosen(included)).toBe(false);
   });
 });

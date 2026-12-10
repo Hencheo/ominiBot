@@ -44,7 +44,7 @@ beforeEach(() => {
   state = { ...initialState, bots: [structuredClone(bot)], selectedId: "another-bot" };
   menu = { botId: bot.id, x: 50, y: 50 }; onClose.mockReset();
 });
-afterEach(() => { flushSync(() => root.unmount()); container.remove(); vi.unstubAllGlobals(); delete window.ogb; setLocale("en"); });
+afterEach(() => { flushSync(() => root.unmount()); container.remove(); vi.unstubAllGlobals(); delete window.omini; setLocale("en"); });
 
 describe("bot menu bulk reads", () => {
   it("remains available with the full thread tree hidden, including Portuguese copy", () => {
@@ -103,7 +103,7 @@ describe("bot menu bulk reads", () => {
   });
 
   it("does not expose bulk sibling reads to thread-pinned remote clients", () => {
-    window.ogb = { remoteClient: { active: true } } as typeof window.ogb;
+    window.omini = { remoteClient: { active: true } } as typeof window.omini;
     draw(); expect(button()).toBeUndefined();
   });
 
@@ -154,7 +154,7 @@ describe("Advanced mode's bot menu", () => {
   });
 
   it("keeps the pause items off a paired desktop's menu", () => {
-    window.ogb = { remoteClient: { active: true } } as typeof window.ogb;
+    window.omini = { remoteClient: { active: true } } as typeof window.omini;
     paused(true); draw();
     expect(button("Resume every bot")).toBeUndefined();
   });

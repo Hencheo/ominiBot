@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-omini.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 
 type Row = { id: string; parentId?: string | null; role: string; kind: string; text?: string; tool?: { name: string; ok: boolean; setup?: boolean; nameCode?: string } };
@@ -22,7 +22,7 @@ async function withSignedOutClaude(check: (fixture: {
   all: (threadId: string) => Promise<Row[]>;
   evidence: unknown[];
 }) => Promise<void>) {
-  const scratch = mkdtempSync(join(tmpdir(), "omb-sign-in-resume-e2e-"));
+  const scratch = mkdtempSync(join(tmpdir(), "omini-sign-in-resume-e2e-"));
   const promptsFile = join(scratch, "prompts.jsonl");
   const fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_HOME_FILES: "1", FAKE_CLAUDE_AUTH: "file", FAKE_CLAUDE_PROMPTS: promptsFile });
   const { url, dataDir } = fixture.info;

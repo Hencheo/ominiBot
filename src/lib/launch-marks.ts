@@ -28,7 +28,7 @@ export function pageHostKind(url: string, own: string): HostKind | null {
   if (host === "127.0.0.1" || host === "localhost") return null;
   if (host === "github.com" || host.endsWith(".github.com") || host.endsWith(".githubusercontent.com")) return "updates";
   if (host === "accounts.openmausbot.com") return "accounts";
-  if (host.endsWith(".openmausbot.com") || host.endsWith(".mausbot.cloud") || host.endsWith(".fly.dev")) return "cloud";
+  if (host.endsWith(".openmausbot.com") || host.endsWith(".ominibot.cloud") || host.endsWith(".fly.dev")) return "cloud";
   return "other";
 }
 
@@ -87,7 +87,7 @@ export function startLaunchMarks(deps: LaunchMarkDeps): void {
 
 /** In the desktop app's own window only: a browser tab and a remote home's page record nothing. */
 export function startDesktopLaunchMarks(): void {
-  if (!("ogb" in window) || !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return;
+  if (!("omini" in window) || !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return;
   try {
     const longtasks: PerformanceEntry[] = [];
     try { new PerformanceObserver((list) => { longtasks.push(...list.getEntries()); }).observe({ type: "longtask", buffered: true }); } catch {}

@@ -31,7 +31,7 @@ export function AutomationsCalendar({ botFilter, department = "all", selectedAut
 }) {
   const routines = useStoreSelector((state) => state.routines), routineRuns = useStoreSelector((state) => state.routineRuns);
   const bots = useBotsApartFromTurns(), groups = useGroupsApartFromTurns(), dispatch = useStoreDispatch();
-  const routinesOnly = window.ogb?.remoteClient?.active === true;
+  const routinesOnly = window.omini?.remoteClient?.active === true;
   const [days, setDays] = useState<1 | 7>(() => (window.innerWidth < 640 ? 1 : 7));
   const [anchor, setAnchor] = useState(() => startOfDay(Date.now()));
   const [calls, setCalls] = useState<CalendarCall[]>([]);

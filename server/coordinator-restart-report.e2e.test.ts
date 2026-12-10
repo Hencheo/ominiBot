@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { runControlOmb } from "../scripts/control-omb.ts";
+import { runControlOmb } from "../scripts/control-omini.ts";
 import { openRuntimeStore } from "./runtime/store.ts";
 import type { Assignment } from "./runtime/types.ts";
 import { launchRestartableServer } from "./testing/restartable-server.ts";
@@ -53,7 +53,7 @@ it("reports a twice-cut own thread when a restart opens the coordinator, without
       : { version: 1, routines: [], runs: [] as unknown[] };
     disk.runs = [...(disk.runs ?? []), {
       id: "run-cut", routineId: "routine-cut", routineName: "Ledger routine", prompt: "Check the ledger",
-      target: "bot", botId: bot.id, runOn: "maus", scheduledFor: now, status: "running", manual: false,
+      target: "bot", botId: bot.id, runOn: "omini", scheduledFor: now, status: "running", manual: false,
       triggerSource: "schedule", threadId: parent.threadId, startedAt: now, createdAt: now,
     }];
     writeFileSync(routinesPath, JSON.stringify(disk));

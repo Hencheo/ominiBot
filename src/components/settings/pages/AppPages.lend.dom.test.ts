@@ -11,7 +11,7 @@ vi.mock("../settings-shell", () => ({ useSettingsShell: () => ({
   ctx: { desktop: true, advanced, client: false, home: false, here: true, cloud: false },
   place: { kind: "server", name: "hetzner-1", color: null, named: true }, go: vi.fn(),
 }) }));
-vi.mock("../settings-context", () => ({ useOtherPlaces: () => [], versionLine: () => "MausBot 0.1.178" }));
+vi.mock("../settings-context", () => ({ useOtherPlaces: () => [], versionLine: () => "OminiBot 0.1.178" }));
 vi.mock("../inert", () => ({ useSwitchToComputer: () => ({ name: "This computer" }), InertRow: ({ title }: { title: string }) => createElement("div", { "data-inert": title }) }));
 vi.mock("@/state/store-select", () => ({ useStoreDispatch: () => vi.fn() }));
 vi.mock("../../ConnectedWorkspacesSettings", () => ({ ConnectedWorkspacesSettings: ({ label }: { label: string }) => createElement("section", { "data-your-computers": label }) }));
@@ -34,7 +34,7 @@ beforeEach(() => { setLocale("en"); advanced = false; host = document.createElem
 afterEach(async () => { await act(async () => root?.unmount()); root = null; host.remove(); });
 
 it("Simple mode shows Your computers on This computer's own page, as Advanced does", async () => {
-  Object.assign(window, { ogb: { environments: { state: vi.fn() } } });
+  Object.assign(window, { omini: { environments: { state: vi.fn() } } });
   await mount();
   expect(host.querySelector("[data-your-computers]")?.getAttribute("data-your-computers")).toBe("Your computers");
   await act(async () => root!.unmount()); root = null;
@@ -45,7 +45,7 @@ it("Simple mode shows Your computers on This computer's own page, as Advanced do
 
 it("on a server's own page in Simple mode, its lend switch sits under its row, and the inert environments group stays Advanced", async () => {
   const lendComputer = { state: vi.fn(async () => ({ name: "hetzner-1", lendable: true, on: false, connected: false, paused: false })), set: vi.fn(), allowScreen: vi.fn() };
-  Object.assign(window, { ogb: { workspaces: { add: vi.fn() }, lendComputer } });
+  Object.assign(window, { omini: { workspaces: { add: vi.fn() }, lendComputer } });
   await mount();
   expect(lendComputer.state).toHaveBeenCalledWith(null);
   expect(host.querySelector("[data-lend-switch]")?.textContent).toContain("Let hetzner-1’s bots use this computer");
@@ -54,7 +54,7 @@ it("on a server's own page in Simple mode, its lend switch sits under its row, a
 
 it("on a server's own page, once lent, Choose what it can use opens This computer's Settings for that server's folders and terminal", async () => {
   const lendComputer = { state: vi.fn(async () => ({ name: "hetzner-1", lendable: true, on: true, connected: true, paused: false })), set: vi.fn(), allowScreen: vi.fn(), choose: vi.fn(async () => true) };
-  Object.assign(window, { ogb: { workspaces: { add: vi.fn() }, lendComputer } });
+  Object.assign(window, { omini: { workspaces: { add: vi.fn() }, lendComputer } });
   await mount();
   const choose = [...host.querySelectorAll("[data-lend-switch] button")].find(button => button.textContent === "Choose what it can use");
   expect(choose, "the server page's switch offers Choose once on").toBeTruthy();

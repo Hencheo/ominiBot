@@ -37,7 +37,7 @@ const bot = (id: string, extra: Partial<Bot> = {}): Bot => ({
 const row = (id: string, over: Partial<PlaceBotRow> = {}): PlaceBotRow => ({ home: "cloud", id, threadId: `t-${id}`, name: id[0]!.toUpperCase() + id.slice(1), color: "blue", ...over });
 const said = (over: Partial<PlacesTogetherState> = {}): PlacesTogetherState => ({ v: 1, available: true, on: true, here: "computer",
   other: { home: "cloud", state: "ready", bots: [row("scout", { title: "Open issues" }), row("tech", { unread: true, title: "Deploy check", lastAt: 9_000, preview: "Deploy **passed** on staging." })] }, ...over });
-const OWN = [bot("mausbot", { chiefOfStaff: true }), bot("git"), bot("ledger")];
+const OWN = [bot("ominibot", { chiefOfStaff: true }), bot("git"), bot("ledger")];
 
 const dispatch = vi.fn();
 let host: HTMLDivElement, root: Root, answer: () => Promise<PlacesTogetherState>, changed: () => void;
@@ -125,11 +125,11 @@ afterEach(async () => {
   resetPlaceRowsForTest();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  delete (window as { ogb?: unknown }).ogb;
+  delete (window as { omini?: unknown }).omini;
 });
 
-async function htmlWith(ogb: unknown, bots = OWN): Promise<string> {
-  if (ogb) window.ogb = ogb as never; else delete (window as { ogb?: unknown }).ogb;
+async function htmlWith(omini: unknown, bots = OWN): Promise<string> {
+  if (omini) window.omini = omini as never; else delete (window as { omini?: unknown }).omini;
   await render(bots);
   // React's generated ids count up across roots; everything else is compared as drawn.
   const html = host.innerHTML.replace(/r[0-9a-z]{1,3}(?=[-"#)])/g, "r#");
@@ -160,7 +160,7 @@ describe("switch off: nothing changes", () => {
 
 describe("switch on: one list", () => {
   for (const advanced of [false, true]) it(`${advanced ? "Advanced" : "Simple"}: My Cloud's bots land in a "My Cloud" department after this computer's departments; this computer's bots stay where they were`, async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     mode.advanced = advanced;
     await render([...OWN, bot("finn", { section: "Finance" })]);
     expect(ids(OWN_BOTS)).toEqual(["git", "ledger"]);
@@ -173,7 +173,7 @@ describe("switch on: one list", () => {
   });
 
   it("unread rows of both places keep their places", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     const nova = bot("nova", { unread: true, tasks: [{ threadId: "nova-t", title: "Chat", createdAt: 1, updatedAt: 5_000, unread: true }] });
     answer = async () => said({ other: { home: "cloud", state: "ready", bots: [row("old", { unread: true, lastAt: 1_000 }), row("tech", { unread: true, lastAt: 9_000 })] } });
     await render([...OWN, nova]);
@@ -183,7 +183,7 @@ describe("switch on: one list", () => {
   });
 
   it("a bot with the same id in both places is two rows, each its own", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     answer = async () => said({ other: { home: "cloud", state: "ready", bots: [row("git", { name: "Git there" })] } });
     await render();
     expect(ids(OWN_BOTS)).toEqual(["git", "ledger"]);
@@ -192,7 +192,7 @@ describe("switch on: one list", () => {
   });
 
   it("every row names its place to a screen reader; on screen the mark waits for hover or keyboard focus", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     await render();
     for (const [id, label, home] of [["git", "Lives on this computer", "computer"], ["cloud:scout", "Lives on My Cloud", "cloud"]] as const) {
       const icon = mark(id)!;
@@ -210,7 +210,7 @@ describe("switch on: one list", () => {
   });
 
   it("the mark stays at rest only while it says something: working, asleep, can't be reached", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     answer = async () => said({ other: { home: "cloud", state: "ready", bots: [row("scout", { working: true }), row("atlas")] } });
     await render([...OWN.slice(0, 2), bot("ledger", { busy: true })]);
     expect(mark("cloud:scout")!.getAttribute("data-bot-place-shows")).toBe("always");
@@ -235,7 +235,7 @@ describe("switch on: one list", () => {
   });
 
   it("clicking a row of the other place opens its bot there, by its own id; this place's store never hears of it", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     await render();
     await act(async () => q('[data-sidebar-bot-row="cloud:scout"]')!.click());
     expect(page.open.mock.calls).toEqual([["scout"]]);
@@ -245,7 +245,7 @@ describe("switch on: one list", () => {
   });
 
   it("a row of the other place has no menu and no rename here: those belong to its own page", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     await render();
     expect(q('[data-bot-actions="git"]')).not.toBeNull();
     expect(q('[data-bot-actions="cloud:scout"]')).toBeNull();
@@ -258,7 +258,7 @@ describe("switch on: one list", () => {
   });
 
   it("the sidebar's search finds rows of both places", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     mode.advanced = true;
     await render();
     const search = q('input[aria-label]')!;
@@ -271,7 +271,7 @@ describe("switch on: one list", () => {
   });
 
   it("in the avatars-only sidebar the place joins each row's own label", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     mode.advanced = true;
     await render(OWN, true);
     expect(q('[data-sidebar-bot-row="cloud:scout"]')!.getAttribute("aria-label")).toContain("Lives on My Cloud");
@@ -279,7 +279,7 @@ describe("switch on: one list", () => {
   });
 
   it("dragging a Cloud bot into another department keeps it there through a restart, and My Cloud's page draws the same list; this computer's server never hears of it", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     const own = [...OWN, bot("finn", { section: "Finance" })];
     const fetched: string[] = [];
     vi.stubGlobal("fetch", (url: string, init?: RequestInit) => { fetched.push(`${init?.method ?? "GET"} ${url} ${String(init?.body ?? "")}`); return new Promise(() => {}); });
@@ -311,7 +311,7 @@ describe("switch on: one list", () => {
     resetPlacesTogetherForTest(); resetPlaceRowsForTest();
     root = createRoot(host);
     answer = async () => said({ here: "cloud", home: "computer", arranged, other: { home: "computer", state: "ready", sections: ["Finance"], bots: [row("git", { home: "computer" }), row("ledger", { home: "computer" }), row("finn", { home: "computer", section: "Finance" })] } });
-    await render([bot("maus", { chiefOfStaff: true }), bot("scout", { title: "Open issues" }), bot("tech")]);
+    await render([bot("omini", { chiefOfStaff: true }), bot("scout", { title: "Open issues" }), bot("tech")]);
     expect(drawn()).toEqual(afterDrag);
     // There, this computer's rows stay where this computer keeps them; My Cloud's own bots are moved through main.
     expect(dragHost("computer:git")).toBeNull();
@@ -321,7 +321,7 @@ describe("switch on: one list", () => {
   });
 
   it("before this page's store has loaded, a Cloud bot is drawn in the department it was kept in, and a drag writes only the bot moved", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     rowBoxes();
     const stored: ArrangedBot[] = [{ key: "cloud:scout", section: "Trips", after: null }, { key: "cloud:old", section: "Finance", after: "computer:finn" }];
     answer = async () => said({ arranged: stored, other: { home: "cloud", state: "asleep", bots: [row("scout"), row("tech"), row("old")] } });
@@ -337,7 +337,7 @@ describe("switch on: one list", () => {
   });
 
   it("once this page's store has loaded, a Cloud bot kept in a department this computer no longer has goes back to My Cloud's department", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     hydrated = true;
     answer = async () => said({ arranged: [{ key: "cloud:scout", section: "Trips", after: null }] });
     await render();
@@ -346,11 +346,11 @@ describe("switch on: one list", () => {
   });
 
   it("on My Cloud's page while this computer is loading, its own bots stay in the departments they were kept in, and a drag writes only the bot moved", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     rowBoxes();
     const stored: ArrangedBot[] = [{ key: "cloud:scout", section: "Finance", after: null }, { key: "cloud:tech", section: "Finance", after: "cloud:scout" }, { key: "cloud:atlas", section: "", after: null }];
     answer = async () => said({ here: "cloud", home: "computer", arranged: stored, other: { home: "computer", state: "loading", bots: [] } });
-    await render([bot("maus", { chiefOfStaff: true }), bot("scout"), bot("tech"), bot("atlas")]);
+    await render([bot("omini", { chiefOfStaff: true }), bot("scout"), bot("tech"), bot("atlas")]);
     expect(ids('[data-sidebar-section-id="section:Finance"]')).toEqual(["scout", "tech"]);
     dragBelow("scout", "tech");
     const sent = page.arrange.mock.calls.flatMap(([entries]) => entries);
@@ -359,10 +359,10 @@ describe("switch on: one list", () => {
   });
 
   it("on My Cloud's page a bot dropped on another never starts a department; on this computer's page it does", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     rowBoxes();
     answer = async () => said({ here: "cloud", home: "computer", other: { home: "computer", state: "ready", bots: [row("git", { home: "computer" })] }, arranged: [{ key: "cloud:scout", section: "", after: null }, { key: "cloud:tech", section: "", after: "cloud:scout" }] });
-    await render([bot("maus", { chiefOfStaff: true }), bot("scout"), bot("tech")]);
+    await render([bot("omini", { chiefOfStaff: true }), bot("scout"), bot("tech")]);
     dragOnto("tech", "scout");
     expect(q("[data-section-name-field]")).toBeNull();
     vi.restoreAllMocks();
@@ -377,7 +377,7 @@ describe("switch on: one list", () => {
   });
 
   it("starting a department from Cloud bots: a failed make stores nothing; a department main will not fill is taken away again", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     rowBoxes();
     const calls: string[] = [];
     let make: "fail" | "ok" = "fail";
@@ -404,12 +404,12 @@ describe("switch on: one list", () => {
   });
 
   it("home is My Cloud and main's copy of its departments is behind: a drag on this computer's page leaves the \"Design\" entries byte for byte", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     rowBoxes();
     // "Design" was just made on My Cloud's page and the computer's bots dragged into it; main has not read My Cloud since.
     const stored: ArrangedBot[] = [{ key: "computer:git", section: "Design", after: null }, { key: "computer:ledger", section: "Design", after: "computer:git" }];
     answer = async () => said({ here: "computer", home: "cloud", arranged: stored, other: { home: "cloud", state: "ready", sections: ["Research"], bots: [row("scout")] } });
-    await render([bot("mausbot", { chiefOfStaff: true }), bot("git"), bot("ledger"), bot("finn")]);
+    await render([bot("ominibot", { chiefOfStaff: true }), bot("git"), bot("ledger"), bot("finn")]);
     expect(ids('[data-sidebar-section-id="section:This computer"]')).toEqual(["git", "ledger", "finn"]);
     dragBelow("finn", "git");
     const sent = page.arrange.mock.calls.flatMap(([entries]) => entries);
@@ -419,7 +419,7 @@ describe("switch on: one list", () => {
   });
 
   it("renaming My Cloud's department to a department this computer already has never takes that department away when main will not keep it", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     const calls: string[] = [];
     vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
       calls.push(`${init?.method ?? "GET"} ${url}`);
@@ -443,7 +443,7 @@ describe("switch on: one list", () => {
   });
 
   it("an older app that does not say which place is home leaves My Cloud's page as it was: its own bots only", async () => {
-    const cloudBots = [bot("maus", { chiefOfStaff: true }), bot("scout", { section: "Research" }), bot("atlas")];
+    const cloudBots = [bot("omini", { chiefOfStaff: true }), bot("scout", { section: "Research" }), bot("atlas")];
     const browser = await htmlWith(null, cloudBots);
     answer = async () => said({ here: "cloud", other: { home: "computer", state: "ready", bots: [row("git", { home: "computer" }), row("ledger", { home: "computer" })] } });
     const { arrange: _newer, ...older } = page;
@@ -452,7 +452,7 @@ describe("switch on: one list", () => {
   });
 
   it("the place's own department, which only the app keeps, offers no menu item that would name it to this computer's server", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     await render([...OWN, bot("finn", { section: "Finance" })]);
     const menuOf = async (name: string) => {
       await act(async () => q(`[data-section="${name}"] [aria-haspopup="menu"]`)!.click());
@@ -466,7 +466,7 @@ describe("switch on: one list", () => {
   });
 
   it("a new Cloud bot lands in My Cloud's department; one already placed stays put", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     answer = async () => said({ arranged: [{ key: "cloud:scout", section: "", after: "computer:git" }],
       other: { home: "cloud", state: "ready", bots: [row("scout"), row("tech"), row("nova")] } });
     await render();
@@ -475,7 +475,7 @@ describe("switch on: one list", () => {
   });
 
   it("with My Cloud as home, this computer's bots land in a \"This computer\" department on either page", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     answer = async () => said({ here: "computer", home: "cloud", other: { home: "cloud", state: "ready", bots: [row("scout"), row("tech")] } });
     await render();
     expect(ids(OWN_BOTS)).toEqual(["cloud:scout", "cloud:tech"]);
@@ -483,7 +483,7 @@ describe("switch on: one list", () => {
   });
 
   it("rows of the other place come in below this place's own and show their marks at once, with the pointer on the list, moving no row", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     let release!: (value: PlacesTogetherState) => void;
     answer = () => new Promise((resolve) => { release = resolve; });
     await render();
@@ -499,7 +499,7 @@ describe("switch on: one list", () => {
   });
 
   it("an answer that changes nothing moves nothing: the same rows stay, the same elements", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     await render();
     const before = [...host.querySelectorAll("[data-sidebar-bot-row]")];
     await act(async () => changed());
@@ -510,7 +510,7 @@ describe("switch on: one list", () => {
   });
 
   it("a row kept from before My Cloud slept is not working: it does not float, and its mark says asleep", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     answer = async () => said({ other: { home: "cloud", state: "asleep", bots: [row("scout", { working: true }), row("atlas")] } });
     await render();
     expect(ids(MY_CLOUD)).toEqual(["cloud:scout", "cloud:atlas"]);
@@ -519,7 +519,7 @@ describe("switch on: one list", () => {
   });
 
   it("in the avatars-only sidebar a row of the other place keeps a small place badge, in its informative icon while there is one", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     mode.advanced = true;
     answer = async () => said({ other: { home: "cloud", state: "asleep", bots: [row("scout")] } });
     await render(OWN, true);
@@ -532,7 +532,7 @@ describe("switch on: one list", () => {
   });
 
   it("a bot moved to My Cloud keeps today's row unless My Cloud's rows already list it", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     const moved = bot("old", { hidden: true, movedTo: { team: { id: "my-cloud", name: "My Cloud" }, state: "moved", at: 1 } } as Partial<Bot>);
     answer = async () => said({ other: { home: "cloud", state: "signin", bots: [] } });
     await render([...OWN, moved]);
@@ -545,11 +545,11 @@ describe("switch on: one list", () => {
   });
 
   it("a place that never answers leaves this place's list whole, and the first answer adds its rows without a wait", async () => {
-    window.ogb = { placesTogether: page } as never;
+    window.omini = { placesTogether: page } as never;
     let release!: (value: PlacesTogetherState) => void;
     answer = () => new Promise((resolve) => { release = resolve; });
     await render();
-    expect(ids()).toEqual(["mausbot", "git", "ledger"].filter((id) => q(`[data-sidebar-bot-row="${id}"]`)));
+    expect(ids()).toEqual(["ominibot", "git", "ledger"].filter((id) => q(`[data-sidebar-bot-row="${id}"]`)));
     expect(ids('[data-sidebar-section-id="builtin:bots"]')).toEqual(["git", "ledger"]);
     await act(async () => release(said()));
     expect(ids(OWN_BOTS)).toEqual(["git", "ledger"]);

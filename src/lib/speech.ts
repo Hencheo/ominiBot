@@ -43,20 +43,20 @@ function serverHears(capabilities: DesktopCapabilities, config: ConfigStatus | n
 
 /** The speech bridge this computer listens through: the page's own recorder (heard by the harness through DeepSeek,
  * Fish Audio or ElevenLabs), or the desktop app's helper. */
-export function speechBridge(config: ConfigStatus | null | undefined): SpeechBridge | Window["ogb"] {
+export function speechBridge(config: ConfigStatus | null | undefined): SpeechBridge | Window["omini"] {
   const capabilities = desktopCapabilitiesNow();
   if (capabilities.dictation.available && scribeChosen(config)) return fishSpeech;
   if (capabilities.dictation.available && deepseekHears(config)) return deepseekSpeech;
-  return pageRecords(capabilities, config) ? fishSpeech : globalThis.window?.ogb;
+  return pageRecords(capabilities, config) ? fishSpeech : globalThis.window?.omini;
 }
 
 /** The page's recorder hears a clip only at its end, so stopping the mic must finish it. */
-export const recordsClips = (bridge: SpeechBridge | Window["ogb"]) => bridge === fishSpeech || bridge === deepseekSpeech;
+export const recordsClips = (bridge: SpeechBridge | Window["omini"]) => bridge === fishSpeech || bridge === deepseekSpeech;
 
 /** Stops whichever bridge is listening, for a caller that cannot know which one started. */
 export function stopListening(): void {
   void fishSpeech.speechStop();
-  void globalThis.window?.ogb?.speechStop?.();
+  void globalThis.window?.omini?.speechStop?.();
 }
 
 /** A key the server listens with: DeepSeek while it is the voice; otherwise Fish Audio, or the person's own

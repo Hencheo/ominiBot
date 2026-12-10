@@ -47,14 +47,14 @@ export function useDevices({ here, client, name, kind }: { here: boolean; client
 
   const read = useCallback(async () => {
     if (client) { setAnswered(true); return; }
-    const environments = here ? window.ogb?.environments : undefined;
+    const environments = here ? window.omini?.environments : undefined;
     const bridge = here ? companionBridge() : null;
     const session = await readSharedSessionState().catch(() => null);
     const admin = isOwnerOrAdmin(session);
     await Promise.allSettled([
       environments?.state().then((next) => { if (alive.current) setPlaces(next); }),
       environments?.status?.().then((next) => { if (alive.current) setStatuses(next); }),
-      (here ? window.ogb?.computerSharing?.servers?.() : undefined)?.then((next) => { if (alive.current) setLending(next); }),
+      (here ? window.omini?.computerSharing?.servers?.() : undefined)?.then((next) => { if (alive.current) setLending(next); }),
       bridge?.state().then((next) => { if (alive.current) setCompanion(next); }),
       // Phone apps and signed-in devices are admin routes: anyone else is never asked for them (a refusal every few seconds).
       admin ? api<{ phones?: PublicPhone[] }>("/api/phones", { background: true }).then((body) => { if (alive.current) setPhoneApps(body.phones ?? []); }) : undefined,
@@ -74,7 +74,7 @@ export function useDevices({ here, client, name, kind }: { here: boolean; client
     alive.current = true;
     void read();
     const timer = window.setInterval(() => { if (document.visibilityState === "visible") void read(); }, DEVICES_POLL_MS);
-    const stop = here ? window.ogb?.environments?.onStatus?.(() => void read()) : undefined;
+    const stop = here ? window.omini?.environments?.onStatus?.(() => void read()) : undefined;
     return () => { alive.current = false; window.clearInterval(timer); stop?.(); };
   }, [read, here]);
 
@@ -85,7 +85,7 @@ export function useDevices({ here, client, name, kind }: { here: boolean; client
   }, [vpsConfig]);
 
   const devices = useMemo(() => withBots(buildDevices({
-    here: { name, kind, version: desktopAppVersion(), desktop: typeof window !== "undefined" && Boolean(window.ogb) },
+    here: { name, kind, version: desktopAppVersion(), desktop: typeof window !== "undefined" && Boolean(window.omini) },
     places, statuses, lending, companion, phoneApps, sessions, lent, vps,
   }), botRows, kind, (botId) => bots.find((bot) => bot.id === botId)?.name ?? null), [name, kind, places, statuses, lending, companion, phoneApps, sessions, lent, vps, botRows, bots]);
 

@@ -115,7 +115,7 @@ export function AnnouncementList({ items, locale = activeLocale(), onModal, canR
 /** The earlier What's new needs this desktop's Cloud account and the Admin's offer to say anything; null when it has nothing
  * for this account. */
 function useWhatsNewView(found: Announcements, listed: boolean): WhatsNewView | null {
-  const bridge = found.cloudBridge ? window.ogb?.cloudAccount : undefined;
+  const bridge = found.cloudBridge ? window.omini?.cloudAccount : undefined;
   const [offer, setOffer] = useState<CloudOffer | null | undefined>(undefined);
   useEffect(() => {
     if (!listed || !bridge?.offer) return;

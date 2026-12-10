@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { json, readBody } from "../harness/http.ts";
 import { createPlaceProxy, frameForBot, parsePlaceSession, placedPath, relayFrames, type PlaceProxy } from "./place-proxy.ts";
 
-const TOKEN = "omb_sess_test-token-0123456789";
+const TOKEN = "omini_sess_test-token-0123456789";
 const OWNER = "o".repeat(43);
 
 interface Seen { method: string; url: string; authorization: string | undefined; body: string; background?: string; range?: string }
@@ -35,7 +35,7 @@ beforeEach(async () => {
   streamTo = null;
   callerAuth = { kind: "loopback", scopes: [] };
   answerWith = (req, res) => {
-    if (req.url?.startsWith("/api/bots/scout")) return void res.writeHead(200, { "content-type": "application/json", "set-cookie": "omb_session=secret" }).end(JSON.stringify({ bot: scout }));
+    if (req.url?.startsWith("/api/bots/scout")) return void res.writeHead(200, { "content-type": "application/json", "set-cookie": "omini_session=secret" }).end(JSON.stringify({ bot: scout }));
     res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ok: true }));
   };
   cloud = createServer((req, res) => {
@@ -43,7 +43,7 @@ beforeEach(async () => {
     req.on("data", (chunk) => { body += chunk; });
     req.on("end", () => {
       seen.push({ method: req.method!, url: req.url!, authorization: req.headers.authorization, body,
-        ...(req.headers["x-omb-background"] ? { background: String(req.headers["x-omb-background"]) } : {}), ...(req.headers.range ? { range: String(req.headers.range) } : {}) });
+        ...(req.headers["x-omini-background"] ? { background: String(req.headers["x-omini-background"]) } : {}), ...(req.headers.range ? { range: String(req.headers.range) } : {}) });
       if (req.url?.startsWith("/api/events") && streamTo) return streamTo(res, req);
       answerWith(req, res, body);
     });
@@ -146,10 +146,10 @@ describe("the conversation of a My Cloud bot, through this computer's server", (
   });
 
   it("says a sleeping My Cloud, a sign-in it refused and a route it lacks as My Cloud's, never as this server's own", async () => {
-    answerWith = (_req, res) => void res.writeHead(503, { "content-type": "application/json", "x-omb-cloud-power": "asleep" }).end(JSON.stringify({ error: "asleep" }));
+    answerWith = (_req, res) => void res.writeHead(503, { "content-type": "application/json", "x-omini-cloud-power": "asleep" }).end(JSON.stringify({ error: "asleep" }));
     let answer = await ask("/api/bots/cloud:scout/messages", { method: "POST", body: "{}" });
     expect(answer.status).toBe(503);
-    expect(answer.headers.get("x-omb-cloud-power")).toBeNull();
+    expect(answer.headers.get("x-omini-cloud-power")).toBeNull();
     expect(await codeOf(answer)).toBe("place_asleep");
 
     answerWith = (_req, res) => void res.writeHead(401, { "content-type": "application/json" }).end(JSON.stringify({ error: "unauthorized" }));
@@ -239,11 +239,11 @@ describe("pieces", () => {
   });
 
   it("takes a session only as main sends it", () => {
-    expect(parsePlaceSession({ type: "openmausbot:place-session", place: "cloud", origin: "https://c.example", token: TOKEN })).toEqual({ origin: "https://c.example", token: TOKEN });
-    expect(parsePlaceSession({ type: "openmausbot:place-session", place: "cloud", token: null })).toBeNull();
-    expect(parsePlaceSession({ type: "openmausbot:place-session", place: "cloud", origin: "https://c.example/path", token: TOKEN })).toBeUndefined();
-    expect(parsePlaceSession({ type: "openmausbot:place-session", place: "cloud", origin: "file:///x", token: TOKEN })).toBeUndefined();
-    expect(parsePlaceSession({ type: "openmausbot:place-session", place: "cloud", origin: "https://c.example", token: "nope" })).toBeUndefined();
+    expect(parsePlaceSession({ type: "ominibot:place-session", place: "cloud", origin: "https://c.example", token: TOKEN })).toEqual({ origin: "https://c.example", token: TOKEN });
+    expect(parsePlaceSession({ type: "ominibot:place-session", place: "cloud", token: null })).toBeNull();
+    expect(parsePlaceSession({ type: "ominibot:place-session", place: "cloud", origin: "https://c.example/path", token: TOKEN })).toBeUndefined();
+    expect(parsePlaceSession({ type: "ominibot:place-session", place: "cloud", origin: "file:///x", token: TOKEN })).toBeUndefined();
+    expect(parsePlaceSession({ type: "ominibot:place-session", place: "cloud", origin: "https://c.example", token: "nope" })).toBeUndefined();
     expect(parsePlaceSession({ type: "other" })).toBeUndefined();
   });
 

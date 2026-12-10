@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer } from "../scripts/control-omini.ts";
 import { canonicalJson, parsePackageDocument } from "../shared/package-format.ts";
 
 const FIXTURES = join(import.meta.dirname, "..", "shared", "package-fixtures");
@@ -36,7 +36,7 @@ function entry(packageId: string, rel: ReturnType<typeof release>) {
 
 it("shows the organization's shelf, adds a team once, and keeps its stamps off the wire", async () => {
   const key = randomBytes(32).toString("hex");
-  const fixture = await launchVerificationServer({ ...process.env, OMB_TEST_ORG_LIBRARY_KEY: key });
+  const fixture = await launchVerificationServer({ ...process.env, OMINI_TEST_ORG_LIBRARY_KEY: key });
   console.log(JSON.stringify({ fixture: fixture.info }));
   const url = fixture.info.url;
   const call = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
@@ -56,12 +56,12 @@ it("shows the organization's shelf, adds a team once, and keeps its stamps off t
     const blobs = join(fixture.info.dataDir, "org-library", "blobs");
     mkdirSync(blobs, { recursive: true });
     for (const rel of [team, skills]) writeFileSync(join(blobs, `${rel.sha256}.json`), rel.bytes, { mode: 0o600 });
-    const catalog = JSON.stringify({ format: "openmaus.org-library", version: 1, libraryVersion: 1, organization: { id: ORG, name: "Customer Co" },
+    const catalog = JSON.stringify({ format: "omini.org-library", version: 1, libraryVersion: 1, organization: { id: ORG, name: "Customer Co" },
       packages: [entry(TEAM_ID, team), entry(LIBRARY_ID, skills)] });
     const relayed = await call("POST", "/api/testing/org-library", {
       library: { adminOrigin: "https://admin.example.com", organizationId: ORG, organizationName: "Customer Co", digest: sha(catalog), catalog },
     }, { "x-openmausbot-test-org-library": key });
-    expect(relayed).toEqual({ status: 200, body: { ok: true, report: { type: "openmausbot:managed-library-state", digest: sha(catalog), packages: [] } } });
+    expect(relayed).toEqual({ status: 200, body: { ok: true, report: { type: "ominibot:managed-library-state", digest: sha(catalog), packages: [] } } });
 
     const shelf = (await call("GET", "/api/org-library")).body;
     expect(shelf.organization).toEqual({ id: ORG, name: "Customer Co" });
@@ -108,7 +108,7 @@ it("shows the organization's shelf, adds a team once, and keeps its stamps off t
 
 it("brings an added team to a newer release, keeping what the person changed", async () => {
   const key = randomBytes(32).toString("hex");
-  const fixture = await launchVerificationServer({ ...process.env, OMB_TEST_ORG_LIBRARY_KEY: key });
+  const fixture = await launchVerificationServer({ ...process.env, OMINI_TEST_ORG_LIBRARY_KEY: key });
   const url = fixture.info.url;
   const call = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
     const response = await fetch(`${url}${path}`, {
@@ -120,7 +120,7 @@ it("brings an added team to a newer release, keeping what the person changed", a
   const offer = async (rel: ReturnType<typeof release>, libraryVersion: number) => {
     mkdirSync(blobs, { recursive: true });
     writeFileSync(join(blobs, `${rel.sha256}.json`), rel.bytes, { mode: 0o600 });
-    const catalog = JSON.stringify({ format: "openmaus.org-library", version: 1, libraryVersion, organization: { id: ORG, name: "Customer Co" }, packages: [entry(TEAM_ID, rel)] });
+    const catalog = JSON.stringify({ format: "omini.org-library", version: 1, libraryVersion, organization: { id: ORG, name: "Customer Co" }, packages: [entry(TEAM_ID, rel)] });
     const relayed = await call("POST", "/api/testing/org-library", {
       library: { adminOrigin: "https://admin.example.com", organizationId: ORG, organizationName: "Customer Co", digest: sha(catalog), catalog },
     }, { "x-openmausbot-test-org-library": key });

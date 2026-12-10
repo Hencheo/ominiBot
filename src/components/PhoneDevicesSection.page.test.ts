@@ -143,7 +143,7 @@ describe("Add a phone's steps", () => {
     expect(input("wifi")).toContain('checked=""');
     expect(input("relay"), "signed out: Anywhere can't be picked yet, and says why").toContain('disabled=""');
     expect(input("relay")).not.toContain('checked=""');
-    expect(html).toContain("Needs a free MausBot sign-in.");
+    expect(html).toContain("Needs a free OminiBot sign-in.");
     expect(html).not.toContain('type="radio"');
     expect(html).toContain(">Turn on and show code<");
     expect(html).toContain("You can turn these off any time in Devices.");
@@ -161,7 +161,7 @@ describe("route words", () => {
     expect(routeStateText(off, 0)).toBe("Off");
     expect(routeStateText({ on: true, since: NOV_7 }, 0)).toBe("On · waiting for a paired device");
     expect(reachLine({ routes: routes() })).toBe("No way in is on yet.");
-    expect(reachLine({ routes: routes({ tailscale: true, relay: true }) })).toBe("Reaches this computer on your private network and anywhere through MausBot.");
+    expect(reachLine({ routes: routes({ tailscale: true, relay: true }) })).toBe("Reaches this computer on your private network and anywhere through OminiBot.");
     expect(reachLine({ routes: routes({ wifi: true }) })).toBe("Reaches this computer on the same Wi-Fi.");
   });
 });
@@ -169,7 +169,7 @@ describe("route words", () => {
 describe("open pairing codes", () => {
   it("lists a code still open, until when it works, with Revoke", () => {
     const expiresAt = new Date(2026, 10, 7, 11, 14).getTime();
-    const html = renderToStaticMarkup(createElement(OpenCodeRow, { c: c(), state: state({ pairing: { code: "123456", token: "omb_pair_x", expiresAt } }) }));
+    const html = renderToStaticMarkup(createElement(OpenCodeRow, { c: c(), state: state({ pairing: { code: "123456", token: "omini_pair_x", expiresAt } }) }));
     expect(html).toMatch(/Pairing code open · works until 11:14/);
     expect(html).toContain(">Revoke<");
     expect(html).not.toContain("123456");

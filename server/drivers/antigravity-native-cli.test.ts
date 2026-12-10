@@ -28,7 +28,7 @@ import { createEngineUpdater } from "../engine-updates.ts";
 import { AntigravityDriver } from "./antigravity.ts";
 
 // The opt-in, before any module reads it: this file tests the native CLI switched on.
-vi.hoisted(() => { process.env.OMB_ANTIGRAVITY_NATIVE_CLI = "1"; });
+vi.hoisted(() => { process.env.OMINI_ANTIGRAVITY_NATIVE_CLI = "1"; });
 
 const FAKE_ACP = join(dirname(fileURLToPath(import.meta.url)), "..", "testing", "fake-acp-cli.ts");
 const WINDOWS = process.platform === "win32";
@@ -38,7 +38,7 @@ const scratch: string[] = [];
 const instances: ProviderInstance[] = [];
 
 function folder(): string {
-  const directory = mkdtempSync(join(tmpdir(), "omb-antigravity-cli-"));
+  const directory = mkdtempSync(join(tmpdir(), "omini-antigravity-cli-"));
   scratch.push(directory);
   return directory;
 }
@@ -439,7 +439,7 @@ describe.skipIf(WINDOWS)("a native CLI set as the engine's own path", () => {
     const directory = folder(), seen = join(directory, "env"), program = join(directory, "antigravity");
     writeFileSync(program, `#!/bin/sh\n/usr/bin/env > ${JSON.stringify(seen)}\necho 1.5.7\n`);
     chmodSync(program, 0o755);
-    await expect(resolveAntigravityRuntime(program, { PATH: "/usr/bin:/bin", ANTHROPIC_API_KEY: "provider-key", OMB_CLOUD_TOKEN: "control-plane", anthropic_api_key: "lower-provider", xai_api_key: "lower-workspace", KEEP_ME: "kept" }, folder()))
+    await expect(resolveAntigravityRuntime(program, { PATH: "/usr/bin:/bin", ANTHROPIC_API_KEY: "provider-key", OMINI_CLOUD_TOKEN: "control-plane", anthropic_api_key: "lower-provider", xai_api_key: "lower-workspace", KEEP_ME: "kept" }, folder()))
       .resolves.toMatchObject({ harnessPath: null, version: "1.5.7" });
     const env = readFileSync(seen, "utf8");
     expect(env).toContain("KEEP_ME=kept");
@@ -482,21 +482,21 @@ describe.skipIf(WINDOWS)("a native CLI set as the engine's own path", () => {
     expect(launch.argv.slice(0, 2)).toEqual(["acp", "--gemini-dir"]);
     expect(launch.argv.slice(3)).toEqual(["--app-data-dir", "antigravity-acp"]);
     expect(launch.env.ANTIGRAVITY_HARNESS_PATH).toBeUndefined();
-    expect(JSON.parse(readFileSync(`${fake.dump}.initialize.json`, "utf8")).clientInfo).toEqual({ name: "openmausbot", version: "0.0.0" });
+    expect(JSON.parse(readFileSync(`${fake.dump}.initialize.json`, "utf8")).clientInfo).toEqual({ name: "ominibot", version: "0.0.0" });
   }, 90_000);
 
   it.each([
     { name: "Antigravity ACP Server", own: "url" },
     { name: "antigravity-acp", own: "stdio" },
     { name: "Google Antigravity", own: "stdio" },
-  ])("gives the native CLI OpenMausBot's own servers by URL in session/new, where its ~5 s MCP preload cannot miss them ($name: $own)", async ({ name, own }) => {
+  ])("gives the native CLI OminiBot's own servers by URL in session/new, where its ~5 s MCP preload cannot miss them ($name: $own)", async ({ name, own }) => {
     const fake = cli();
     const instance = await create(`antigravity-cli-mcp-${own}-${name.length}`, fake.executable, { FAKE_ACP_MODES: "default,plan", FAKE_ACP_DUMP: fake.dump, FAKE_ACP_AGENT_NAME: name });
     const recorder = recordEvents(instance.adapter);
     const harness = "http://127.0.0.1:8799";
-    const agents = { command: process.execPath, args: ["/app/dist-server/agents-proxy.js"], env: { OMB_HARNESS_URL: harness, OMB_COMMS_TOKEN: "synthetic-comms", OMB_BOT_ID: "b1", OMB_THREAD_ID: "t1" } };
-    const browser = { command: process.execPath, args: ["/app/dist-server/harness-mcp-proxy.js", "browser"], env: { OMB_HARNESS_URL: harness, OMB_MCP_TOKEN_BROWSER: "synthetic-browser-capability" } };
-    const composio = { command: process.execPath, args: ["/app/dist-server/connector-proxy.js"], env: { OMB_CONNECTOR_UPSTREAM_URL: "https://connectors.invalid/mcp" } };
+    const agents = { command: process.execPath, args: ["/app/dist-server/agents-proxy.js"], env: { OMINI_HARNESS_URL: harness, OMINI_COMMS_TOKEN: "synthetic-comms", OMINI_BOT_ID: "b1", OMINI_THREAD_ID: "t1" } };
+    const browser = { command: process.execPath, args: ["/app/dist-server/harness-mcp-proxy.js", "browser"], env: { OMINI_HARNESS_URL: harness, OMINI_MCP_TOKEN_BROWSER: "synthetic-browser-capability" } };
+    const composio = { command: process.execPath, args: ["/app/dist-server/connector-proxy.js"], env: { OMINI_CONNECTOR_UPSTREAM_URL: "https://connectors.invalid/mcp" } };
     const notes = { command: process.execPath, args: ["/tmp/notes-mcp.js"], env: {} };
     const { turnId } = await instance.adapter.sendTurn({ threadId: `cli-mcp-${own}-${name.length}`, text: "hello", cwd: fake.directory, integrations: { agents, composio, browser, custom: { notes } } });
     expect(await recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId)).toMatchObject({ ok: true });
@@ -508,7 +508,7 @@ describe.skipIf(WINDOWS)("a native CLI set as the engine's own path", () => {
       expect(byName.agents).toMatchObject({ type: "http", url: `${harness}/api/internal/mcp-http/agents` });
       // With its share of the CLI's session-wide tool budget.
       expect(byName.browser).toEqual({ type: "http", name: "browser", url: `${harness}/api/internal/mcp-http/browser`,
-        headers: [{ name: "authorization", value: "Bearer synthetic-browser-capability" }, { name: "x-omb-tool-share", value: expect.stringMatching(/^listShare:\d+$/) }] });
+        headers: [{ name: "authorization", value: "Bearer synthetic-browser-capability" }, { name: "x-omini-tool-share", value: expect.stringMatching(/^listShare:\d+$/) }] });
     } else {
       expect(byName.agents).toMatchObject({ command: process.execPath, args: agents.args });
       expect(byName.browser).toMatchObject({ command: process.execPath, args: browser.args });
@@ -517,7 +517,7 @@ describe.skipIf(WINDOWS)("a native CLI set as the engine's own path", () => {
     expect(byName.composio).toMatchObject({ command: process.execPath, args: composio.args });
     expect(byName.notes!.command).toBe(process.execPath);
     expect(byName.notes!.args![0]).toContain("mcp-gate");
-    const upstream = JSON.parse(byName.notes!.env!.find((entry) => entry.name === "OMB_GATE_UPSTREAM")!.value) as { command: string; args: string[]; env: Record<string, string> };
+    const upstream = JSON.parse(byName.notes!.env!.find((entry) => entry.name === "OMINI_GATE_UPSTREAM")!.value) as { command: string; args: string[]; env: Record<string, string> };
     expect(upstream).toEqual({ command: process.execPath, args: notes.args, env: {} });
   }, 90_000);
 

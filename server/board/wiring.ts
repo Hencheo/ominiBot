@@ -40,7 +40,7 @@ export interface TeamBoardDeps {
   askPerson(botId: string, threadId: string, to: { name?: string; key?: string }, question: string, title: string): { status: number; text: string; person?: string; name?: string };
   /** A card in this thread waits on a person (person-waits.ts), which owns the thread's waiting state while it does. */
   cardWaiting(threadId: string): boolean;
-  /** Multiplies the dispatcher's waits and a later's minute; only tests set it (OMB_BOARD_TIME_SCALE, up to 1,000). */
+  /** Multiplies the dispatcher's waits and a later's minute; only tests set it (OMINI_BOARD_TIME_SCALE, up to 1,000). */
   timeScale?: number;
 }
 

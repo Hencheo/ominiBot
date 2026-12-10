@@ -34,7 +34,7 @@ describe("Add a Cloud without the desktop's own sign-in", () => {
     expect(open).toHaveBeenCalledExactlyOnceWith("https://cloud.openmausbot.com/pro/buy?src=app_onboarding", "_blank", "noopener,noreferrer");
     expect(track).toHaveBeenCalledExactlyOnceWith("cloud_checkout_opened", { plan: "pro", source: "app_onboarding", via: "web" });
     const openExternal = vi.fn(async () => {});
-    vi.stubGlobal("window", { open, ogb: { openExternal, remoteClient: { active: true } } });
+    vi.stubGlobal("window", { open, omini: { openExternal, remoteClient: { active: true } } });
     openCloudOnWeb({ source: "app_card" }, { cloudHome: true });
     expect(openExternal).toHaveBeenCalledExactlyOnceWith("https://cloud.openmausbot.com/cloud?src=app_card");
     expect(open).toHaveBeenCalledTimes(1);
@@ -45,9 +45,9 @@ describe("Add a Cloud without the desktop's own sign-in", () => {
     const cloudAccount = { state: vi.fn() };
     vi.stubGlobal("window", {});
     expect(cloudAccountBridge()).toBeUndefined();
-    vi.stubGlobal("window", { ogb: { cloudAccount, remoteClient: { active: true } } });
+    vi.stubGlobal("window", { omini: { cloudAccount, remoteClient: { active: true } } });
     expect(cloudAccountBridge()).toBeUndefined();
-    vi.stubGlobal("window", { ogb: { cloudAccount, remoteClient: { active: false } } });
+    vi.stubGlobal("window", { omini: { cloudAccount, remoteClient: { active: false } } });
     expect(cloudAccountBridge()).toBe(cloudAccount);
   });
 });

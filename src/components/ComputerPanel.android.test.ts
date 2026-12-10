@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AndroidDeviceStatus, AndroidUsbDevice } from "@/types/ogb";
+import type { AndroidDeviceStatus, AndroidUsbDevice } from "@/types/omini";
 import type { AppState, Bot, InstanceInfo } from "@/state/store";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -107,7 +107,7 @@ const selectedTab = () => [...document.querySelectorAll<HTMLButtonElement>('[dat
 function hosts(serverPhones: AndroidDeviceStatus, desktopPhones: AndroidDeviceStatus = { available: true, devices: [] }) {
   const bridge = { status: vi.fn(async () => desktopPhones), frame: async () => ({ serial: "", dataUrl: "" }), input: async () => {} };
   const fetch = vi.fn(async (_path: string) => new Response(JSON.stringify(serverPhones), { headers: { "content-type": "application/json" } }));
-  vi.stubGlobal("ogb", { androidDevice: bridge });
+  vi.stubGlobal("omini", { androidDevice: bridge });
   vi.stubGlobal("fetch", fetch);
   return { bridge, asked: () => fetch.mock.calls.map(([path]) => path) };
 }
@@ -116,7 +116,7 @@ function hosts(serverPhones: AndroidDeviceStatus, desktopPhones: AndroidDeviceSt
 const pendingCheck = () => new Promise<AndroidDeviceStatus>(() => {});
 /** Points the native bridge at an answer and re-renders, restarting the poll. */
 async function check(bot: Bot, status: () => Promise<AndroidDeviceStatus>) {
-  vi.stubGlobal("ogb", {
+  vi.stubGlobal("omini", {
     androidDevice: {
       status,
       frame: async () => ({ serial: "", dataUrl: "" }),
@@ -184,7 +184,7 @@ describe("Computer panel Android tab", () => {
   it("keeps the view a focus effect persisted when the check finishes in the same commit", async () => {
     panelViewStore.current = "android";
     let resolveScan: (status: AndroidDeviceStatus) => void = () => {};
-    vi.stubGlobal("ogb", {
+    vi.stubGlobal("omini", {
       androidDevice: {
         status: () => new Promise<AndroidDeviceStatus>((resolve) => { resolveScan = resolve; }),
         frame: async () => ({ serial: "", dataUrl: "" }),

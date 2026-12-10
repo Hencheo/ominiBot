@@ -106,15 +106,15 @@ describe("a person's hold on the shared Local VM", () => {
     const text = `Work on the desktop ${randomUUID()}`;
     await ok("POST", `/api/bots/${botId}/messages`, { text, threadId });
     const servers = (await dumpFor(text)).mcpConfig.mcpServers;
-    return { computer: servers.computer, comms: servers.agents.env.OMB_COMMS_TOKEN as string };
+    return { computer: servers.computer, comms: servers.agents.env.OMINI_COMMS_TOKEN as string };
   };
   const finishTurns = async (...turns: Array<[string, string]>) => {
     writeFileSync(finishFile, "finish");
     for (const [botId, threadId] of turns) await until(() => busy(botId, threadId), value => !value);
     rmSync(finishFile, { force: true });
   };
-  const gate = async (computer: any) => (await fetch(computer.env.OMB_CONTROL_URL, {
-    headers: { authorization: `Bearer ${computer.env.OMB_CONTROL_TOKEN}` },
+  const gate = async (computer: any) => (await fetch(computer.env.OMINI_CONTROL_URL, {
+    headers: { authorization: `Bearer ${computer.env.OMINI_CONTROL_TOKEN}` },
   })).json() as Promise<any>;
   const askSignIn = async (comms: string, site: string) => {
     const response = await fetch(`${base}/api/internal/request-sign-in`, {
@@ -128,7 +128,7 @@ describe("a person's hold on the shared Local VM", () => {
     sse.frames.slice(since).filter(frame => frame.kind === "computer-control" && frame.botId === botId);
 
   beforeAll(async () => {
-    home = mkdtempSync(join(tmpdir(), "omb-phone-shared-vm-"));
+    home = mkdtempSync(join(tmpdir(), "omini-phone-shared-vm-"));
     stateFile = join(home, "vm.json");
     dumpFile = join(home, "dump.json");
     finishFile = join(home, "finish");
@@ -177,13 +177,13 @@ describe("a person's hold on the shared Local VM", () => {
         join(ROOT, "server/index.ts")], {
         cwd: ROOT, env: {
           PATH: dirname(process.execPath), ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-          HOME: home, USERPROFILE: home, OMB_DATA_DIR: data,
+          HOME: home, USERPROFILE: home, OMINI_DATA_DIR: data,
           APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"),
           TEMP: home, TMP: home, TMPDIR: home,
-          OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1), OMB_STATIC_DIR: ui, OMB_TEST_VM_STATE: stateFile,
-          OMB_BOAT_API: `http://127.0.0.1:${(boatServer.address() as { port: number }).port}`,
-          OMB_COMPUTER_CALL_WAIT_MS: String(CALL_WAIT_MS), OMB_TEST_LEASE_GRACE_MS: String(GRACE_MS),
-          OMB_TEST_VIEWER_RECHECK_MS: String(RECHECK_MS),
+          OMINI_PORT: String(port), OMINI_WEBHOOK_PORT: String(port + 1), OMINI_STATIC_DIR: ui, OMINI_TEST_VM_STATE: stateFile,
+          OMINI_BOAT_API: `http://127.0.0.1:${(boatServer.address() as { port: number }).port}`,
+          OMINI_COMPUTER_CALL_WAIT_MS: String(CALL_WAIT_MS), OMINI_TEST_LEASE_GRACE_MS: String(GRACE_MS),
+          OMINI_TEST_VIEWER_RECHECK_MS: String(RECHECK_MS),
         }, stdio: ["ignore", "pipe", "pipe"],
       });
       child.stdout!.on("data", chunk => { output += chunk; });
@@ -473,7 +473,7 @@ describe("a person's hold on the shared Local VM", () => {
     const threadId = where === "a room thread" ? (await ok("POST", `/api/groups/${group.id}/tasks`, {})).task.threadId : undefined;
     const text = `Work on the desktop ${randomUUID()}`;
     await ok("POST", `/api/groups/${group.id}/messages`, { text, ...(threadId ? { threadId } : {}) });
-    await askSignIn((await dumpFor(text)).mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN, "a.example");
+    await askSignIn((await dumpFor(text)).mcpConfig.mcpServers.agents.env.OMINI_COMMS_TOKEN, "a.example");
     writeFileSync(finishFile, "finish");
     expect((await control(api, witness)).body.helpReason).toBeTruthy();
     if (threadId) await until(() => api("POST", `/api/groups/${group.id}/tasks/${group.threadId}`, {}), response => response.status === 200);
@@ -489,7 +489,7 @@ describe("a person's hold on the shared Local VM", () => {
     const threadId: string = how === "the room" ? group.threadId : (await ok("POST", `/api/groups/${group.id}/tasks`, {})).task.threadId;
     const text = `Work on the desktop ${randomUUID()}`;
     await ok("POST", `/api/groups/${group.id}/messages`, { text, ...(how === "the room" ? {} : { threadId }) });
-    await askSignIn((await dumpFor(text)).mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN, "a.example");
+    await askSignIn((await dumpFor(text)).mcpConfig.mcpServers.agents.env.OMINI_COMMS_TOKEN, "a.example");
     writeFileSync(finishFile, "finish");
     expect((await control(api, witness)).body.helpReason).toBeTruthy();
     const since = sse.frames.length;
@@ -583,13 +583,13 @@ describe("a person's hold on the shared Local VM", () => {
   it("a thread-less take of an Auto bot keeps its Boat in use and pauses its conversation on the cloud too", async () => {
     const a = await newBot("Ada");
     const scope = createHash("sha256").update(readFileSync(join(home, "data", "environment-id"), "utf8").trim()).digest("hex").slice(0, 12);
-    const name = `ogb-${scope}-${a.id.slice(0, 8).replace(/[^a-z0-9]/g, "")}-${createHash("sha256").update(a.id).digest("hex").slice(0, 6)}`;
+    const name = `omini-${scope}-${a.id.slice(0, 8).replace(/[^a-z0-9]/g, "")}-${createHash("sha256").update(a.id).digest("hex").slice(0, 6)}`;
     boatRow = { id: "bx_abcdefgh", name, state: "idle" };
     try {
       const onCloud = await newTask(a.id, "cloud");
       const { computer } = await startTurn(a.id, onCloud);
       // A Boat's tools reach the gate through the harness proxy, with the turn's computer capability.
-      const boatGate = () => gate({ env: { OMB_CONTROL_URL: `${base}/api/internal/computer-control?botId=${a.id}`, OMB_CONTROL_TOKEN: computer.env.OMB_MCP_TOKEN_COMPUTER } });
+      const boatGate = () => gate({ env: { OMINI_CONTROL_URL: `${base}/api/internal/computer-control?botId=${a.id}`, OMINI_CONTROL_TOKEN: computer.env.OMINI_MCP_TOKEN_COMPUTER } });
       expect(await boatGate()).toEqual({ held: false, helpOpen: false });
       await control(api, a.id, { action: "take" });
       expect(await boatGate()).toMatchObject({ held: true, reason: "person" });
@@ -716,7 +716,7 @@ describe("a person's hold on the shared Local VM", () => {
     const a = await newBot("Books", { computer: "cloud" });
     await newTask(a.id, "vm");
     const scope = createHash("sha256").update(readFileSync(join(home, "data", "environment-id"), "utf8").trim()).digest("hex").slice(0, 12);
-    const name = `ogb-${scope}-${a.id.slice(0, 8).replace(/[^a-z0-9]/g, "")}-${createHash("sha256").update(a.id).digest("hex").slice(0, 6)}`;
+    const name = `omini-${scope}-${a.id.slice(0, 8).replace(/[^a-z0-9]/g, "")}-${createHash("sha256").update(a.id).digest("hex").slice(0, 6)}`;
     boatRow = { id: "bx_keptbxat", name, state: "idle" };
     try {
       holdBoatList = new Promise(resolve => { releaseBoat = resolve; });
@@ -740,11 +740,11 @@ describe("a person's hold on the shared Local VM", () => {
     const books = await newBot("Books", { computer: "cloud" });
     await newTask(books.id, "vm");
     const scope = createHash("sha256").update(readFileSync(join(home, "data", "environment-id"), "utf8").trim()).digest("hex").slice(0, 12);
-    const name = `ogb-${scope}-${books.id.slice(0, 8).replace(/[^a-z0-9]/g, "")}-${createHash("sha256").update(books.id).digest("hex").slice(0, 6)}`;
+    const name = `omini-${scope}-${books.id.slice(0, 8).replace(/[^a-z0-9]/g, "")}-${createHash("sha256").update(books.id).digest("hex").slice(0, 6)}`;
     boatRow = { id: "bx_bkwtqrsz", name, state: "idle" };
     try {
       const { computer } = await startTurn(books.id, books.threadId);
-      const boatGate = () => gate({ env: { OMB_CONTROL_URL: `${base}/api/internal/computer-control?botId=${books.id}`, OMB_CONTROL_TOKEN: computer.env.OMB_MCP_TOKEN_COMPUTER } });
+      const boatGate = () => gate({ env: { OMINI_CONTROL_URL: `${base}/api/internal/computer-control?botId=${books.id}`, OMINI_CONTROL_TOKEN: computer.env.OMINI_MCP_TOKEN_COMPUTER } });
       await control(api, witness, { action: "take" });
       expect((await ok("GET", "/api/bots?messages=0")).computerControl[books.id]).toMatchObject({ held: true });
       expect(await boatGate()).toEqual({ held: false, helpOpen: false });
@@ -836,7 +836,7 @@ describe("a person's hold on the shared Local VM", () => {
   it("the Team map does not capture a bot's Boat while its hold sits on the shared desktop", async () => {
     const a = await newBot("Ada");
     const scope = createHash("sha256").update(readFileSync(join(home, "data", "environment-id"), "utf8").trim()).digest("hex").slice(0, 12);
-    const name = `ogb-${scope}-${a.id.slice(0, 8).replace(/[^a-z0-9]/g, "")}-${createHash("sha256").update(a.id).digest("hex").slice(0, 6)}`;
+    const name = `omini-${scope}-${a.id.slice(0, 8).replace(/[^a-z0-9]/g, "")}-${createHash("sha256").update(a.id).digest("hex").slice(0, 6)}`;
     boatRow = { id: "bx_mapframe", name, state: "idle" };
     const captures = () => boatCalls.filter(entry => entry === "POST /sandboxes/bx_mapframe/commands").length;
     try {

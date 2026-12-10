@@ -12,7 +12,7 @@ const own = (id: string, over: Partial<Bot> = {}): Bot => ({ id, name: id, threa
   notifications: true, messages: [], modelSelection: { instanceId: "here", model: "m" }, ...over });
 
 beforeEach(() => setLocale("en"));
-afterEach(() => { resetPlaceRowsForTest(); resetPlacesTogetherForTest(); vi.unstubAllGlobals(); delete (window as { ogb?: unknown }).ogb; });
+afterEach(() => { resetPlaceRowsForTest(); resetPlacesTogetherForTest(); vi.unstubAllGlobals(); delete (window as { omini?: unknown }).omini; });
 
 describe("a row of the other place as a bot of the one list", () => {
   it("is keyed by its place and its id, so the same id in two places is two bots", () => {
@@ -83,7 +83,7 @@ describe("a row of the other place as a bot of the one list", () => {
 describe("what a row of the other place does", () => {
   it("choosing it opens its bot where it lives, by its own id there, once per click; nothing else is sent anywhere", async () => {
     const open = vi.fn(async () => true);
-    window.ogb = { placesTogether: { open } } as never;
+    window.omini = { placesTogether: { open } } as never;
     const bot = placedBot(row("cloud", "scout"), "ready");
     const send = otherPlaceDispatch(bot);
     expect(otherPlaceDispatch(bot)).toBe(send);
@@ -131,7 +131,7 @@ describe("a steady list", () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     let changed = () => {};
     let said: PlacesTogetherState = { v: 1, available: true, on: true, here: "computer", other: { home: "cloud", state: "ready", bots: [row("cloud", "scout"), row("cloud", "nova")] } };
-    window.ogb = { placesTogether: { state: async () => said, onChanged: (callback: () => void) => { changed = callback; return () => {}; } } } as never;
+    window.omini = { placesTogether: { state: async () => said, onChanged: (callback: () => void) => { changed = callback; return () => {}; } } } as never;
     const seen: Array<readonly Bot[]> = [];
     const Probe = () => { seen.push(useOtherPlaceBots("")); return null; };
     const host = document.createElement("div"), root = createRoot(host);
@@ -156,7 +156,7 @@ describe("a steady list", () => {
     let changed = () => {};
     const answer = (bots: PlaceBotRow[]): PlacesTogetherState => ({ v: 1, available: true, on: true, here: "computer", other: { home: "cloud", state: "ready", bots } });
     let said = answer([row("cloud", "scout"), row("cloud", "nova")]);
-    window.ogb = { placesTogether: { state: async () => ({ ...said, other: { ...said.other!, bots: said.other!.bots.map((bot) => ({ ...bot })) } }), onChanged: (callback: () => void) => { changed = callback; return () => {}; } } } as never;
+    window.omini = { placesTogether: { state: async () => ({ ...said, other: { ...said.other!, bots: said.other!.bots.map((bot) => ({ ...bot })) } }), onChanged: (callback: () => void) => { changed = callback; return () => {}; } } } as never;
     const seen: Array<readonly Bot[]> = [];
     const Probe = () => { seen.push(useOtherPlaceBots("")); return null; };
     const host = document.createElement("div"), root = createRoot(host);

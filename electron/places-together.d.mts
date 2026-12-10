@@ -68,7 +68,7 @@ export interface ArrangedBot {
   after: string | null;
 }
 
-/** `window.ogb.placesTogether`: this computer's page and My Cloud's own page. */
+/** `window.omini.placesTogether`: this computer's page and My Cloud's own page. */
 export interface PlacesTogetherBridge {
   state(): Promise<PlacesTogetherState>;
   /** Turning it on is this computer's page's alone; main refuses it from My Cloud's page. */

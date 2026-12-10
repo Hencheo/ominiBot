@@ -21,7 +21,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   setLocale("en");
   asks.mockClear();
-  Object.assign(window, { ogb: { home: { operation: asks } } });
+  Object.assign(window, { omini: { home: { operation: asks } } });
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -29,7 +29,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root?.unmount());
   root = null; host.remove(); endCloudWork();
-  delete (window as { ogb?: unknown }).ogb;
+  delete (window as { omini?: unknown }).omini;
   vi.useRealTimers();
 });
 

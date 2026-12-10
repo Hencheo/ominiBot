@@ -39,7 +39,7 @@ export function LinuxLocalControl() {
   const bundledDriver = local.driverSource === "bundled";
 
   const run = async (action: "enable" | "disable" | "retry") => {
-    if (!window.ogb?.localControl) return;
+    if (!window.omini?.localControl) return;
     setPending(action);
     setError(null);
     try {
@@ -50,7 +50,7 @@ export function LinuxLocalControl() {
           return;
         }
       }
-      await window.ogb.localControl[action]();
+      await window.omini.localControl[action]();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason));
     } finally {

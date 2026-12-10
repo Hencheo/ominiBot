@@ -24,7 +24,7 @@ import {
 } from "./message-file.ts";
 
 const referencesAttachment = (text: string, requested: string) => messageAttachmentName(text, requested) !== null;
-const suite = mkdtempSync(join(tmpdir(), "omb-message-file-"));
+const suite = mkdtempSync(join(tmpdir(), "omini-message-file-"));
 const workspace = join(suite, "workspace");
 const outside = join(suite, "outside");
 
@@ -102,12 +102,12 @@ describe("message-linked files", () => {
     ))
       .toBe(false);
     expect(messageReferencesFile(
-      "[Open it](C:\\Users\\Maus\\report.md)",
-      "C:\\Users\\Maus\\report.md",
+      "[Open it](C:\\Users\\Omini\\report.md)",
+      "C:\\Users\\Omini\\report.md",
     )).toBe(true);
     expect(messageReferencesFile(
-      "[Open it](file:///C:/Users/Maus/release%20notes.md)",
-      "C:\\Users\\Maus\\release notes.md",
+      "[Open it](file:///C:/Users/Omini/release%20notes.md)",
+      "C:\\Users\\Omini\\release notes.md",
     )).toBe(true);
     expect(messageReferencesFile(
       "[Open it](file://server/share/phone%20report.md)",
@@ -125,19 +125,19 @@ describe("message-linked files", () => {
       .toBe(true);
 
     expect(messageReferencesFile(
-      "[Open it](C:/Users/Maus/drafts/../report.md)",
-      "C:\\Users\\Maus\\report.md",
+      "[Open it](C:/Users/Omini/drafts/../report.md)",
+      "C:\\Users\\Omini\\report.md",
     )).toBe(true);
-    expect(messageReferencesFile("[Open it](/C:/Users/Maus/report.md)", "C:/Users/Maus/report.md"))
+    expect(messageReferencesFile("[Open it](/C:/Users/Omini/report.md)", "C:/Users/Omini/report.md"))
       .toBe(false);
-    expect(messageReferencesFile("[Open it](C:/Users/Maus/report.md)", "c:/users/maus/report.md"))
+    expect(messageReferencesFile("[Open it](C:/Users/Omini/report.md)", "c:/users/omini/report.md"))
       .toBe(false);
   });
 
   it("normalizes encoded Windows and UNC targets before authorization", () => {
     expect(messageReferencesFile(
-      "[Open it](C:/Users/Maus/release%20notes.md?download=1#latest)",
-      "C:\\Users\\Maus\\release notes.md",
+      "[Open it](C:/Users/Omini/release%20notes.md?download=1#latest)",
+      "C:\\Users\\Omini\\release notes.md",
     )).toBe(true);
     expect(messageReferencesFile(
       "[Web link](//server/share/team%20notes.md?download=1#latest)",
@@ -149,21 +149,21 @@ describe("message-linked files", () => {
     )).toBe(true);
 
     expect(messageReferencesFile(
-      "[Open it](C:/Users/Maus/release%2520notes.md?download=1)",
-      "C:\\Users\\Maus\\release notes.md",
+      "[Open it](C:/Users/Omini/release%2520notes.md?download=1)",
+      "C:\\Users\\Omini\\release notes.md",
     )).toBe(false);
   });
 
-  it("keeps a Windows path's backslash before punctuation, as in \\.openmausbot", () => {
-    const report = "C:\\Users\\Maus\\.openmausbot\\workspaces\\bot\\_drafts\\report.md";
-    const chart = "C:\\Users\\Maus\\.openmausbot\\workspaces\\bot\\chart.png";
-    const notes = "C:\\Users\\Maus\\.openmausbot\\release notes.md";
+  it("keeps a Windows path's backslash before punctuation, as in \\.ominibot", () => {
+    const report = "C:\\Users\\Omini\\.ominibot\\workspaces\\bot\\_drafts\\report.md";
+    const chart = "C:\\Users\\Omini\\.ominibot\\workspaces\\bot\\chart.png";
+    const notes = "C:\\Users\\Omini\\.ominibot\\release notes.md";
     const markdown = `[Report](${report})\n\n![Chart](${chart})\n\n[Notes][notes]\n\n[notes]: <${notes}>`;
 
     expect(messageReferencesFile(markdown, report)).toBe(true);
     expect(messageReferencesFile(markdown, notes)).toBe(true);
     expect(messageImageTargetAt(markdown, markdown.indexOf("![Chart]"))).toBe(chart);
-    expect(messageReferencesFile(markdown, "C:\\Users\\Maus.openmausbot\\workspaces\\bot_drafts\\report.md")).toBe(false);
+    expect(messageReferencesFile(markdown, "C:\\Users\\Omini.ominibot\\workspaces\\bot_drafts\\report.md")).toBe(false);
   });
 
   it("resolves only definitions used by rendered reference links", () => {
@@ -292,10 +292,10 @@ describe("message-linked files", () => {
   it("normalizes an encoded Windows path before opening it", async () => {
     const path = process.platform === "win32"
       ? join(workspace, "release notes.md")
-      : join(workspace, "C:\\Users\\Maus\\release notes.md");
+      : join(workspace, "C:\\Users\\Omini\\release notes.md");
     const href = process.platform === "win32"
       ? `${path.replace("release notes.md", "release%20notes.md")}?download=1#latest`
-      : "C:\\Users\\Maus\\release%20notes.md?download=1#latest";
+      : "C:\\Users\\Omini\\release%20notes.md?download=1#latest";
     writeFileSync(path, "windows path bytes");
 
     const opened = await openMessageFile(href, [workspace]);
@@ -503,8 +503,8 @@ describe("message-linked files", () => {
   });
 
   it("opens one explicit outside-workspace regular file for an owner while refusing folders, app data, secrets, and relative links", async () => {
-    const outside = mkdtempSync(join(tmpdir(), "omb-outside-single-"));
-    const appData = mkdtempSync(join(tmpdir(), "omb-appdata-refuse-"));
+    const outside = mkdtempSync(join(tmpdir(), "omini-outside-single-"));
+    const appData = mkdtempSync(join(tmpdir(), "omini-appdata-refuse-"));
     try {
       const note = join(outside, "shared-notes.md");
       writeFileSync(note, "# shared outside note\n");
@@ -512,7 +512,7 @@ describe("message-linked files", () => {
       mkdirSync(folder, { recursive: true });
       const appFile = join(appData, "store.json");
       writeFileSync(appFile, "{}");
-      const secretDir = join(outside, ".openmausbot-secrets");
+      const secretDir = join(outside, ".ominibot-secrets");
       mkdirSync(secretDir, { recursive: true });
       const secretFile = join(secretDir, "token.txt");
       writeFileSync(secretFile, "secret");
@@ -544,7 +544,7 @@ describe("message-linked files", () => {
   });
 
   it("refuses hidden paths, key-like names and a link that resolves into a hidden folder, with the quiet outside answer", async () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-outside-guard-"));
+    const root = mkdtempSync(join(tmpdir(), "omini-outside-guard-"));
     try {
       const ssh = join(root, "home", ".ssh");
       mkdirSync(ssh, { recursive: true });

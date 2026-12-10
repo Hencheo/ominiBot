@@ -8,12 +8,12 @@ import type { SettingsPlace } from "./settings-context";
 
 const entry = SETTINGS_INDEX.find((row) => row.id === "always-on")!;
 const label = () => hitLabel({ entry, elsewhere: false, score: 0 }, { name: "This computer" } as SettingsPlace, true);
-afterEach(() => { delete (window as { ogb?: unknown }).ogb; });
+afterEach(() => { delete (window as { omini?: unknown }).omini; });
 
 it("says Mac on a Mac and computer elsewhere, as the row itself does", () => {
   setLocale("en");
-  (window as { ogb?: unknown }).ogb = { platform: "darwin" };
+  (window as { omini?: unknown }).omini = { platform: "darwin" };
   expect(label()).toBe("Use this Mac as an always-on home");
-  (window as { ogb?: unknown }).ogb = { platform: "win32" };
+  (window as { omini?: unknown }).omini = { platform: "win32" };
   expect(label()).toBe("Use this computer as an always-on home");
 });

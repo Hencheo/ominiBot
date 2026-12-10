@@ -1,4 +1,4 @@
-// The native Antigravity CLI's session budget over OpenMausBot's own tools. The golden pins the tool names and schemas,
+// The native Antigravity CLI's session budget over OminiBot's own tools. The golden pins the tool names and schemas,
 // descriptions left out, that a default Chief of Staff's session with agents, browser and data shows that CLI; the
 // budget itself is held by the tests, so rewording a description needs no new golden.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -33,10 +33,10 @@ const UPDATE = process.env.UPDATE_AGENTS_CATALOG_GOLDENS === "1";
 const CLI_DROP_FLOOR = 58_700;
 
 const HARNESS = "http://127.0.0.1:8799";
-const CHIEF = { OMB_CHIEF_OF_STAFF: "1", OMB_COMPUTER_SELECTION: "1" };
-const NON_CHIEF = { OMB_CHIEF_OF_STAFF: "0", OMB_COMPUTER_SELECTION: "1" };
-const FULLEST = { ...CHIEF, OMB_SKILL_AUTHORING_ENABLED: "1", OMB_SHARED_COMPUTERS_ENABLED: "1", OMB_VOICE_NOTES: "1", OMB_X_RESEARCH: "1",
-  OMB_RESEARCH: "1", OMB_TEAM_PEOPLE: "1", OMB_TEAM_BOARD: "1", OMB_IMAGE_GENERATION: "1", OMB_APP_HOSTING: "1" };
+const CHIEF = { OMINI_CHIEF_OF_STAFF: "1", OMINI_COMPUTER_SELECTION: "1" };
+const NON_CHIEF = { OMINI_CHIEF_OF_STAFF: "0", OMINI_COMPUTER_SELECTION: "1" };
+const FULLEST = { ...CHIEF, OMINI_SKILL_AUTHORING_ENABLED: "1", OMINI_SHARED_COMPUTERS_ENABLED: "1", OMINI_VOICE_NOTES: "1", OMINI_X_RESEARCH: "1",
+  OMINI_RESEARCH: "1", OMINI_TEAM_PEOPLE: "1", OMINI_TEAM_BOARD: "1", OMINI_IMAGE_GENERATION: "1", OMINI_APP_HOSTING: "1" };
 const agentsList = (env: Record<string, string>) => agentsToolList(env).listed as ListedTool[];
 const catalog = (tools: unknown) => tools as readonly ListedTool[];
 
@@ -48,9 +48,9 @@ function shown(lists: ReadonlyArray<readonly ListedTool[]>) {
 
 const pairs = (record: Record<string, string>) => Object.entries(record).map(([name, value]) => ({ name, value }));
 const agentsServer = (settings: Record<string, string>): AcpMcpServer => ({ name: "agents", command: process.execPath, args: [SPAWNED_PROXIES.agents],
-  env: pairs({ OMB_HARNESS_URL: HARNESS, OMB_COMMS_TOKEN: "comms", OMB_BOT_ID: "b1", OMB_THREAD_ID: "t1", ...settings }) });
+  env: pairs({ OMINI_HARNESS_URL: HARNESS, OMINI_COMMS_TOKEN: "comms", OMINI_BOT_ID: "b1", OMINI_THREAD_ID: "t1", ...settings }) });
 const harnessServer = (kind: string): AcpMcpServer => ({ name: kind, command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, kind],
-  env: pairs({ OMB_HARNESS_URL: HARNESS, [`OMB_MCP_TOKEN_${kind.toUpperCase()}`]: `${kind}-capability` }) });
+  env: pairs({ OMINI_HARNESS_URL: HARNESS, [`OMINI_MCP_TOKEN_${kind.toUpperCase()}`]: `${kind}-capability` }) });
 const notes: AcpMcpServer = { name: "notes", command: "npx", args: ["notes"], env: [] };
 const nativeCli = { agentInfo: { name: "Antigravity ACP Server" } };
 const oldRuntime = { agentInfo: { name: "antigravity-acp" } };
@@ -149,7 +149,7 @@ describe("sharing out a session's budget", () => {
     expect(over).toMatchObject({ fits: false, shares: [10_000] });
   });
 
-  it("sets OpenMausBot's own servers' shares in OMB_TOOL_SCHEMA_PROFILE, any earlier profile replaced, and leaves the person's servers alone", () => {
+  it("sets OminiBot's own servers' shares in OMINI_TOOL_SCHEMA_PROFILE, any earlier profile replaced, and leaves the person's servers alone", () => {
     const servers = [agentsServer({ ...CHIEF, [TOOL_SCHEMA_PROFILE_ENV]: "gemini" }), harnessServer("browser"), harnessServer("data"), notes];
     const shared = withSessionToolShares(servers, ANTIGRAVITY_CLI_TOOL_BUDGET);
     expect(shared[3]).toBe(notes);
@@ -183,14 +183,14 @@ describe("which sessions share a budget", () => {
     const sent = acpSessionMcpServers(servers, "advertised", nativeCli, takesUrls, antigravityCliToolBudget);
     const header = (server: AcpMcpServer, name: string) => ("headers" in server ? server.headers.find((entry) => entry.name === name)?.value : undefined);
     const agentsSettings = JSON.parse(Buffer.from(header(sent[0]!, AGENTS_ENV_HEADER)!, "base64url").toString("utf8")) as Record<string, string>;
-    // The person's server, not relayed by OpenMausBot, is counted at a reserve and sent as it is.
+    // The person's server, not relayed by OminiBot, is counted at a reserve and sent as it is.
     const expected = sessionToolShares([agentsList(CHIEF), catalog(BROWSER_TOOLS), catalog(DATA_TOOLS), UNKNOWN_LIST_RESERVE], ANTIGRAVITY_CLI_TOOL_BUDGET).shares;
     expect(toolListShare(agentsSettings[TOOL_SCHEMA_PROFILE_ENV])).toBe(expected[0]);
     expect([header(sent[1]!, TOOL_SHARE_HEADER), header(sent[2]!, TOOL_SHARE_HEADER)].map(toolListShare)).toEqual(expected.slice(1, 3));
     expect(sent[3]).toBe(notes);
   });
 
-  it("reaches each own server as a stdio proxy too, with OMB_OWN_MCP_HTTP=0", () => {
+  it("reaches each own server as a stdio proxy too, with OMINI_OWN_MCP_HTTP=0", () => {
     const sent = acpSessionMcpServers(servers, "stdio", nativeCli, takesUrls, antigravityCliToolBudget);
     expect(sent.slice(0, 3).map((server) => toolListShare(envOf(server)[TOOL_SCHEMA_PROFILE_ENV]))).toEqual(
       sessionToolShares([agentsList(CHIEF), catalog(BROWSER_TOOLS), catalog(DATA_TOOLS), UNKNOWN_LIST_RESERVE], ANTIGRAVITY_CLI_TOOL_BUDGET).shares.slice(0, 3));
@@ -203,9 +203,9 @@ describe("on Antigravity, beside the Gemini engines' schema profile", () => {
   const turn = {
     threadId: "t1", text: "x",
     integrations: {
-      agents: { command: process.execPath, args: [SPAWNED_PROXIES.agents], env: { OMB_HARNESS_URL: HARNESS, OMB_COMMS_TOKEN: "comms", OMB_BOT_ID: "b1", OMB_THREAD_ID: "t1", ...CHIEF } },
-      browser: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "browser"], env: { OMB_HARNESS_URL: HARNESS, OMB_MCP_TOKEN_BROWSER: "browser-capability" } },
-      data: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "data"], env: { OMB_HARNESS_URL: HARNESS, OMB_MCP_TOKEN_DATA: "data-capability" } },
+      agents: { command: process.execPath, args: [SPAWNED_PROXIES.agents], env: { OMINI_HARNESS_URL: HARNESS, OMINI_COMMS_TOKEN: "comms", OMINI_BOT_ID: "b1", OMINI_THREAD_ID: "t1", ...CHIEF } },
+      browser: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "browser"], env: { OMINI_HARNESS_URL: HARNESS, OMINI_MCP_TOKEN_BROWSER: "browser-capability" } },
+      data: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "data"], env: { OMINI_HARNESS_URL: HARNESS, OMINI_MCP_TOKEN_DATA: "data-capability" } },
       custom: { notes: { command: "npx", args: ["-y", "notes-mcp"], env: {} } },
     },
   } as SendTurnInput;
@@ -218,7 +218,7 @@ describe("on Antigravity, beside the Gemini engines' schema profile", () => {
     expect((built[3] as { args: string[] }).args[0]).toBe(SPAWNED_PROXIES.mcpGate);
   });
 
-  it("the native CLI: one trim of OpenMausBot's own servers, the session's shares in place of gemini, and the person's gate given the rest", () => {
+  it("the native CLI: one trim of OminiBot's own servers, the session's shares in place of gemini, and the person's gate given the rest", () => {
     const logged: string[] = [];
     const sent = acpSessionMcpServers(built, "advertised", nativeCli, () => true, antigravityCliToolBudget);
     // The gate has no record yet: it is set aside what the own lists leave at their shortest.
@@ -234,7 +234,7 @@ describe("on Antigravity, beside the Gemini engines' schema profile", () => {
     expect(gate[TOOL_SCHEMA_PROFILE_ENV]).toBe("gemini");
     expect({ ...sent[3]!, env: (sent[3] as { env: unknown[] }).env.slice(0, -2) }).toEqual(built[3]);
     // The agents endpoint under that share serves exactly the session's fit: gemini's own list budget does not run on top.
-    const env = { ...agentsSettings, OMB_HARNESS_URL: HARNESS, OMB_COMMS_TOKEN: "comms" };
+    const env = { ...agentsSettings, OMINI_HARNESS_URL: HARNESS, OMINI_COMMS_TOKEN: "comms" };
     const served = agentsToolList(env).listed as ListedTool[];
     expect(toolSchemaProfileFromEnv(env)).toBeUndefined();
     expect(fitToolListForBudget(served, toolSchemaProfileFromEnv(env), (line) => logged.push(line))).toEqual(served);
