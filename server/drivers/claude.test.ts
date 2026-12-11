@@ -1841,15 +1841,16 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(autoCompactWindow({ OMINI_CLAUDE_AUTOCOMPACT: "off" })).toBe(null);
   });
 
-  it("compacts at 1M by default only for the Claude Opus 5.5 (1M) pick", () => {
+  it("compacts at 1M by default only for a (1M) pick, Opus or Sonnet", () => {
     expect(autoCompactWindow({}, "claude-opus-5-5[1m]")).toBe("1000000");
     expect(autoCompactWindow({ OMINI_CLAUDE_AUTOCOMPACT: "nonsense" }, "claude-opus-5-5[1m]")).toBe("1000000");
     expect(autoCompactWindow({}, "claude-opus-5-5")).toBe("200000");
-    expect(autoCompactWindow({}, "claude-sonnet-4-6[1m]")).toBe("200000");
+    expect(autoCompactWindow({}, "claude-sonnet-4-6[1m]")).toBe("1000000");
     expect(autoCompactWindow({}, "claude/claude-opus-5-5[1m]")).toBe("1000000");
     expect(autoCompactWindow({}, "openrouter/anthropic/claude-opus-5-5[1m]")).toBe("1000000");
     expect(autoCompactWindow({}, "us.anthropic.claude-opus-5-5[1m]")).toBe("1000000");
-    expect(autoCompactWindow({}, "claude/claude-sonnet-5-5[1m]")).toBe("200000");
+    expect(autoCompactWindow({}, "claude/claude-sonnet-5-5[1m]")).toBe("1000000");
+    expect(autoCompactWindow({}, "claude-sonnet-5-5")).toBe("200000");
     expect(autoCompactWindow({}, "my-claude-opus-5-5[1m]")).toBe("200000");
     expect(autoCompactWindow({}, "omlx::claude-opus-5-5[1m]")).toBe("200000");
     expect(autoCompactWindow({}, null)).toBe("200000");
