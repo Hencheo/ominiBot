@@ -65,7 +65,8 @@ export function fishListeningReady(config: ConfigStatus | null | undefined): boo
   if (scribeChosen(config)) return true;
   if (deepseekHears(config)) return savedState(keyEntry("deepseek"), config).configured;
   if (savedState(keyEntry("fishAudio"), config).configured) return true;
-  return ownElevenLabsKey(config);
+  if (ownElevenLabsKey(config)) return true;
+  return savedState(keyEntry("groq"), config).configured;
 }
 
 /** The key this computer still needs before the server can hear it, if any. */

@@ -74,30 +74,47 @@ export async function createGeminiLiveSession(input: CreateGeminiSessionInput): 
   if (!key) throw new LiveSessionError("Add a Gemini API key in Settings → AI → Other services to use Live calls.", 409);
   const now = (input.now ?? Date.now)();
   const setup = geminiLiveSetup(input.endpoint.model, fishInstructions(input.bot, input.history, { cloudHome: input.cloudHome }), input.voice);
-  const expiresAt = new Date(now + CONNECT_WITHIN_MS).toISOString();
+  const post = (clock: number) => (input.fetchImpl ?? fetch)(`${input.endpoint.apiBase}/auth_tokens`, {
+    method: "POST",
+    headers: { "x-goog-api-key": key, "content-type": "application/json" },
+    redirect: "error",
+    body: JSON.stringify({
+      uses: 1,
+      expireTime: new Date(clock + CALL_AT_MOST_MS).toISOString(),
+      newSessionExpireTime: new Date(clock + CONNECT_WITHIN_MS).toISOString(),
+      bidiGenerateContentSetup: setup,
+      fieldMask: geminiFieldMask(setup),
+    }),
+    signal: AbortSignal.timeout(CREATE_TIMEOUT_MS),
+  });
+  let clock = now;
   let response: Response;
   try {
-    response = await (input.fetchImpl ?? fetch)(`${input.endpoint.apiBase}/auth_tokens`, {
-      method: "POST",
-      headers: { "x-goog-api-key": key, "content-type": "application/json" },
-      redirect: "error",
-      body: JSON.stringify({
-        uses: 1,
-        expireTime: new Date(now + CALL_AT_MOST_MS).toISOString(),
-        newSessionExpireTime: expiresAt,
-        bidiGenerateContentSetup: setup,
-        fieldMask: geminiFieldMask(setup),
-      }),
-      signal: AbortSignal.timeout(CREATE_TIMEOUT_MS),
-    });
+    response = await post(clock);
+    // A computer clock behind Google's makes the token's times already past ("new_session_expire_time must be in the
+    // future"): ask again on Google's own clock, read from its Date header.
+    const googleNow = response.status === 400 ? Date.parse(response.headers.get("date") ?? "") : Number.NaN;
+    if (Number.isFinite(googleNow) && googleNow > clock) {
+      const reason = await response.text().catch(() => "");
+      if (/expire_?time must be in the future/i.test(reason)) {
+        console.warn(`live call: this computer's clock is ${Math.round((googleNow - clock) / 1000)} s behind Gemini's; using Gemini's clock`);
+        clock = googleNow;
+        response = await post(clock);
+      } else {
+        response = new Response(reason, { status: response.status, headers: response.headers });
+      }
+    }
   } catch (error) {
     const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
     throw new LiveSessionError(timedOut ? "Gemini did not answer in time. Try the call again." : "Could not reach Gemini. Check the internet connection.", 502);
   }
   if (!response.ok) {
-    await response.body?.cancel().catch(() => undefined);
+    const reason = await response.text().catch(() => "");
+    const message = (() => { try { return String((JSON.parse(reason) as { error?: { message?: unknown } }).error?.message ?? ""); } catch { return ""; } })();
+    if (message) console.warn(`live call: Gemini answered ${response.status}: ${message.replace(/\s+/g, " ").slice(0, 300)}`);
     throw new LiveSessionError(geminiErrorMessage(response.status), response.status === 429 ? 429 : 502);
   }
+  const expiresAt = new Date(clock + CONNECT_WITHIN_MS).toISOString();
   const answer = await response.json().catch(() => null) as { name?: unknown } | null;
   if (typeof answer?.name !== "string" || !TOKEN.test(answer.name)) throw new LiveSessionError("Gemini returned an unexpected answer. Try the call again.", 502);
   const root = input.endpoint.apiBase.replace(/\/v1\w*$/, "").replace(/^http/, "ws");

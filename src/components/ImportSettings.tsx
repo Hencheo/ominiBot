@@ -219,7 +219,9 @@ function AiAppsImport({ client, local }: { client: SetupImportClient; local: boo
     onSkip={() => (status === "failed" ? setStatus("idle") : setDetection({ skills: [], tools: [] }))} />;
 }
 
+const OMINI_SEM_GROK = true;
 export function GrokImportSection() {
+  if (OMINI_SEM_GROK) return null; // OminiBot: sem migração do Grok Bot
   const [started, setStarted] = useState(false);
   const [open, setOpen] = useState(false);
   if (useContext(SettingsLook)) {

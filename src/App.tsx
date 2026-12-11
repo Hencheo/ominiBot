@@ -106,6 +106,7 @@ import { refreshPublishedApps } from "@/lib/own-published-apps";
 import { serverFetch } from "@/lib/relay-server";
 import { replaceUrl } from "@/lib/replace-url";
 import { api } from "@/state/api";
+import { IslandPublisher } from "./island/IslandPublisher";
 
 function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   const { state, dispatch } = useStore();
@@ -420,6 +421,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   return (
     <div data-look="app" className={cn("flex h-full flex-col", framed && "bg-frame")} onClickCapture={drawerOpen ? noteDrawerAction : undefined} onKeyDownCapture={drawerOpen ? noteDrawerAction : undefined}>
       <WindowFrameBar notifications={notificationTray} sidebarUpdate={!advanced && sidebarShown} />
+      {window.omini?.island && <IslandPublisher />}
       <BotLimitPopup />
       <ConversationShareDialogs />
       <PublishTemplateHost />

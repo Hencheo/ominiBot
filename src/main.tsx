@@ -34,7 +34,7 @@ const pageLanguage = loadPageLanguage();
 
 // The app is its own chunk, so these pages don't parse it. Everywhere else its fetch starts now, alongside the session
 // read, instead of after it. A failed fetch renders as a throw, so PageBoundary offers a reload.
-const PAGES_WITHOUT_THE_APP = new Set(["/home", "/pair", "/desktop-viewer", "/local-app"]);
+const PAGES_WITHOUT_THE_APP = new Set(["/home", "/pair", "/desktop-viewer", "/local-app", "/island"]);
 const loadApp = () => import("./App").catch((error: unknown) => ({ default: (): never => { throw error; } }));
 const appPage = PAGES_WITHOUT_THE_APP.has(location.pathname) ? null : loadApp();
 if (appPage) startDesktopLaunchMarks();
@@ -54,6 +54,12 @@ async function chooseRoot(): Promise<React.ReactNode> {
       return preview ? <BrowserSignInPage credential={signIn} owner={preview.owner} team={preview.team} /> : <PairPage initialCode={null} reason={t("pair.browser.signInFailed")} />;
     }
     return <PairPage initialCode={takePairingCodeFromLocation()} initialEmail={takeInvitedEmailFromLocation()} />;
+  }
+  // OminiBot: a ilha dinâmica só desenha o que a janela principal manda pelo Electron; não precisa da sessão.
+  if (location.pathname === "/island" && window.omini?.island) {
+    const { IslandPage } = await import("./island/IslandPage");
+    await pageLanguage;
+    return <IslandPage />;
   }
   const session = await readSessionState();
   if (session.kind === "unauthenticated") {

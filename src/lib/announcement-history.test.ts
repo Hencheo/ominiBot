@@ -27,7 +27,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("the built-in announcements", () => {
   it("are one registry, each with its notice id, a date and its words, newest first, Teams at the top", () => {
-    expect(ids(desktopHere)).toEqual([TEAMS_NOTICE, MODELGO_OFFER_NOTICE, GROK_MOVE_NOTICE, EARLIER_WHATS_NEW_NOTICE, BOAT_OFFER_NOTICE, PRODUCT_HUNT_NOTICE, CLOUD_INTRO]);
+    expect(ids(desktopHere)).toEqual([TEAMS_NOTICE, MODELGO_OFFER_NOTICE, EARLIER_WHATS_NEW_NOTICE, BOAT_OFFER_NOTICE, PRODUCT_HUNT_NOTICE, CLOUD_INTRO]);
     for (const entry of BUILT_IN_ANNOUNCEMENTS) expect(Number.isFinite(Date.parse(entry.date)), entry.id).toBe(true);
     expect(BUILT_IN_ANNOUNCEMENTS.find(entry => entry.id === TEAMS_NOTICE)?.open).toEqual({ modal: "teams" });
   });
@@ -38,7 +38,7 @@ describe("the built-in announcements", () => {
       .toEqual([MODELGO_OFFER_NOTICE, BOAT_OFFER_NOTICE]);
     expect(ids({ ...desktopHere, organization: null }), "while that is read, nothing else").toEqual([MODELGO_OFFER_NOTICE, BOAT_OFFER_NOTICE]);
     const browser: HistoryFacts = { ...desktopHere, cloudSale: false, cloudCards: false };
-    expect(ids(browser), "a browser: no Cloud sales").toEqual([TEAMS_NOTICE, MODELGO_OFFER_NOTICE, GROK_MOVE_NOTICE, BOAT_OFFER_NOTICE]);
+    expect(ids(browser), "a browser: no Cloud sales").toEqual([TEAMS_NOTICE, MODELGO_OFFER_NOTICE, BOAT_OFFER_NOTICE]);
     const member: HistoryFacts = { ...browser, team: true, canSave: false, sponsors: false };
     expect(ids(member), "a Team Cloud's member: Teams alone").toEqual([TEAMS_NOTICE]);
     expect(ids({ ...member, canSave: true, sponsors: true }), "its admin: the sponsor offers too, never the Grok Bot move")
@@ -57,7 +57,7 @@ describe("the built-in announcements", () => {
   it("a card from the file sits by its starts, else by when the file changed, among them", () => {
     const cards = [card("later", { starts: "2026-11-20T00:00:00Z" }), card("undated"), card("old", { starts: "2026-10-20T00:00:00Z" })];
     expect(ids(desktopHere, cards, Date.parse("2026-11-12T00:00:00Z")))
-      .toEqual(["later", TEAMS_NOTICE, "undated", MODELGO_OFFER_NOTICE, GROK_MOVE_NOTICE, EARLIER_WHATS_NEW_NOTICE, BOAT_OFFER_NOTICE, "old", PRODUCT_HUNT_NOTICE, CLOUD_INTRO]);
+      .toEqual(["later", TEAMS_NOTICE, "undated", MODELGO_OFFER_NOTICE, EARLIER_WHATS_NEW_NOTICE, BOAT_OFFER_NOTICE, "old", PRODUCT_HUNT_NOTICE, CLOUD_INTRO]);
   });
 });
 

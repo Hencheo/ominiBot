@@ -64,6 +64,7 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
           {productName()}
         </h2>
         <p className="mt-1 text-[13px] text-ink-secondary">{version}</p>
+        <p className="mt-0.5 text-[12px] text-ink-secondary">© 2026 Hencheo</p>
         {connected && <p className="mt-0.5 text-[13px] text-ink-secondary">{connected}</p>}
         <p className="mt-3 text-[13px] leading-relaxed text-ink-secondary">
           {t("about.tagline", { app: APP_NAME })}

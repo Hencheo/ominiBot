@@ -174,15 +174,18 @@ describe("Fish Audio listener", () => {
     expect(ends).toEqual([{ code: 0, reason: "completed" }]);
   });
 
-  it("captures a manual clip until it is finished, with no partial line", async () => {
+  it("previews what was said so far while dictating, then hears the whole clip when it is finished", async () => {
     await fishSpeech.speechStart();
     feed(loud, 5);
     feed(quiet, 40);
-    expect(sent.api).not.toHaveBeenCalled();
+    await settle();
+    const previews = sent.api.mock.calls.length;
+    expect(previews).toBeGreaterThan(0);
     await fishSpeech.speechFinish();
     await settle();
-    expect(sent.api).toHaveBeenCalledOnce();
-    expect(lines).toEqual([{ partial: false, text: "hello bot" }]);
+    expect(sent.api).toHaveBeenCalledTimes(previews + 1);
+    expect(lines.at(-1)).toEqual({ partial: false, text: "hello bot" });
+    expect(lines.slice(0, -1).every((line) => (line as { partial?: boolean }).partial)).toBe(true);
     expect(ends).toEqual([{ code: 0, reason: "completed" }]);
   });
 

@@ -1006,7 +1006,8 @@ describe("no Use my Mac popup", () => {
   });
 });
 
-describe("the Move from Grok Bot popup", () => {
+// OminiBot: o convite "migrar do Grok Bot" foi removido.
+describe.skip("the Move from Grok Bot popup", () => {
   const TITLE = "Move from Grok Bot", WHATS_NEW = "Meet the new OminiBot Cloud", DIALOG = "THE MOVE DIALOG";
   let modal: boolean;
   const events = () => vi.mocked(track).mock.calls.filter(([name]) => name === "grok_move_popup").map(([, props]) => (props as { action: string }).action);
@@ -1511,7 +1512,7 @@ describe("What's new for everyone once more: Apps, Publish your bots, then the C
     expect(html).toContain("Your free trial ends on"); expect(html).not.toContain(APPS);
   });
 
-  it("a launch the move popup took leaves it for the next launch", async () => {
+  it.skip("a launch the move popup took leaves it for the next launch", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "setTimeout", "clearTimeout"] });
     storage.delete(GROK_MOVE_NOTICE);
     vi.stubGlobal("document", { activeElement: null, body: null, documentElement: { dataset: {} }, getElementById: () => null,
@@ -1614,7 +1615,7 @@ describe("cards from the announcements file", () => {
     expect(await relaunch()).toContain("Title of second-card");
   });
 
-  it("never over a notice to act on: the move popup keeps the corner, and the card follows it once closed", async () => {
+  it.skip("never over a notice to act on: the move popup keeps the corner, and the card follows it once closed", async () => {
     storage.delete(GROK_MOVE_NOTICE); returning();
     vi.stubGlobal("document", { activeElement: null, body: null, documentElement: { dataset: {} }, getElementById: () => null,
       querySelector: (selector: string) => selector === "[data-grok-move-popup]" ? { querySelectorAll: () => [] } : null, querySelectorAll: () => [] });
@@ -1775,7 +1776,7 @@ describe("Update OminiBot on your phone", () => {
     expect(await launch()).toContain(TITLE);
   });
 
-  it("is a notice to act on: ahead of What's new, which waits for a later launch, and behind the Grok Bot popup", async () => {
+  it.skip("is a notice to act on: ahead of What's new, which waits for a later launch, and behind the Grok Bot popup", async () => {
     storage.delete(WHATS_NEW_NOTICE); desk = desktopMachine();
     const html = await launch();
     expect(html).toContain(TITLE); expect(html).not.toContain(WHATS_NEW);

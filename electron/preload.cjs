@@ -828,6 +828,21 @@ const bridge = {
     shown: () => Promise.resolve(false),
   },
   // A bot's notification, shown by main so its click outlives this page; older apps have no such key and the page shows its own.
+  // OminiBot: ilha dinâmica. A janela da ilha lê a apresentação e pede ações; a janela principal publica e executa.
+  island: {
+    getPresentation: () => ipcRenderer.invoke("island:get-presentation"),
+    getPreference: () => ipcRenderer.invoke("island:get-preference"),
+    setPreference: (preference) => ipcRenderer.invoke("island:set-preference", preference),
+    setInteractive: (state) => ipcRenderer.invoke("island:set-interactive", state),
+    performAction: (action) => ipcRenderer.invoke("island:perform-action", action),
+    publish: (presentation) => { ipcRenderer.send("island:publish-presentation", presentation); },
+    mainReady: () => { ipcRenderer.send("island:main-ready"); },
+    actionResult: (id, ok) => { ipcRenderer.send("island:action-result", { id, ok: Boolean(ok) }); },
+    onPresentation: (cb) => { const listener = (_event, value) => cb(value); ipcRenderer.on("island:presentation", listener); return () => ipcRenderer.removeListener("island:presentation", listener); },
+    onPreference: (cb) => { const listener = (_event, value) => cb(value); ipcRenderer.on("island:preference", listener); return () => ipcRenderer.removeListener("island:preference", listener); },
+    onAction: (cb) => { const listener = (_event, value) => cb(value); ipcRenderer.on("island:action", listener); return () => ipcRenderer.removeListener("island:action", listener); },
+    onBlur: (cb) => { const listener = () => cb(); ipcRenderer.on("island:blur", listener); return () => ipcRenderer.removeListener("island:blur", listener); },
+  },
   desktopNotifications: {
     show: (note) => ipcRenderer.invoke("desktop-notifications:show", note),
     onOpen: (cb) => {

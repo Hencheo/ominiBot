@@ -3,14 +3,14 @@
   "private": true,
   "version": "0.1.187",
   "description": "A local-first chat app for running a team of AI agents.",
-  "homepage": "https://github.com/milind-soni/OpenMausBot",
+  "homepage": "https://github.com/Hencheo/ominiBot",
   "repository": {
     "type": "git",
-    "url": "https://github.com/milind-soni/OpenMausBot.git"
+    "url": "https://github.com/Hencheo/ominiBot.git"
   },
   "author": {
-    "name": "Milind Soni",
-    "email": "46266943+milind-soni@users.noreply.github.com"
+    "name": "Hencheo",
+    "email": "Hencheo@users.noreply.github.com"
   },
   "license": "Apache-2.0",
   "desktopName": "com.ominibot.app.desktop",

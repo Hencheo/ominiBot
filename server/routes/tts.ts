@@ -6,6 +6,7 @@ import { redactSecretsInText } from "../redact.ts";
 import * as elevenlabs from "../tts/elevenlabs.ts";
 import * as deepseek from "../tts/deepseek.ts";
 import * as fish from "../tts/fish.ts";
+import * as groq from "../tts/groq.ts";
 import { voiceFailure } from "../tts/errors.ts";
 import * as tts from "../tts/index.ts";
 import { toUtterances, VOICE_FIRST_BLOCK_MAX_CHARS } from "../tts/speech-text.ts";
@@ -104,7 +105,8 @@ export function createTtsRoutes(deps: TtsRouteDeps): RouteHandler {
         req.resume();
         return json(res, 409, userError("serverError.voice.deepseekKeyRequired"));
       }
-      if (deepseekKey === null && !key && !eleven) {
+      const groqKey = deepseekKey === null && !key && !eleven ? (cfg.groq?.key ?? "") : "";
+      if (deepseekKey === null && !key && !eleven && !groqKey) {
         req.resume();
         return json(res, 409, userError("serverError.voice.fishKeyRequired"));
       }
@@ -132,6 +134,7 @@ export function createTtsRoutes(deps: TtsRouteDeps): RouteHandler {
       try {
         const text = deepseekKey
           ? await deepseek.transcribe(audio, deepseekKey, controller.signal)
+          : groqKey ? await groq.transcribe(audio, mime, groqKey, cfg.groq?.url, cfg.tts?.hearLanguage)
           : key ? await fish.transcribe(audio, mime, key) : await elevenlabs.transcribe(audio, mime, eleven!.token, eleven!.api, scribeChosen ? cfg.tts?.hearLanguage : undefined);
         if (controller.signal.aborted) return;
         return json(res, 200, { text });

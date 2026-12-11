@@ -18,6 +18,7 @@ import { CustomThemesSettings } from "../../CustomThemesSettings";
 import { DiagnosticsRow } from "../../DiagnosticsRow";
 import { NotificationRows } from "../../NotificationSettingsRows";
 import { OpenAtLoginRow } from "../../OpenAtLoginRow";
+import { IslandSettingsRows } from "../../../island/IslandSettingsRows";
 import { PinnedPanelsSettings } from "../../PinnedPanelsSettings";
 import { RemoteComputerSection } from "../../RemoteComputerSection";
 import { SettingRow, SettingsGroup, SettingsLinkRow, SettingsRows, Switch } from "../../SettingsPrimitives";
@@ -139,6 +140,11 @@ export function GeneralPage() {
     {ctx.desktop && !ctx.client && (
       <AdvancedPagePart anchor="startup"><SettingsGroup label={t("settings.general.startup")} block="startup">
         <SettingsRows>{window.omini?.openAtLogin ? <OpenAtLoginRow simple /> : <InertRow title={t("settings.openAtLogin.title")} control={<Switch checked={false} tabIndex={-1} aria-label={t("settings.openAtLogin.title")} />} />}</SettingsRows>
+      </SettingsGroup></AdvancedPagePart>
+    )}
+    {window.omini?.island && !ctx.client && (
+      <AdvancedPagePart anchor="island"><SettingsGroup label={t("island.settings.title")} description={t("island.settings.description")} block="island">
+        <SettingsRows><IslandSettingsRows /></SettingsRows>
       </SettingsGroup></AdvancedPagePart>
     )}
     <AdvancedPagePart anchor="privacy"><SettingsGroup label={t("settings.general.privacy")} block="privacy">

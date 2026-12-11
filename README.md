@@ -2,14 +2,48 @@
 
 # OminiBot
 
-**Uma equipe de bots de IA num app de chat, rodando no seu computador.**
+**Agentes autônomos configurados para o trabalho do dia a dia, rodando no seu computador.**
 
 </div>
 
-Cada bot da barra lateral é um agente de verdade, com personalidade, modelo, pasta de trabalho, rotinas, habilidades e
-regras próprias. Você conversa com eles como contatos, vê o que estão fazendo e aprova o que importa.
+## Introdução
 
-O OminiBot não depende de um único modelo: cada bot pode usar Claude, Codex ou outro provedor configurado.
+Os agentes autônomos de IA já conseguem ler código, consultar um banco de dados, navegar em sites, escrever documentos
+e executar tarefas sozinhos. Mas, soltos, eles não sabem como o **seu** trabalho funciona: que regras seguir, o que
+podem tocar, o que nunca devem fazer e quando é hora de parar e perguntar.
+
+No OminiBot, cada agente é configurado com uma interpretação de como deve trabalhar. Ele recebe instruções, regras,
+ferramentas e rotinas pensadas para uma função concreta do dia a dia: analisar chamados, revisar código, testar telas,
+acompanhar uma rotina de infraestrutura. Assim ele deixa de ser um assistente genérico e passa a agir como um colega que
+conhece o processo.
+
+## Por que existe
+
+- **As soluções de agente são poderosas, mas genéricas.** Cada pessoa acaba reescrevendo os mesmos prompts e
+  explicando o mesmo processo toda vez.
+- **Falta controle.** Um agente com acesso a terminal, banco e arquivos precisa de travas que funcionem antes do erro,
+  não de um aviso depois.
+- **Falta continuidade.** Muito do trabalho é recorrente e deveria rodar sozinho, no horário certo, com alguém
+  acompanhando.
+
+O OminiBot junta isso num app de chat: uma equipe de agentes, cada um com seu papel, suas regras e suas rotinas, que
+você acompanha e aprova como se fossem contatos.
+
+## Como é o uso
+
+1. **Crie um bot** e descreva a função dele: o que faz, como faz e o que entrega.
+2. **Ligue as regras** que valem para ele, por exemplo banco só leitura, produção proibida ou arquivos que nunca vão
+   para o git.
+3. **Dê as ferramentas**: pasta de trabalho, skills, servidores MCP e apps conectados.
+4. **Converse com ele** no chat ou **agende uma rotina** para ele rodar sozinho.
+5. **Acompanhe e aprove**: você vê o que ele está fazendo e decide o que importa.
+
+## O que ele resolve
+
+- Tarefas repetitivas viram rotinas que rodam sem você lembrar.
+- O conhecimento do processo fica no bot, não só na cabeça de quem o criou.
+- Ações perigosas são barradas pelas regras antes de acontecerem.
+- Cada bot pode usar o modelo que fizer mais sentido (Claude, Codex ou outro provedor), sem prender a equipe a um só.
 
 > Projeto interno em desenvolvimento ativo. Este repositório não distribui instaladores.
 
@@ -81,6 +115,6 @@ onde vêm o motor e os desenhos dos avatares dos bots.
 ## Licença
 
 [Apache License 2.0](LICENSE). Código original © 2026 Milind Soni e colaboradores do OpenMausBot; modificações do
-OminiBot © 2026 seus autores. Os avisos de terceiros estão em [NOTICE](NOTICE), [LICENSING.md](LICENSING.md) e
+OminiBot © 2026 Hencheo. Os avisos de terceiros estão em [NOTICE](NOTICE), [LICENSING.md](LICENSING.md) e
 [`third_party/`](third_party/). Os componentes empacotados (Cua Driver, Open Bot Avatar e outras dependências) mantêm
 as próprias licenças.

@@ -21,6 +21,8 @@ const TAIL_MS = 400;
 const CALL_TURN_MAX_MS = 60_000;
 const MANUAL_MAX_MS = 5 * 60_000;
 const UPLOAD_TIMEOUT_MS = 70_000;
+/** While dictating, what was said so far is heard again this often, so the text shows up as the person speaks. */
+const LIVE_TRANSCRIPT_INTERVAL_MS = 1_000;
 
 export function rms(frame: Float32Array): number {
   let sum = 0;
@@ -139,6 +141,24 @@ function micFailure(error: unknown): End {
   return { code: 1, reason: "microphone-failed" };
 }
 
+/** One live preview at a time; a preview that lands after the recording ended is dropped (the final text wins). */
+async function preview(gen: number, frames: Float32Array[], busy: { on: boolean }) {
+  busy.on = true;
+  try {
+    const { text } = await api<{ text?: string }>("/api/tts/transcribe", {
+      method: "POST",
+      body: encodeWav(frames),
+      headers: { "content-type": "audio/wav" },
+      timeoutMs: UPLOAD_TIMEOUT_MS,
+    });
+    if (gen === generation && session.phase === "listening" && text?.trim()) emitTranscript({ partial: true, text: text.trim() });
+  } catch {
+    // A failed preview leaves the text as it was; the final transcription still runs at the end.
+  } finally {
+    busy.on = false;
+  }
+}
+
 async function upload(gen: number, frames: Float32Array[], abort: AbortController) {
   try {
     const { text } = await api<{ text?: string }>("/api/tts/transcribe", {
@@ -197,6 +217,8 @@ export const fishSpeech: SpeechBridge = {
     const hear = createEndpointer(options?.endpointMs, FRAME_MS, options?.maxMs);
     const clip = createClip();
     let announced = false;
+    const live = { on: false };
+    let sinceLive = 0;
     mic.processor.onaudioprocess = (event) => {
       if (gen !== generation) return;
       const frame = new Float32Array(event.inputBuffer.getChannelData(0));
@@ -207,7 +229,14 @@ export const fishSpeech: SpeechBridge = {
         announced = true;
         emitTranscript({ partial: true, text: "…" });
       }
-      if (heard === "done") finishCapture(gen);
+      if (heard === "done") return finishCapture(gen);
+      if (!endpointed) {
+        sinceLive += FRAME_MS;
+        if (sinceLive >= LIVE_TRANSCRIPT_INTERVAL_MS && clip.spoke && !live.on) {
+          sinceLive = 0;
+          void preview(gen, clip.frames(), live);
+        }
+      }
     };
     mic.source.connect(mic.processor);
     mic.processor.connect(mic.context.destination);
