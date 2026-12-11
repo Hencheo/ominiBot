@@ -63,6 +63,8 @@ const tree = (signIn?: Record<string, unknown>) => {
   return [...top, ...top.flatMap((node) => elements((node.props as { footer?: ReactNode }).footer))];
 };
 const button = (nodes: Node[], label: string) => nodes.find((node) => node.type === "button" && Children.toArray(node.props.children).includes(label))!;
+/** "Sign in myself": the card's buttons in place of the login form it opens with (saving is the third useState). */
+const manual = () => { fixture.setters = []; fixture.states = { 2: false }; };
 const settle = async () => { for (let turn = 0; turn < 10; turn++) await Promise.resolve(); };
 
 beforeEach(() => {
@@ -74,12 +76,22 @@ beforeEach(() => {
 });
 
 describe("SignInRequestCard while it waits", () => {
-  it("leads with the site, quotes the bot's reason, and offers Open, Done and Cancel", () => {
+  it("leads with the site and the bot's reason, and opens the login form at once in the built-in browser", () => {
     const html = view();
     expect(html).toContain("Sign in needed");
     expect(html).toMatch(/data-testid="sign-in-site"[^>]*>example\.com</);
     expect(html).toContain("“The report is behind a login.”");
     expect(html).toContain("— Pepper");
+    expect(html).toContain("Save the username and password for example.com.");
+    expect(html).toMatch(/type="password" autocomplete="new-password"/iu);
+    expect(html).toContain("Save and continue");
+    expect(html).toContain("Sign in myself");
+    expect(html).not.toMatch(/>Done<|>Open</);
+  });
+
+  it("offers Open, Done and Cancel once the person signs in themselves", () => {
+    manual();
+    const html = view();
     expect(html).toContain("Pepper’s built-in browser");
     for (const label of ["Open", "Done", "Cancel"]) expect(html).toContain(label);
     expect(html).toContain("OminiBot never sees it.");
@@ -94,6 +106,7 @@ describe("SignInRequestCard while it waits", () => {
   });
 
   it("renders in the chat flow, without painting over anything, when its host pins it in a reserved slot", () => {
+    manual();
     const html = view(undefined, { stays: false });
     const classes = pendingCardClasses(html);
     expect(classes).not.toContain("sticky");
@@ -116,6 +129,7 @@ describe("SignInRequestCard while it waits", () => {
   });
 
   it("Open goes to the place the bot works", () => {
+    manual();
     button(tree(), "Open").props.onClick!();
     expect(dispatch).toHaveBeenCalledExactlyOnceWith({
       type: "openSignIn", botId: "pepper", messageId: "card-1", url: "https://example.com/login", site: "example.com", place: "browser",
@@ -131,7 +145,8 @@ describe("SignInRequestCard while it waits", () => {
     expect(view({ place: "local" })).toContain("Not the Browser tab: it keeps its own sign-ins");
   });
 
-  it("offers to save a login in the built-in browser, which opens a masked form in place of the buttons", () => {
+  it("offers to save a login again after signing in by hand was chosen, which opens a masked form in place of the buttons", () => {
+    manual();
     button(tree(), "Save a login").props.onClick!();
     // saving (the third useState) turns on
     expect(fixture.setters[2]).toHaveBeenCalledWith(true);
@@ -161,6 +176,7 @@ describe("SignInRequestCard while it waits", () => {
   it("names a sign-in page on another site, open in the browser, as a choice left unticked, and saves it only when ticked", async () => {
     const elsewhere = { site: "example.com", signInHost: "login.microsoftonline.com" };
     cardSaveTarget.mockResolvedValue(elsewhere);
+    manual();
     button(tree(), "Save a login").props.onClick!();
     await settle();
     expect(cardSaveTarget).toHaveBeenCalledExactlyOnceWith({ botId: "pepper", threadId: "thread-1", messageId: "card-1", place: "browser" });
@@ -192,6 +208,7 @@ describe("SignInRequestCard while it waits", () => {
   });
 
   it.each(["done", "cancel"] as const)("%s settles this card", async (choice) => {
+    manual();
     button(tree(), choice === "done" ? "Done" : "Cancel").props.onClick!();
     await settle();
     expect(answerSignIn).toHaveBeenCalledExactlyOnceWith({ botId: "pepper", threadId: "thread-1", messageId: "card-1", place: "browser" }, choice);
@@ -260,12 +277,12 @@ describe("SignInBanner", () => {
 });
 
 describe("SignInRequestCard saved logins", () => {
-  it("offers the Vault's logins only where they can be filled, the bot's own browser, and not while one is being typed", () => {
+  it("offers the Vault's logins only where they can be filled, the bot's own browser, beside the login form", () => {
     const offered = (signIn?: Record<string, unknown>) => tree(signIn).some((node) => node.type === VaultChoices);
     expect(offered()).toBe(true);
     expect(offered({ place: "vm" })).toBe(false);
-    fixture.setters = []; fixture.states = { 2: true };
-    expect(offered()).toBe(false);
+    manual();
+    expect(offered()).toBe(true);
   });
 });
 
@@ -293,7 +310,7 @@ describe("PinnedSignInSlot", () => {
     expect(classes).not.toContain("sticky");
     expect(classes).not.toContain("z-10");
     expect(classes).toContain("bg-composer");
-    for (const label of ["Open", "Done", "Cancel"]) expect(html).toContain(label);
+    for (const label of ["Save and continue", "Sign in myself"]) expect(html).toContain(label);
   });
 
   it("renders nothing when no sign-in card waits", () => {

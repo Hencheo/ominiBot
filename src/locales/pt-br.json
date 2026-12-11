@@ -3826,6 +3826,7 @@
   "signIn.settled.resumed": "{name} continua a tarefa",
   "signIn.settled.waiting": "Aguardando para retomar",
   "signIn.settled.failed": "Não foi possível retomar",
+  "signIn.save.other": "Entrar manualmente",
   "signIn.saveLogin": "Salvar um login",
   "signIn.save.note": "Salve o nome de usuário e a senha de {site}. A partir de agora, {name} usa esses dados para fazer login sem sua ajuda e nunca vê a senha. Altere ou exclua o login em Configurações → Cofre.",
   "signIn.save.noteShared": "Salve o nome de usuário e a senha de {site}. A partir de agora, {name} e os bots que compartilham o navegador dele ({bots}) usam esses dados para fazer login sem sua ajuda e nunca veem a senha. Altere ou exclua o login em Configurações → Cofre.",

@@ -491,7 +491,7 @@ const TOOL_DEFINITIONS = [
         instruction: { type: "string", minLength: 1, maxLength: 300, description: "One specific sentence, such as: Sign in to GitHub on the open page." },
         kind: { type: "string", enum: ["sign_in", "captcha", "payment", "approval", "other"] },
         target: { type: "string", enum: ["browser", "computer"] },
-        site: { type: "string", maxLength: 2048, description: "Address or domain, if not the open page." },
+        site: { type: "string", maxLength: 2048, description: "Address, if not the open page. For sign_in, the login page's address." },
       },
       required: ["instruction", "kind"],
     },
@@ -499,7 +499,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "fill_login",
     description:
-      "Sign in with a login the person saved in OminiBot or in their connected 1Password. Call it on the login page open in your browser: OminiBot types the username, password and any one-time code itself (also one emailed to a connected mailbox), submits each step, and says where the page went; you never see them. A login fills on its own site, such as any page of example.com. With no saved login for the site, sign in another way the person allowed, or call request_sign_in.",
+      "Sign in with a login the person saved in OminiBot or in their connected 1Password. Call it on the login page open in your browser: OminiBot types the username, password and any one-time code itself (also one emailed to a connected mailbox), submits each step, and says where the page went; you never see them. A login fills on its own site, such as any page of example.com. With no saved login for the site, call request_sign_in with kind sign_in and its address; never ask in chat.",
     inputSchema: {
       type: "object",
       additionalProperties: false,

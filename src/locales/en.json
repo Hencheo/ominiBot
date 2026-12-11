@@ -4060,6 +4060,7 @@
   "signIn.settled.resumed": "{name} is continuing",
   "signIn.settled.waiting": "Waiting to resume",
   "signIn.settled.failed": "Resuming failed",
+  "signIn.save.other": "Sign in myself",
   "signIn.saveLogin": "Save a login",
   "signIn.save.note": "Save the username and password for {site}. From now on {name} signs in with them without you, and never sees the password. Change or delete it in Settings → Vault.",
   "signIn.save.noteShared": "Save the username and password for {site}. {name} and the bots that share its browser ({bots}) sign in with them from now on, without you, and never see the password. Change or delete it in Settings → Vault.",

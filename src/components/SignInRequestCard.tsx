@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Hand, KeyRound, Loader2, LockKeyhole, LogIn, RefreshCw, X } from "lucide-react";
 
 import type { ComputerHelpRef } from "../../shared/wire";
@@ -47,7 +47,9 @@ export function SiteSignInCard({ botId, botName, color, threadId, message, stays
   const mates = browserMatesOf(state.bots, botId).flatMap((id) => state.bots.find((bot) => bot.id === id)?.name ?? []);
   const [pending, setPending] = useState<"done" | "cancel" | null>(null);
   const [explained, setExplained] = useState(false);
-  const [saving, setSaving] = useState(false);
+  // fill_login reaches only the built-in browser (and My Chrome); a desktop paired to another host relays no passwords.
+  const canSave = card.place === "browser" && window.omini?.remoteClient?.active !== true;
+  const [saving, setSaving] = useState(canSave);
   const [target, setTarget] = useState<{ site: string; signInHost?: string } | null>(null);
   const [alsoThere, setAlsoThere] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -63,6 +65,15 @@ export function SiteSignInCard({ botId, botName, color, threadId, message, stays
     setTarget(null);
     cardSaveTarget(ref).then(setTarget, () => setTarget(null));
   };
+
+  const awaitingLogin = canSave && !outcome && !card.superseded;
+  useEffect(() => {
+    if (!awaitingLogin) return;
+    let live = true;
+    cardSaveTarget({ botId, threadId, messageId: message.id })
+      .then((found) => { if (live) setTarget(found); }, () => { if (live) setTarget(null); });
+    return () => { live = false; };
+  }, [awaitingLogin, botId, threadId, message.id]);
 
   const answer = async (choice: "done" | "cancel") => {
     if (pending) return;
@@ -126,8 +137,6 @@ export function SiteSignInCard({ botId, botName, color, threadId, message, stays
     if (card.place === "local") setExplained(true);
     else dispatch({ type: "openSignIn", botId, messageId: message.id, url: card.url, site: card.site, place: card.place });
   };
-  // fill_login reaches only the built-in browser (and My Chrome); a desktop paired to another host relays no passwords.
-  const canSave = card.place === "browser" && window.omini?.remoteClient?.active !== true;
   let pageHost = card.site;
   try { pageHost = new URL(card.url).hostname; } catch {}
   return (
@@ -163,13 +172,13 @@ export function SiteSignInCard({ botId, botName, color, threadId, message, stays
           <bdi dir="auto">“{card.reason}”</bdi> <span className="text-ink-tertiary">— {botName}</span>
         </blockquote>
       )}
-      {canSave && !saving && <div className="mt-2.5"><VaultChoices kind="login" botId={botId} botName={botName} threadId={threadId} messageId={message.id} /></div>}
+      {canSave && <div className="mt-2.5"><VaultChoices kind="login" botId={botId} botName={botName} threadId={threadId} messageId={message.id} /></div>}
       {saving ? (
         <div className="mt-2.5" data-testid="sign-in-save">
           <p className="mb-2 text-[13px] leading-snug text-ink-secondary">{mates.length
             ? t("signIn.save.noteShared", { name: botName, site: target?.site ?? pageHost, bots: mates.join(", ") })
             : t("signIn.save.note", { name: botName, site: target?.site ?? pageHost })}</p>
-          <LoginForm submitLabel={t("signIn.save.submit")} autoFocus onCancel={() => setSaving(false)}
+          <LoginForm submitLabel={t("signIn.save.submit")} cancelLabel={t("signIn.save.other")} autoFocus onCancel={() => setSaving(false)}
             onSubmit={async (fields) => {
               await saveLoginFromCard({ botId, threadId, messageId: message.id }, fields, alsoThere ? target?.signInHost : undefined);
               setSaving(false);
