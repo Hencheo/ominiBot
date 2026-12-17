@@ -2003,6 +2003,46 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(seen.env.CLAUDE_CODE_DISABLE_AUTO_MEMORY).toBe("1");
   });
 
+  const personalSetup = () => {
+    const configDir = join(scratch, "personal-claude"), mod = join(scratch, "mods", "guard"), stale = join(scratch, "mods", "gone");
+    mkdirSync(join(mod, ".claude-plugin"), { recursive: true });
+    writeFileSync(join(mod, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "guard", version: "0.1.0" }));
+    mkdirSync(configDir, { recursive: true });
+    writeFileSync(join(configDir, "CLAUDE.md"), "Personal rule.");
+    writeFileSync(join(configDir, "settings.json"), JSON.stringify({
+      env: { CLAUDE_CODE_PLUGIN_DIRS: [mod, stale].join(process.platform === "win32" ? ";" : ":"), SECRET_TOKEN: "do-not-copy" },
+      hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "personal-hook" }] }] },
+    }));
+    return { configDir, mod };
+  };
+
+  it("loads the person's mods and nothing else of their Claude Code setup", async () => {
+    const dump = join(scratch, "mods.json"), { configDir, mod } = personalSetup();
+    await create(undefined, { FAKE_CLAUDE_DUMP: dump, CLAUDE_CONFIG_DIR: configDir, CLAUDE_CODE_PLUGIN_DIRS: "" });
+
+    await instance.adapter.sendTurn({ threadId: "t-mods", text: "hi", system: "Bot rules." });
+    await recorder.until((e) => e.type === "turn.completed");
+
+    const seen = JSON.parse(readFileSync(dump, "utf8"));
+    expect(seen.argv.filter((_: string, i: number) => seen.argv[i - 1] === "--plugin-dir")).toEqual([mod]);
+    expect(seen.argv).toContain("--strict-mcp-config");
+    expect(seen.argv[seen.argv.indexOf("--setting-sources") + 1]).toBe("project");
+    expect(seen.env.CLAUDE_CODE_PLUGIN_DIRS).toBeUndefined();
+    expect(seen.systemPrompt).not.toContain("Personal rule.");
+    expect(JSON.stringify(seen.settings)).not.toContain("personal-hook");
+    expect(JSON.stringify(seen.settings)).not.toContain("do-not-copy");
+  });
+
+  it("loads no mod with OMINI_CLAUDE_MODS=off", async () => {
+    const dump = join(scratch, "mods-off.json"), { configDir } = personalSetup();
+    await create(undefined, { FAKE_CLAUDE_DUMP: dump, CLAUDE_CONFIG_DIR: configDir, OMINI_CLAUDE_MODS: "off" });
+
+    await instance.adapter.sendTurn({ threadId: "t-mods-off", text: "hi" });
+    await recorder.until((e) => e.type === "turn.completed");
+
+    expect(JSON.parse(readFileSync(dump, "utf8")).argv).not.toContain("--plugin-dir");
+  });
+
   it("inherits the machine's configuration again when the escape hatch is set", async () => {
     const dump = join(scratch, "inherit.json");
     await create(undefined, { FAKE_CLAUDE_DUMP: dump, OMINI_CLAUDE_INHERIT_USER_CONFIG: "1" });

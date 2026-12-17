@@ -55,7 +55,9 @@ você acompanha e aprova como se fossem contatos.
   próprias. Exemplos: banco só leitura (SELECT), arquivos que nunca vão para o git, produção proibida e comandos
   destrutivos bloqueados. Valem para bots que rodam no Claude e barram a ação antes de ela acontecer.
 - **Isolado do Claude Code da máquina**: os bots Claude usam o login e a assinatura do CLI, mas não carregam o
-  CLAUDE.md pessoal, as skills, os hooks (mods), os MCPs/conectores nem a memória automática do usuário. Para herdar
+  CLAUDE.md pessoal, as skills, os plugins, os hooks das settings, os MCPs/conectores nem a memória automática do
+  usuário. Os mods (pastas em `CLAUDE_CODE_PLUGIN_DIRS`, como `~/.claude/mods/moderna-net`) continuam valendo, passados
+  como `--plugin-dir`; `OMINI_CLAUDE_MODS=off` desliga e uma lista de pastas escolhe outros. Para herdar
   tudo de novo, use `OMINI_CLAUDE_INHERIT_USER_CONFIG=1` no ambiente ou em `environment` do motor Claude no config.json.
 - **Navegador embutido**: os bots navegam numa página Chromium dentro da própria janela do app, rápida e sem janelas
   extras. A busca da barra de endereço usa o Google.
