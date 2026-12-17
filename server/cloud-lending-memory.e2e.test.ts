@@ -983,7 +983,7 @@ const withSkill = async (bot: { id: string }, name = "weekly-report") => {
 };
 const lendingRecord = (bot: { id: string }) =>
   (JSON.parse(readFileSync(join(home, ".ominibot", "lending-memory.json"), "utf8")) as { bots: Record<string, { flagged?: true; pending?: true }> }).bots[bot.id];
-/** A hand-off opens a new `@sender · work` thread on the receiver and runs its turn there, held open. */
+/** A hand-off opens a new work thread on the receiver and runs its turn there, held open. */
 /** A bot locked for what changed its memory, so nothing it hands on keeps the lent computer. */
 async function lockedSender(name: string) {
   const sender = await newBot(name, "held");

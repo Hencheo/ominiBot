@@ -6,6 +6,7 @@ import { DATA_DIR } from "./config.ts";
 import type { ModelSelection } from "./contracts.ts";
 import { createOwnThreads } from "./host/own-threads.ts";
 import { Store } from "./store.ts";
+import { threadTitleFrom, UNTITLED_THREAD } from "./task-record.ts";
 
 const selection = (): ModelSelection => ({ instanceId: "claude", model: "claude-sonnet-5" });
 const REQUEST = "123e4567-e89b-42d3-a456-426614174000";
@@ -112,5 +113,17 @@ describe("a thread a bot opens while a level change is being confirmed", () => {
     const child = store.createTask(bot.id, "Burst child", false, undefined, undefined, own.approvalFor(store.bot(bot.id)!, codex), codex)!;
     expect(levelOf(store, bot.id, child.threadId)).toBe("ask");
     expect(levelOf(store, bot.id, store.createTask(bot.id, "Same engine", false)!.threadId)).toBe("edits");
+  });
+});
+
+describe("a thread's saved title", () => {
+  it("drops a leading #, @ or hand-off \"@Sender · \", and is New thread when nothing is left", () => {
+    expect(threadTitleFrom("  # SMS 2649148  ")).toBe("SMS 2649148");
+    expect(threadTitleFrom("@Moderninho · SMS 2649148")).toBe("SMS 2649148");
+    expect(threadTitleFrom("@Zeus")).toBe("Zeus");
+    expect(threadTitleFrom("Fix #12")).toBe("Fix #12");
+    expect(threadTitleFrom("x".repeat(100))).toHaveLength(80);
+    expect(threadTitleFrom("##")).toBe(UNTITLED_THREAD);
+    expect(threadTitleFrom()).toBe(UNTITLED_THREAD);
   });
 });

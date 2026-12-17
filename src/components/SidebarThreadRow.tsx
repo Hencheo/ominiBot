@@ -70,11 +70,20 @@ export function threadOpenerLabel(task: Pick<Task, "openedBy">): string | null {
   return name ? t("task.openedBy", { name }) : null;
 }
 
-export function threadByline(task: Pick<Task, "openedBy" | "closedBy" | "archivedAt" | "snoozedUntil">): string | null {
+export function threadByline(task: Pick<Task, "closedBy" | "archivedAt" | "snoozedUntil">): string | null {
   const closer = task.closedBy?.name.trim();
   if (closer) return t("task.closedBy", { name: closer });
   if (isArchived(task)) return t("task.archived");
-  return isSnoozed(task) ? t("task.snoozed") : threadOpenerLabel(task);
+  return isSnoozed(task) ? t("task.snoozed") : null;
+}
+
+function OpenerBadge({ task }: { task: Pick<Task, "openedBy"> }) {
+  const name = task.openedBy?.name.trim(), label = threadOpenerLabel(task);
+  if (!name || !label) return null;
+  return <span data-thread-opener="" title={label} aria-label={label}
+    className="max-w-[80px] shrink-0 self-center truncate rounded-full bg-ink/[0.06] px-1.5 text-[11px] font-normal leading-4 text-ink-tertiary">
+    {`@${name}`}
+  </span>;
 }
 
 /** Present, not truthy: a thread stored with archivedAt: 0 is archived. */
@@ -345,9 +354,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow({ task, ownerId, 
   const heading = <span className={cn("flex min-w-0 flex-1 items-baseline gap-1.5", panel && "pe-6")}>
     <span dir="auto" className={cn("min-w-0 flex-1 max-w-max truncate", task.unread && "font-semibold text-ink", (closed || archived || snoozed) && !current && "text-ink-tertiary")}>{displayTitle}</span>
     {main && <MainThreadMark className="self-center" />}
-    {byline && (
-      <span className="min-w-0 max-w-[45%] shrink truncate font-normal text-ink-tertiary">{byline}</span>
-    )}
+    {byline ? <span className="min-w-0 max-w-[45%] shrink truncate font-normal text-ink-tertiary">{byline}</span> : <OpenerBadge task={task} />}
   </span>;
   return <>
     <div className={cn("group/thread relative flex min-w-0 items-center rounded-md", selectMode && checked ? "bg-accent/10" : current ? rowSelectedSurface : "hover:bg-raised/50", panel && cn("items-start rounded-[8px]", current ? "bg-ink/[0.07]" : "hover:bg-ink/[0.04]"))}>
