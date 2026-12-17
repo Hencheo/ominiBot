@@ -7,6 +7,7 @@ import { READ_ONLY_ANNOTATIONS } from "../agent-tool-policy.ts";
 import { bm25Ranker } from "../mcp-directory.ts";
 import { AGENTS_TOOL_ALIASES } from "../../shared/agents-tool-names.ts";
 import type { Json } from "./agents-client.ts";
+import { toolSignatureLine } from "../tool-signature.ts";
 
 /** The proxy's switch: "1" lists through the bridge, anything else lists the whole catalog. */
 export const TOOL_BRIDGE_ENV = "OMINI_AGENTS_TOOL_BRIDGE";
@@ -144,18 +145,46 @@ export interface ToolBridge {
   route(name: string, args: Json): Promise<BridgeRoute | undefined>;
 }
 
+/** Room for the hidden tools' signatures in use_tool's own description, when the bridge lists them there. */
+export const BRIDGE_CATALOG_MAX_CHARS = 6_000;
+const CATALOG_SUMMARY_CHARS = 48;
+
+/** How a bridge lists: `hot` replaces BRIDGE_HOT_TOOL_NAMES; `catalog` puts each hidden tool's arguments in use_tool's
+ * description, so a call needs no find_tool first. */
+export interface ToolBridgeOptions {
+  hot?: ReadonlySet<string>;
+  catalog?: boolean;
+}
+
+/** `name(args): summary` for each tool, one per line, within maxChars; the rest by name only. */
+function catalogLines(tools: readonly BridgeTool[], maxChars: number): string {
+  let text = "";
+  let shown = 0;
+  for (const tool of tools) {
+    const line = toolSignatureLine(tool.name, tool, CATALOG_SUMMARY_CHARS);
+    if (text.length + line.length + 1 > maxChars) break;
+    text += `${line}\n`;
+    shown += 1;
+  }
+  const rest = tools.slice(shown).map((tool) => tool.name);
+  return rest.length ? `${text}Also, find their arguments with ${FIND_TOOL}: ${namesList(rest, BRIDGE_NAMES_MAX_CHARS)}` : text.trimEnd();
+}
+
 /** The bridge over one turn's profile: `tools` is the whole of what the turn may call. */
-export function createToolBridge(tools: readonly BridgeTool[]): ToolBridge {
+export function createToolBridge(tools: readonly BridgeTool[], options: ToolBridgeOptions = {}): ToolBridge {
   const profile = new Set(tools.map((tool) => tool.name));
-  const hot = tools.filter((tool) => BRIDGE_HOT_TOOL_NAMES.has(tool.name) || calledByItsOwnName(tool.name));
-  const hotNames = new Set(hot.map((tool) => tool.name));
-  const hidden = tools.filter((tool) => !hotNames.has(tool.name));
+  const hotNames = options.hot ?? BRIDGE_HOT_TOOL_NAMES;
+  const hot = tools.filter((tool) => hotNames.has(tool.name) || calledByItsOwnName(tool.name));
+  const listedHot = new Set(hot.map((tool) => tool.name));
+  const hidden = tools.filter((tool) => !listedHot.has(tool.name));
 
   const listed: BridgeTool[] = [
     ...hot,
     {
       name: FIND_TOOL,
-      description: `Find an OminiBot tool that is not in your tool list. Say what you want to do in a few words, or give the tool's name. Each match comes back with its description and exact input schema; run one with ${USE_TOOL}. Tools reached this way: ${namesList(hidden.map((tool) => tool.name), BRIDGE_NAMES_MAX_CHARS)}`,
+      description: options.catalog
+        ? `Find an OminiBot tool that is not in your tool list, by a few words or its name: each match comes back with its full description and exact input schema. The tools reached this way, with their arguments, are listed in ${USE_TOOL}'s description: when those are enough, call ${USE_TOOL} directly.`
+        : `Find an OminiBot tool that is not in your tool list. Say what you want to do in a few words, or give the tool's name. Each match comes back with its description and exact input schema; run one with ${USE_TOOL}. Tools reached this way: ${namesList(hidden.map((tool) => tool.name), BRIDGE_NAMES_MAX_CHARS)}`,
       inputSchema: {
         type: "object",
         additionalProperties: false,
@@ -168,7 +197,9 @@ export function createToolBridge(tools: readonly BridgeTool[]): ToolBridge {
     },
     {
       name: USE_TOOL,
-      description: `Run one OminiBot tool that ${FIND_TOOL} gave you, by its exact name, with its input as arguments. It runs exactly as if you had called it directly: the same permissions, limits and refusals apply, and its result comes back unchanged. Read the tool's description and input schema from ${FIND_TOOL} before the first call.`,
+      description: options.catalog
+        ? `Run one OminiBot tool by its exact name with its input as arguments, e.g. {"name":"list_rooms","arguments":{}}. It runs exactly as if called directly: the same permissions, limits and refusals. ? marks an optional argument; a call whose arguments do not fit says why. Tools:\n${catalogLines(hidden, BRIDGE_CATALOG_MAX_CHARS)}`
+        : `Run one OminiBot tool that ${FIND_TOOL} gave you, by its exact name, with its input as arguments. It runs exactly as if you had called it directly: the same permissions, limits and refusals apply, and its result comes back unchanged. Read the tool's description and input schema from ${FIND_TOOL} before the first call.`,
       inputSchema: {
         type: "object",
         additionalProperties: false,
