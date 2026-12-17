@@ -26,9 +26,9 @@ export const ALWAYS_LOAD_META = "anthropic/alwaysLoad";
 export const claudeAlwaysLoaded = (chief: boolean): ReadonlySet<string> => chief ? CLAUDE_CHIEF_ALWAYS_LOADED_TOOL_NAMES : CLAUDE_ALWAYS_LOADED_TOOL_NAMES;
 
 /** `tools` with every tool outside the always-loaded set marked deferred. */
-export function withDeferMarks<Tool extends { name: string; _meta?: Record<string, unknown> }>(tools: readonly Tool[], chief = false): Tool[] {
+export function withDeferMarks<Tool extends { name: string; _meta?: Record<string, unknown> }>(tools: readonly Tool[], chief = false, alsoLoaded: ReadonlySet<string> = new Set()): Tool[] {
   const loaded = claudeAlwaysLoaded(chief);
-  return tools.map((tool) => loaded.has(tool.name)
+  return tools.map((tool) => loaded.has(tool.name) || alsoLoaded.has(tool.name)
     ? tool
     : { ...tool, _meta: { ...tool._meta, [ALWAYS_LOAD_META]: false } });
 }

@@ -13,6 +13,7 @@ import { parseToolLimit, TOOL_LIMIT_HEADER } from "../tool-count-limit.ts";
 import { PASS, type RouteContext, type RouteHandler } from "./table.ts";
 
 import { AGENTS_ENV_HEADER, OWN_MCP_HTTP_PATH, TOOL_SHARE_HEADER } from "./own-mcp-http-path.ts";
+import { BROWSER_DISPATCH_HEADER } from "../browser/dispatcher.ts";
 
 /** As each stdio proxy allows (harness-mcp-proxy.ts). */
 const MAX_PENDING = 16;
@@ -65,7 +66,7 @@ export function createOwnMcpHttpRoutes(options: { keepaliveMs?: number; maxPendi
     const answer: (frame: Json) => Promise<unknown> = kind === "agents"
       ? agentsMcp(agentsEnv(req.headers, token, harness.slice(0, -1)))
       : (frame) => harnessMcpRequest(frame, { url: harness, token, kind, toolLimit: parseToolLimit(req.headers[TOOL_LIMIT_HEADER]),
-        schemaProfile: req.headers[TOOL_SHARE_HEADER] });
+        schemaProfile: req.headers[TOOL_SHARE_HEADER], browserDispatch: req.headers[BROWSER_DISPATCH_HEADER] === "1" });
     const frames: Frame[] = Array.isArray(body) ? body : [body as Frame];
     const key = `${kind}\0${token}`;
 

@@ -159,26 +159,28 @@ describe("which engines a turn is bridged on", () => {
   });
 
   describe("Claude Code's exceptions", () => {
-    it("is not bridged while Claude Code's tool search defers the agents tools, whatever the switch says", () => {
+    it("is bridged by default while Claude Code's tool search is on, unless the operator turns the bridge off", () => {
       const searching: BridgeEngine = { ...CLAUDE, environment: {} };
-      const deferred = "Claude Code defers the agents tools on this turn";
-      // tool search is on unless something turns it off, so the saved switch and the operator's override both give way
-      expect(agentsToolBridgeRefusal(ON, bot, searching, {})).toBe(deferred);
-      expect(agentsToolBridgeRefusal({}, bot, searching, { OMINI_AGENTS_TOOL_BRIDGE: "1" })).toBe(deferred);
-      expect(agentsToolBridgeRefusal(ON, bot, { ...CLAUDE, environment: { ENABLE_TOOL_SEARCH: "auto" } }, {})).toBe(deferred);
-      // the server's environment counts as the driver reads it, under the instance's own
+      expect(agentsToolBridgeRefusal({}, bot, searching, {})).toBeNull();
+      expect(agentsToolBridgeRefusal(ON, bot, searching, {})).toBeNull();
+      expect(agentsToolBridgeRefusal({}, bot, { ...CLAUDE, environment: { ENABLE_TOOL_SEARCH: "auto" } }, {})).toBeNull();
+      expect(agentsToolBridgeRefusal(ON, bot, searching, { OMINI_AGENTS_TOOL_BRIDGE: "0" })).toBe("the switch is off");
+      // with tool search off only the switch bridges; the server's environment counts as the driver reads it, under the instance's own
+      expect(agentsToolBridgeEnv({}, bot, searching, { ENABLE_TOOL_SEARCH: "false" })).toEqual(off);
       expect(agentsToolBridgeEnv(ON, bot, searching, { ENABLE_TOOL_SEARCH: "false" })).toEqual(on);
-      expect(agentsToolBridgeEnv(ON, bot, { ...CLAUDE, environment: { ENABLE_TOOL_SEARCH: "true" } }, { ENABLE_TOOL_SEARCH: "false" })).toEqual(off);
+      expect(agentsToolBridgeEnv({}, bot, { ...CLAUDE, environment: { ENABLE_TOOL_SEARCH: "true" } }, { ENABLE_TOOL_SEARCH: "false" })).toEqual(on);
       // and so do the launch folder's and the person's own Claude settings
       const cwd = folder();
       settings(join(cwd, ".claude", "settings.json"), { env: { ENABLE_TOOL_SEARCH: "false" } });
-      expect(agentsToolBridgeEnv(ON, bot, { ...searching, cwd }, {})).toEqual(on);
+      expect(agentsToolBridgeEnv({}, bot, { ...searching, cwd }, {})).toEqual(off);
       const home = folder();
       settings(join(home, ".claude", "settings.json"), { env: { ENABLE_TOOL_SEARCH: "0" } });
-      expect(agentsToolBridgeEnv(ON, bot, searching, {}, { ...HOST, home })).toEqual(on);
+      expect(agentsToolBridgeEnv({}, bot, searching, {}, { ...HOST, home })).toEqual(off);
       const configDir = folder();
       settings(join(configDir, "settings.json"), { env: { ENABLE_TOOL_SEARCH: "off" } });
-      expect(agentsToolBridgeEnv(ON, bot, { ...searching, config: { configDir } }, {})).toEqual(on);
+      expect(agentsToolBridgeEnv({}, bot, { ...searching, config: { configDir } }, {})).toEqual(off);
+      // a tool selection still means no bridge
+      expect(agentsToolBridgeRefusal({}, { toolScope: { allow: ["mcp:agents:*"] } }, searching, {})).toBe("the bot has a tool selection");
       // a model on this machine still gets the bridge by default: it reads the whole list on every turn
       const local = { id: "bot-local", modelSelection: { model: "ollama::qwen3.5:4b" } };
       expect(agentsToolBridgeRefusal({}, local, searching, {})).toBeNull();

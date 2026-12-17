@@ -6,6 +6,7 @@ import { harnessMcpTokenEnv } from "./harness-mcp-token.ts";
 import { toolLimitFromEnv } from "./tool-count-limit.ts";
 import { TOOL_SCHEMA_PROFILE_ENV } from "./tool-schema-profile.ts";
 import { textOnlyToolsFromEnv } from "./mcp-text-only.ts";
+import { BROWSER_DISPATCH_ENV } from "./browser/dispatcher.ts";
 
 export { harnessMcpRequest } from "./harness-mcp-request.ts";
 
@@ -13,7 +14,7 @@ const MAX_PENDING = 16;
 
 function run(kind: HarnessMcpKind): void {
   const connection = { url: process.env.OMINI_HARNESS_URL ?? "", token: process.env[harnessMcpTokenEnv(kind)] ?? "", kind, toolLimit: toolLimitFromEnv(),
-    schemaProfile: process.env[TOOL_SCHEMA_PROFILE_ENV], textOnly: textOnlyToolsFromEnv() };
+    schemaProfile: process.env[TOOL_SCHEMA_PROFILE_ENV], textOnly: textOnlyToolsFromEnv(), browserDispatch: process.env[BROWSER_DISPATCH_ENV] === "1" };
   let input = Buffer.alloc(0);
   let pending = 0;
   const output = (message: unknown) => {
