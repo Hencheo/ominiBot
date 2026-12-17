@@ -17,6 +17,15 @@ export function conversationCommands(): ComposerSlashCommand[] {
   ];
 }
 
+export function ponytailCommands(): ComposerSlashCommand[] {
+  return [
+    { kind: "command", id: "ponytail", label: "/ponytail", description: t("composer.command.ponytailDesc") },
+    { kind: "command", id: "ponytail-debt", label: "/ponytail-debt", description: t("composer.command.ponytailDebtDesc") },
+    { kind: "command", id: "ponytail-review", label: "/ponytail-review", description: t("composer.command.ponytailReviewDesc") },
+    { kind: "command", id: "ponytail-audit", label: "/ponytail-audit", description: t("composer.command.ponytailAuditDesc") },
+  ];
+}
+
 export function useComposerThreadCommand({ text, bot, threadId, mainThreadId, threads, title, busy, dispatch, returnFocusRef, clearText, onCleared }: {
   text: string;
   bot: Bot | undefined;
