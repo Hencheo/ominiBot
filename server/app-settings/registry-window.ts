@@ -21,8 +21,8 @@ export function windowEntries(windowPref: WindowPref, read: (id: WindowPrefId) =
   return [
     flag("appearance.userBubbles", "Coloured messages", "Your own messages take the bot's colour.", "bubbles", ["bubbles", "message color", "my messages"],
       "Colour your messages with each bot's colour", "Show your messages in plain grey"),
-    flag("appearance.showThreads", "Threads in the sidebar", "List each bot's conversations under it in the sidebar.", "layout", ["threads", "conversations", "sidebar"],
-      "List each bot's threads in the sidebar", "Hide threads from the sidebar", advancedOnly("Threads in the sidebar")),
+    flag("appearance.showThreads", "Threads in the sidebar or as tabs", "Where a bot's threads show: true lists them under the bot in the sidebar, false shows them as tabs above its chat.", "thread-place", ["threads", "conversations", "sidebar", "tabs", "thread tabs"],
+      "List each bot's threads under it in the sidebar", "Show each bot's threads as tabs above its chat"),
     windowPref("appearance.toolsLayout", "Sidebar tools layout", "How the sidebar shows its tools: rows, or a toolbar of icons.", "layout", ["tools layout", "toolbar", "rows"], "rows or toolbar",
       { says: (layout: "rows" | "toolbar") => (layout === "rows" ? "Show the sidebar's tools as rows" : "Show the sidebar's tools as a toolbar of icons"), refusal: advancedOnly("Sidebar tools layout") }),
     flag("appearance.pinnedCircles", "Pinned bots as circles", "Pinned bots show as a row of circles at the top of the sidebar.", "layout", ["pinned", "circles", "pins"],

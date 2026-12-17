@@ -3700,7 +3700,6 @@
   "settings.vault.connectManager": "Connecter un gestionnaire de mots de passe",
   "settings.vault.managerLine": "Permet aux bots d'utiliser les identifiants des coffres de ton gestionnaire de mots de passe.",
   "settings.experimental.short": "Les fonctions en avant-première peuvent changer pendant nos tests.",
-  "settings.threadDisplay.short": "Affiche les listes de fils dans la barre latérale. Les masquer garde ton historique.",
   "settings.pinnedCircles.short": "Affiche les bots épinglés en grands avatars en haut de la barre latérale.",
   "settings.toolCalls.short": "Affiche chaque outil qu'un bot utilise dans le chat. Les erreurs s'affichent toujours.",
   "webPanels.bar.label": "Pages personnalisées",
@@ -3836,8 +3835,6 @@
   "settings.talk.title": "Parler à OminiBot depuis n'importe quelle app",
   "settings.theme.lightOrDark": "Clair ou sombre",
   "settings.theme.title": "Thème",
-  "settings.threadDisplay.show": "Afficher les fils",
-  "settings.threadDisplay.title": "Fils",
   "settings.threads.title": "Fils en parallèle",
   "settings.universalPins.subtitle": "Garder les bots épinglés de chaque groupe en haut de la barre latérale, y compris le chef d'un groupe. Ils y restent pendant que le reste de la liste défile.",
   "settings.universalPins.title": "Épingles universelles",
@@ -4069,8 +4066,6 @@
   "settings.page.features": "Fonctionnalités",
   "settings.features.skillBurger": "Skill Burger",
   "settings.features.skillBurgerLine": "Enregistre l'exécution d'un bot en étapes que tu peux relancer",
-  "settings.features.threadTabs": "Onglets de fils",
-  "settings.features.threadTabsLine": "Affiche les fils d'un bot en onglets au-dessus du chat",
   "settings.features.suggestedReplies": "Réponses suggérées",
   "settings.features.suggestedRepliesLine": "Après la réponse d'un bot, suggère ce que vous pourriez dire ensuite. L'IA du bot l'écrit avec son plus petit modèle, ce qui utilise un peu de votre forfait ou de votre crédit API.",
   "settings.features.error": "Impossible d'enregistrer. Vérifie ta connexion et réessaie.",
@@ -4167,5 +4162,11 @@
   "server.github.card.description": "Connectez GitHub pour que {bot} puisse pousser son travail vers vos dépôts.",
   "server.github.card.connectInApps": "Connectez GitHub depuis cette carte dans l'app de votre ordinateur, ou dans Apps.",
   "githubSignIn.title": "Connexion à GitHub",
-  "githubSignIn.tokenPlaceholder": "github_pat_…"
+  "githubSignIn.tokenPlaceholder": "github_pat_…",
+  "settings.threadPlace.title": "Où afficher les fils d’un bot",
+  "settings.threadPlace.subtitle": "En onglets au-dessus du chat, ou en liste sous le bot dans la barre latérale",
+  "settings.threadPlace.tabs": "Onglets en haut",
+  "settings.threadPlace.sidebar": "Liste dans la barre latérale",
+  "task.searchThreads": "Rechercher des fils",
+  "task.moreThreads": "Plus de fils"
 }

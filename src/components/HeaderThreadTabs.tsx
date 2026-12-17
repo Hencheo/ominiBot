@@ -1,17 +1,20 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type WheelEvent as ReactWheelEvent } from "react";
-import { Pin, Plus, X } from "lucide-react";
+import { ChevronDown, Pin, Plus, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { sameDrawnBot } from "@/lib/drawn-bots";
 import { useActiveLocale } from "@/lib/use-active-locale";
 import { nextRename } from "@/lib/rename";
 import { localizedTaskTitle } from "@/lib/task-title";
-import { useFeature } from "@/lib/use-feature";
+import { useThreadTabs } from "@/lib/thread-preferences";
+import { usePopoverDismiss } from "@/hooks/use-popover-dismiss";
 import type { Bot } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { BotAvatar } from "./Avatar";
-import { reducedMotion } from "./MenuMotion";
-import { botShowsTabs, neighbourOf, openTabId, sameTabs, stripTabs, type ThreadTab } from "./thread-tabs";
+import { reducedMotion, useMenuMotion } from "./MenuMotion";
+import { botShowsTabs, neighbourOf, openTabId, sameTabs, splitTabs, stripTabs, type ThreadTab } from "./thread-tabs";
+import { MENU_GUTTER, MENU_LABEL, MENU_ROW, MENU_SHEET } from "./menu-recipe";
+import { nextMenuIndex } from "./SidebarPopoverMenu";
 import { useSlidingIndicator, useTabMotion } from "./thread-tab-motion";
 import { UndoToast, useUndoToast } from "./UndoToast";
 
@@ -20,22 +23,75 @@ const CLOSE = "pointer-events-none ms-1 flex size-5 shrink-0 items-center justif
 const FADE = 24;
 
 /** Whether the chat header shows the thread tab strip in place of the bot's pill and New thread, in windows wide enough
- * for it: whenever Thread tabs is on, so a bot with one thread still has the strip's + to make another. */
+ * for it: whenever threads show as tabs, so a bot with one thread still has the strip's + to make another. */
 export function useThreadTabsShown(): boolean {
-  return useFeature("threadTabs");
+  return useThreadTabs();
 }
 
 /** Whether this bot has two threads or more to switch between, its blank New thread chat counted: Simple's pill
- * switcher shows for these, whether or not Thread tabs is on. */
+ * switcher shows for these while threads show as tabs, in windows too narrow for the strip. */
 export function useBotHasThreads(botId: string): boolean {
   return useStoreSelector((state) => botShowsTabs(state.bots.find((bot) => bot.id === botId), state.newChat));
 }
 
-/** A bot's threads as tabs in the chat header, with a + for a new one, once Thread tabs is on. */
+/** A bot's threads as tabs in the chat header, with a + for a new one, while threads show as tabs. */
 export function HeaderThreadTabs({ bot }: { bot: Bot }) {
-  const on = useFeature("threadTabs");
+  const on = useThreadTabs();
   if (!on) return null;
-  return <Strip bot={bot} tabs={stripTabs(bot)} active={openTabId(bot)} />;
+  const active = openTabId(bot);
+  const { shown, more } = splitTabs(stripTabs(bot), active);
+  return <Strip bot={bot} tabs={shown} more={more} active={active} />;
+}
+
+/** The tabs past the strip's room, in a menu at its end. */
+function MoreTabsMenu({ tabs, onPick }: { tabs: readonly ThreadTab[]; onPick: (tab: ThreadTab) => void }) {
+  const [open, setOpen] = useState(false);
+  const motion = useMenuMotion(open);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const close = () => { setOpen(false); trigger.current?.focus(); };
+  usePopoverDismiss(open, root, close);
+  useEffect(() => {
+    if (open) menu.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
+  }, [open]);
+  const label = t("task.moreThreads");
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Tab") { event.preventDefault(); close(); return; }
+    const items = Array.from(menu.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? []);
+    const next = nextMenuIndex(event.key, items.indexOf(document.activeElement as HTMLElement), items.length);
+    if (next === null) return;
+    event.preventDefault();
+    items[next]?.focus();
+  };
+  return (
+    <div ref={root} data-thread-tabs-more className="relative mb-0.5 shrink-0">
+      <button ref={trigger} type="button" aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen((shown) => !shown)}
+        className="flex h-8 items-center gap-1 rounded-full px-2.5 text-[13px] leading-[18px] text-ink-secondary transition-colors duration-[120ms] hover:bg-ink/[0.06] hover:text-ink active:bg-ink/[0.08] aria-expanded:text-ink motion-reduce:transition-none">
+        <span>{t("sidebar.threads.more", { count: tabs.length })}</span>
+        <ChevronDown size={12} aria-hidden="true" className="shrink-0 text-ink-tertiary" />
+      </button>
+      {motion.shown && (
+        <div ref={menu} role="menu" aria-label={label} onKeyDown={onKeyDown} {...motion.exitProps}
+          className={cn("absolute end-0 top-full z-40 mt-1.5 max-h-80 w-64 max-w-[calc(100vw-1rem)] overflow-y-auto", MENU_SHEET, motion.className)}>
+          <div className={MENU_LABEL}>{label}</div>
+          {tabs.map((tab) => {
+            const title = tab.draft ? t("task.newShort") : localizedTaskTitle(tab.title);
+            return (
+              <button key={tab.threadId} type="button" role="menuitem" data-thread-tabs-more-item={tab.threadId} title={title}
+                onClick={() => { setOpen(false); onPick(tab); }} className={MENU_ROW}>
+                <span className={MENU_GUTTER}>
+                  {tab.working ? <span role="img" aria-label={t("chat.activity.working")} className="size-1.5 animate-pulse rounded-full bg-success motion-reduce:animate-none" />
+                    : tab.pinned ? <Pin size={12} role="img" aria-label={t("task.pinned")} className="text-ink-tertiary" /> : null}
+                </span>
+                <span dir="auto" className="min-w-0 flex-1 truncate">{title}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** The mask that fades a sideways-scrolling row's edges where more of it is hidden, none when it all fits. */
@@ -49,12 +105,12 @@ export function edgeFade(element: HTMLElement, fade = FADE): string | undefined 
   return `linear-gradient(to right, ${left}, ${right})`;
 }
 
-type StripProps = { bot: Bot; tabs: ThreadTab[]; active: string };
+type StripProps = { bot: Bot; tabs: ThreadTab[]; more: ThreadTab[]; active: string };
 
-const sameStrip = (a: StripProps, b: StripProps) => a.active === b.active && sameTabs(a.tabs, b.tabs)
+const sameStrip = (a: StripProps, b: StripProps) => a.active === b.active && sameTabs(a.tabs, b.tabs) && sameTabs(a.more, b.more)
   && a.bot.id === b.bot.id && a.bot.yourAccess === b.bot.yourAccess && sameDrawnBot(a.bot, b.bot);
 
-const Strip = memo(function Strip({ bot, tabs, active }: StripProps) {
+const Strip = memo(function Strip({ bot, tabs, more, active }: StripProps) {
   useActiveLocale();
   const dispatch = useStoreDispatch();
   const panelOpen = useStoreSelector((state) => state.settingsOpen);
@@ -199,6 +255,7 @@ const Strip = memo(function Strip({ bot, tabs, active }: StripProps) {
           );
         })}
       </div>
+      {more.length > 0 && <MoreTabsMenu tabs={more} onPick={open} />}
       {canWrite && (
         <button type="button" data-thread-tabs-new aria-label={t("task.newShort")} title={t("task.newShort")} onClick={() => dispatch({ type: "newTask", botId: bot.id })}
           className="mb-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-ink-secondary transition-colors duration-[120ms] hover:bg-ink/[0.06] hover:text-ink active:bg-ink/[0.08] motion-reduce:transition-none">

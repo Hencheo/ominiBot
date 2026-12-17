@@ -30,7 +30,7 @@ vi.mock("@/state/store", async (original) => {
   };
 });
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
-vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => true }));
+vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => true, useThreadTabs: () => false }));
 vi.mock("@/components/CloudTrialNotice", () => ({ useCloudPlanSnapshot: () => null }));
 vi.mock("@/components/EngineSetup", () => ({ EngineSetup: () => null }));
 vi.mock("@/components/TeamLibraryPanel", () => ({ TeamLibraryPanel: () => null }));

@@ -11,7 +11,7 @@ vi.mock("@/state/store", async (original) => ({
   useStore: () => ({ state: fixture.state, dispatch: fixture.dispatch }),
   api: fixture.api,
 }));
-vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => true }));
+vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => true, useThreadTabs: () => false }));
 vi.mock("@/state/team-people", async (original) => ({ ...await original<typeof import("@/state/team-people")>(), useTeamPeople: () => fixture.people }));
 import { TeamWelcome } from "./TeamWelcome";
 import { teamPrivateChatsLineDue } from "./TeamPrivateChatsLine";

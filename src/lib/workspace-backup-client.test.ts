@@ -15,8 +15,8 @@ describe("full-backup browser state", () => {
 
   it("replaces only allowlisted keys and clears old drafts absent from the backup", () => {
     const storage = memory({ "omini-drafts": "old", "omini-draft-attachments": "old attachment", "auth-token": "keep", "omini-webhook-credentials": "destination URL" });
-    applyWorkspaceClientState({ "omini-drafts": "restored", "omini-show-threads": "false" }, storage);
-    expect(Object.fromEntries(storage.entries)).toEqual({ "omini-drafts": "restored", "omini-show-threads": "false", "auth-token": "keep", "omini-webhook-credentials": "destination URL" });
+    applyWorkspaceClientState({ "omini-drafts": "restored", "omini-thread-place": "tabs" }, storage);
+    expect(Object.fromEntries(storage.entries)).toEqual({ "omini-drafts": "restored", "omini-thread-place": "tabs", "auth-token": "keep", "omini-webhook-credentials": "destination URL" });
   });
 
   it("carries the run card visibility choice in a workspace backup", () => {

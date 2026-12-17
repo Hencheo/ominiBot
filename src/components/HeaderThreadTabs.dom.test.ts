@@ -8,10 +8,11 @@ import { newChatThreadId } from "@/state/new-chat";
 const feature = vi.hoisted(() => ({ on: true }));
 const dispatch = vi.hoisted(() => vi.fn());
 const store = vi.hoisted(() => ({ state: { bots: [] as unknown[], newChat: null } }));
-vi.mock("@/lib/use-feature", () => ({ useFeature: (name: string) => name === "threadTabs" && feature.on }));
+vi.mock("@/lib/thread-preferences", () => ({ useThreadTabs: () => feature.on }));
 vi.mock("@/state/store-select", () => ({ useStoreDispatch: () => dispatch, useStoreSelector: (select: (state: unknown) => unknown) => select(store.state) }));
 
 import { HeaderThreadTabs, useBotHasThreads, useThreadTabsShown } from "./HeaderThreadTabs";
+import { MOST_TABS } from "./thread-tabs";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -36,7 +37,7 @@ beforeEach(() => { feature.on = true; dispatch.mockClear(); });
 afterEach(() => { act(() => root?.unmount()); root = null; document.body.innerHTML = ""; });
 
 describe("thread tab strip", () => {
-  it("is not there while Thread tabs is off, even for a bot with many threads", () => {
+  it("is not there while threads show in the sidebar, even for a bot with many threads", () => {
     feature.on = false;
     render(kiwi(FIVE, "launch"));
     expect(document.querySelector("[data-thread-tabs]")).toBeNull();
@@ -45,7 +46,7 @@ describe("thread tab strip", () => {
     expect(document.querySelector("[data-thread-tabs]")).toBeNull();
   });
 
-  it("shows for a bot with one thread once Thread tabs is on: one tab with no close, and the + for a new one", () => {
+  it("shows for a bot with one thread while threads show as tabs: one tab with no close, and the + for a new one", () => {
     render(kiwi([task("main", "Only", 1)], "main"));
     expect(document.querySelector("[data-thread-tabs]")).not.toBeNull();
     expect(tabs().map((element) => element.getAttribute("data-tab-id"))).toEqual(["main"]);
@@ -128,6 +129,28 @@ describe("thread tab strip", () => {
   });
 });
 
+describe("tabs past the strip's room", () => {
+  const MANY = Array.from({ length: 11 }, (_, at) => task(`t${at}`, `Thread ${at}`, 100 - at));
+
+  it("wait in More threads, which opens the one picked", () => {
+    render(kiwi(MANY, "t0"));
+    expect(tabs()).toHaveLength(MOST_TABS);
+    const more = document.querySelector<HTMLButtonElement>("[data-thread-tabs-more] button")!;
+    expect([more.textContent, more.getAttribute("aria-label")]).toEqual(["3 more", "More threads"]);
+    act(() => more.click());
+    const items = [...document.querySelectorAll<HTMLElement>("[data-thread-tabs-more-item]")];
+    expect(items.map((item) => item.textContent)).toEqual(["Thread 8", "Thread 9", "Thread 10"]);
+    act(() => items[1]!.click());
+    expect(sent()).toEqual([{ type: "switchTask", botId: "kiwi", threadId: "t9" }]);
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("is not offered while every tab fits", () => {
+    render(kiwi(FIVE, "launch"));
+    expect(document.querySelector("[data-thread-tabs-more]")).toBeNull();
+  });
+});
+
 describe("whether the header shows tabs, and Simple's pill switcher", () => {
   const Probe = () => createElement("output", { "data-tabs": String(useThreadTabsShown()), "data-pill": String(useBotHasThreads("kiwi")) });
   const render2 = (element: ReturnType<typeof createElement>) => {
@@ -141,7 +164,7 @@ describe("whether the header shows tabs, and Simple's pill switcher", () => {
     return { tabs: out.dataset.tabs, pill: out.dataset.pill };
   };
 
-  it("shows tabs for one thread with Thread tabs on, and keeps the pill switcher for two threads or more either way", () => {
+  it("shows tabs for one thread while threads show as tabs, and counts two threads or more for the pill switcher either way", () => {
     expect(probe(kiwi([task("main", "Only", 1)], "main"))).toEqual({ tabs: "true", pill: "false" });
     act(() => root!.unmount());
     feature.on = false;

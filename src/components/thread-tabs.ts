@@ -1,7 +1,7 @@
 import type { Bot, Task } from "@/state/store";
 import type { NewChat } from "@/state/new-chat";
 import { isNewChatThread, newChatThreadId } from "@/state/new-chat";
-import { isArchived, isSnoozed, isWorking, orderedThreadList } from "./SidebarThreadRow";
+import { isArchived, isSnoozed, isWorking, orderedThreadList, partitionHelperThreads } from "./SidebarThreadRow";
 
 /** The factory title a thread starts with, shown localized. */
 const UNTITLED = "New thread";
@@ -17,7 +17,10 @@ export interface ThreadTab {
   renamable: boolean;
 }
 
-export type TabsBot = Pick<Bot, "id" | "threadId"> & Partial<Pick<Bot, "mainThreadId" | "tasks" | "busy" | "switchingTo">>;
+export type TabsBot = Pick<Bot, "id" | "threadId"> & Partial<Pick<Bot, "mainThreadId" | "tasks" | "busy" | "switchingTo" | "projects">>;
+
+/** The most tabs the strip draws; the rest wait under "More conversations". */
+export const MOST_TABS = 8;
 
 /** The open thread: where a switch is going, or the blank New thread chat. */
 export const openTabId = (bot: Pick<Bot, "threadId" | "switchingTo">): string => bot.switchingTo ?? bot.threadId;
@@ -30,11 +33,13 @@ const tabbed = (task: Task, open: string, main: string | undefined) =>
 
 /**
  * A bot's threads as tabs, in its sidebar order: pinned first, then by recent use. The blank New thread chat sits where
- * its thread will land once the first message makes it, after the pinned ones.
+ * its thread will land once the first message makes it, after the pinned ones. A thread another bot opened gets a tab
+ * only while it needs a look, as in the sidebar.
  */
 export function threadTabs(bot: TabsBot): ThreadTab[] {
   const open = openTabId({ threadId: bot.threadId, switchingTo: bot.switchingTo });
-  const tasks = orderedThreadList((bot.tasks ?? []).filter((task) => tabbed(task, open, bot.mainThreadId)));
+  const candidates = (bot.tasks ?? []).filter((task) => tabbed(task, open, bot.mainThreadId));
+  const tasks = orderedThreadList(partitionHelperThreads(candidates, open, "", bot.projects ?? [], bot.mainThreadId).own);
   const main = bot.mainThreadId;
   const real = tasks.length;
   const tabs: ThreadTab[] = tasks.map((task) => {
@@ -62,7 +67,7 @@ export function sameTabs(a: readonly ThreadTab[], b: readonly ThreadTab[]): bool
 }
 
 /** Whether a bot has two threads or more to switch between, its blank New thread chat counted: Simple's pill switcher
- * shows for these. The tab strip shows whenever Thread tabs is on, see stripTabs. */
+ * shows for these. The tab strip shows for every bot while threads show as tabs, see stripTabs. */
 export const showsTabs = (tabs: readonly ThreadTab[]): boolean => tabs.length > 1;
 
 /** The thread tab strip's tabs: the bot's threads, and the open one before it has a thread row of its own, so a bot
@@ -83,6 +88,14 @@ export function neighbourOf(tabs: readonly ThreadTab[], threadId: string): strin
   const at = tabs.findIndex((tab) => tab.threadId === threadId);
   if (at < 0) return undefined;
   return (tabs[at + 1] ?? tabs[at - 1])?.threadId;
+}
+
+/** The tabs the strip draws, up to `most` in their order with the open one always among them, and the rest. */
+export function splitTabs(tabs: readonly ThreadTab[], active: string, most = MOST_TABS): { shown: ThreadTab[]; more: ThreadTab[] } {
+  if (tabs.length <= most) return { shown: [...tabs], more: [] };
+  const kept = new Set(tabs.slice(0, most - 1).map((tab) => tab.threadId));
+  kept.add(!kept.has(active) && tabs.some((tab) => tab.threadId === active) ? active : tabs[most - 1]!.threadId);
+  return { shown: tabs.filter((tab) => kept.has(tab.threadId)), more: tabs.filter((tab) => !kept.has(tab.threadId)) };
 }
 
 /** Whether this bot has two threads or more in the chat, its blank New thread chat counted, as showsTabs. */

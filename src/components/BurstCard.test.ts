@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { BurstCardData } from "../../shared/burst";
 
 vi.mock("@/state/store", () => ({ api: vi.fn(), openThread: vi.fn(), useStore: () => ({ state: {}, dispatch: vi.fn() }) }));
-vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => true }));
+vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => true, useThreadTabs: () => false }));
 
 const { BurstCard, BurstRows } = await import("./BurstCard");
 

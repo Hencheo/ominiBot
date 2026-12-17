@@ -14,7 +14,7 @@ import { LearnedSkillsSettings } from "./ShareLearnedSkillsSettings";
 import { effortLabel } from "./ModelPicker";
 import { EFFORT_LEVELS, isEffortLevel } from "../../shared/wire";
 import { setColorUserBubbles, useColorUserBubbles } from "@/lib/user-bubble-preference";
-import { setShowThreads, useShowThreadsChoice } from "@/lib/thread-preferences";
+import { setThreadPlace, useThreadPlace } from "@/lib/thread-preferences";
 import { setAdvancedMode, useAdvancedMode } from "@/lib/interface-mode";
 import { SIMPLE_ONLY } from "@/lib/simple-only";
 import { setPinnedCircles, setUniversalPins, usePinnedCircles, useUniversalPins } from "@/lib/sidebar-preferences";
@@ -292,15 +292,18 @@ export function AdvancedModeRow({ simple = false }: { simple?: boolean }) {
   );
 }
 
-export function ShowThreadsRow() {
-  const enabled = useShowThreadsChoice();
+export function ThreadPlaceRow({ simple = false }: { simple?: boolean }) {
+  const place = useThreadPlace();
   return (
-    <SettingRow title={t("settings.threadDisplay.title")} subtitle={t("settings.threadDisplay.short")}>
-      <Switch
-        checked={enabled}
-        aria-label={t("settings.threadDisplay.show")}
-        onClick={() => setShowThreads(!enabled)}
-      />
+    <SettingRow title={t("settings.threadPlace.title")} subtitle={t("settings.threadPlace.subtitle")}>
+      <Select size="sm" variant={simple ? "ghost" : "field"} className={simple ? undefined : "w-full max-w-[240px]"}
+        value={place} data-thread-place=""
+        aria-label={t("settings.threadPlace.title")}
+        onChange={(event) => setThreadPlace(event.target.value === "tabs" ? "tabs" : "sidebar")}
+      >
+        <option value="tabs">{t("settings.threadPlace.tabs")}</option>
+        <option value="sidebar">{t("settings.threadPlace.sidebar")}</option>
+      </Select>
     </SettingRow>
   );
 }

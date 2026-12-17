@@ -31,8 +31,8 @@ function privacyLabelOf(privacy: ChatHeadPrivacy): string | null {
   }
 }
 
-/** Simple mode's whole chat header: the bot's face and name in one pill, which opens and closes the bot panel. With two
- * threads or more it also names the one on screen, which opens the bot's threads to switch; with one, away from the bot's
+/** Simple mode's whole chat header: the bot's face and name in one pill, which opens and closes the bot panel. As the
+ * switcher (threads shown as tabs) with two threads or more it also names the one on screen, which opens the bot's threads to switch; with one, away from the bot's
  * main conversation, it names that. A dot says another of the bot's conversations needs a
  * look; a team chat says who can read it with one quiet glyph. */
 export function ChatHeadPill({ bot, avatar, privacy, onToggle, switcher = false }: {
