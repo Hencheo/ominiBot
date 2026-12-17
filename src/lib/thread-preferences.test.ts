@@ -2,15 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hook = vi.hoisted(() => ({
   subscribe: undefined as undefined | ((listener: () => void) => () => void),
-  snapshot: undefined as undefined | (() => boolean),
-  serverSnapshot: undefined as undefined | (() => boolean),
+  snapshot: undefined as undefined | (() => string),
+  serverSnapshot: undefined as undefined | (() => string),
 }));
 
 vi.mock("react", () => ({
   useSyncExternalStore: (
     subscribe: (listener: () => void) => () => void,
-    snapshot: () => boolean,
-    serverSnapshot: () => boolean,
+    snapshot: () => string,
+    serverSnapshot: () => string,
   ) => {
     Object.assign(hook, { subscribe, snapshot, serverSnapshot });
     return snapshot();
@@ -46,75 +46,75 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("local thread visibility", () => {
-  it("defaults on and ignores malformed values without writing anything", async () => {
+describe("where a bot's threads show", () => {
+  it("defaults to the sidebar and ignores malformed values without writing anything", async () => {
     const preference = await import("./thread-preferences");
-    expect(preference.useShowThreadsChoice()).toBe(true);
-    expect(hook.serverSnapshot!()).toBe(true);
-    for (const value of ["", "false", "broken", "1"]) {
-      local.setItem(preference.SHOW_THREADS_KEY, value);
-      expect(preference.useShowThreadsChoice()).toBe(true);
+    expect(preference.useThreadPlace()).toBe("sidebar");
+    expect(hook.serverSnapshot!()).toBe("sidebar");
+    for (const value of ["", "1", "0", "Tabs", "broken"]) {
+      local.setItem(preference.THREAD_PLACE_KEY, value);
+      expect(preference.useThreadPlace()).toBe("sidebar");
     }
     local.setItem.mockClear();
-    preference.useShowThreadsChoice();
+    preference.useThreadPlace();
     expect(local.setItem).not.toHaveBeenCalled();
   });
 
-  it("persists both choices through a renderer reload", async () => {
+  it("persists either choice through a renderer reload", async () => {
     let preference = await import("./thread-preferences");
-    preference.setShowThreads(false);
-    expect(local.getItem(preference.SHOW_THREADS_KEY)).toBe("0");
-    expect(preference.useShowThreadsChoice()).toBe(false);
+    preference.setThreadPlace("tabs");
+    expect(local.getItem(preference.THREAD_PLACE_KEY)).toBe("tabs");
+    expect(preference.useThreadTabs()).toBe(true);
 
     vi.resetModules();
     preference = await import("./thread-preferences");
-    expect(preference.useShowThreadsChoice()).toBe(false);
-    preference.setShowThreads(true);
-    expect(local.getItem(preference.SHOW_THREADS_KEY)).toBe("1");
+    expect(preference.useThreadPlace()).toBe("tabs");
+    preference.setThreadPlace("sidebar");
     vi.resetModules();
     preference = await import("./thread-preferences");
-    expect(preference.useShowThreadsChoice()).toBe(true);
+    expect(preference.useThreadPlace()).toBe("sidebar");
+    expect(preference.useThreadTabs()).toBe(false);
   });
 
   it("notifies mounted consumers immediately and unsubscribes cleanly", async () => {
     const preference = await import("./thread-preferences");
-    preference.useShowThreadsChoice();
+    preference.useThreadPlace();
     const first = vi.fn();
     const second = vi.fn();
     const unsubscribeFirst = hook.subscribe!(first);
     const unsubscribeSecond = hook.subscribe!(second);
-    preference.setShowThreads(false);
+    preference.setThreadPlace("tabs");
     expect(first).toHaveBeenCalledOnce();
     expect(second).toHaveBeenCalledOnce();
-    expect(hook.snapshot!()).toBe(false);
+    expect(hook.snapshot!()).toBe("tabs");
 
     unsubscribeFirst();
-    preference.setShowThreads(true);
+    preference.setThreadPlace("sidebar");
     expect(first).toHaveBeenCalledOnce();
     expect(second).toHaveBeenCalledTimes(2);
     unsubscribeSecond();
-    preference.setShowThreads(false);
+    preference.setThreadPlace("tabs");
     expect(second).toHaveBeenCalledTimes(2);
   });
 
   it("follows cross-window changes and clear, ignoring other storage", async () => {
     const preference = await import("./thread-preferences");
-    preference.useShowThreadsChoice();
+    preference.useThreadPlace();
     const listener = vi.fn();
     const unsubscribe = hook.subscribe!(listener);
-    local.setItem(preference.SHOW_THREADS_KEY, "0");
-    storageEvent(preference.SHOW_THREADS_KEY);
+    local.setItem(preference.THREAD_PLACE_KEY, "tabs");
+    storageEvent(preference.THREAD_PLACE_KEY);
     expect(listener).toHaveBeenCalledOnce();
-    expect(hook.snapshot!()).toBe(false);
+    expect(hook.snapshot!()).toBe("tabs");
 
     storageEvent("other-key");
-    storageEvent(preference.SHOW_THREADS_KEY, memoryStorage());
+    storageEvent(preference.THREAD_PLACE_KEY, memoryStorage());
     expect(listener).toHaveBeenCalledOnce();
 
     local.clear();
     storageEvent(null);
     expect(listener).toHaveBeenCalledTimes(2);
-    expect(hook.snapshot!()).toBe(true);
+    expect(hook.snapshot!()).toBe("sidebar");
     unsubscribe();
     storageEvent(null);
     expect(listener).toHaveBeenCalledTimes(2);
@@ -130,36 +130,52 @@ describe("local thread visibility", () => {
       if (failure === "read") local.getItem.mockImplementation(() => { throw new Error("blocked"); });
     }
     const preference = await import("./thread-preferences");
-    expect(preference.useShowThreadsChoice()).toBe(true);
-    preference.setShowThreads(false);
-    expect(preference.useShowThreadsChoice()).toBe(false);
-    preference.setShowThreads(true);
-    expect(preference.useShowThreadsChoice()).toBe(true);
+    expect(preference.useThreadPlace()).toBe("sidebar");
+    preference.setThreadPlace("tabs");
+    expect(preference.useThreadPlace()).toBe("tabs");
+    preference.setThreadPlace("sidebar");
+    expect(preference.useThreadPlace()).toBe("sidebar");
   });
 });
 
-describe("threads in Simple mode", () => {
+describe("a place's Thread tabs switch", () => {
   it.each([
-    [true, true, true],
-    [true, false, false],
-    [false, true, false],
-    [false, false, false],
-  ])("shows threads only when chosen and in Advanced mode (chosen %s, advanced %s → %s)", async (chosen, advanced, shown) => {
-    vi.doMock("./interface-mode", () => ({ useAdvancedMode: () => advanced }));
+    [true, "tabs"],
+    [false, "sidebar"],
+  ] as const)("starts a window with no choice of its own from threadTabs %s (%s)", async (threadTabs, place) => {
     const preference = await import("./thread-preferences");
-    local.setItem(preference.SHOW_THREADS_KEY, chosen ? "1" : "0");
-    expect(preference.useShowThreads()).toBe(shown);
-    vi.doUnmock("./interface-mode");
+    preference.adoptThreadTabsSwitch({ threadTabs });
+    expect(preference.useThreadPlace()).toBe(place);
+    expect(local.getItem(preference.THREAD_PLACE_KEY)).toBe(place);
   });
 
-  it("leaves the stored choice alone, so Advanced mode gets the person's threads back", async () => {
-    vi.doMock("./interface-mode", () => ({ useAdvancedMode: () => false }));
+  it("never overrides a window's own choice, nor guesses from a server that does not say", async () => {
     const preference = await import("./thread-preferences");
-    local.setItem(preference.SHOW_THREADS_KEY, "1");
-    local.setItem.mockClear();
-    expect(preference.useShowThreads()).toBe(false);
-    expect(preference.useShowThreadsChoice()).toBe(true);
-    expect(local.setItem).not.toHaveBeenCalled();
+    preference.adoptThreadTabsSwitch(undefined);
+    preference.adoptThreadTabsSwitch({});
+    expect(local.getItem(preference.THREAD_PLACE_KEY)).toBeNull();
+    preference.setThreadPlace("sidebar");
+    preference.adoptThreadTabsSwitch({ threadTabs: true });
+    expect(preference.useThreadPlace()).toBe("sidebar");
+
+    vi.resetModules();
+    const reloaded = await import("./thread-preferences");
+    reloaded.adoptThreadTabsSwitch({ threadTabs: true });
+    expect(reloaded.useThreadPlace()).toBe("sidebar");
+  });
+});
+
+describe("threads in Advanced mode's sidebar", () => {
+  it.each([
+    ["sidebar", true, true],
+    ["sidebar", false, false],
+    ["tabs", true, false],
+    ["tabs", false, false],
+  ])("list under each bot only for the sidebar choice in Advanced mode (%s, advanced %s → %s)", async (place, advanced, shown) => {
+    vi.doMock("./interface-mode", () => ({ useAdvancedMode: () => advanced }));
+    const preference = await import("./thread-preferences");
+    local.setItem(preference.THREAD_PLACE_KEY, place);
+    expect(preference.useShowThreads()).toBe(shown);
     vi.doUnmock("./interface-mode");
   });
 });

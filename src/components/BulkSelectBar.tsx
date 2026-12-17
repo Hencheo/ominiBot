@@ -182,7 +182,7 @@ export function ThreadListFooter({ bulk, rows, selected, total, canShowAll, canS
   canShowAll: boolean;
   canSelect: boolean;
   onShowAll: () => void;
-  /** Offered instead of "Show all" while a remembered full list is on and the short list would hide threads. */
+  /** Offered instead of "Show all" while the full list is on and the short list would hide threads. */
   onShowFewer?: () => void;
   maxDeletable?: number;
   freshConversation: boolean;

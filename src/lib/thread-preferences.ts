@@ -2,9 +2,12 @@ import { useSyncExternalStore } from "react";
 
 import { useAdvancedMode } from "./interface-mode";
 
-export const SHOW_THREADS_KEY = "omini-show-threads";
+export type ThreadPlace = "tabs" | "sidebar";
 
-let sessionChoice: boolean | undefined;
+export const THREAD_PLACE_KEY = "omini-thread-place";
+export const DEFAULT_THREAD_PLACE: ThreadPlace = "sidebar";
+
+let sessionChoice: ThreadPlace | undefined;
 const listeners = new Set<() => void>();
 
 function storage(): Storage | undefined {
@@ -15,13 +18,19 @@ function storage(): Storage | undefined {
   }
 }
 
-export function showThreads(): boolean {
-  if (sessionChoice !== undefined) return sessionChoice;
+const isPlace = (value: unknown): value is ThreadPlace => value === "tabs" || value === "sidebar";
+
+function storedPlace(): ThreadPlace | undefined {
   try {
-    return storage()?.getItem(SHOW_THREADS_KEY) !== "0";
+    const value = storage()?.getItem(THREAD_PLACE_KEY);
+    return isPlace(value) ? value : undefined;
   } catch {
-    return true;
+    return undefined;
   }
+}
+
+export function threadPlace(): ThreadPlace {
+  return sessionChoice ?? storedPlace() ?? DEFAULT_THREAD_PLACE;
 }
 
 function notify() {
@@ -29,7 +38,7 @@ function notify() {
 }
 
 function onStorage(event: StorageEvent) {
-  if (event.key !== SHOW_THREADS_KEY && event.key !== null) return;
+  if (event.key !== THREAD_PLACE_KEY && event.key !== null) return;
   if (event.storageArea && event.storageArea !== storage()) return;
   sessionChoice = undefined;
   notify();
@@ -48,20 +57,32 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-export function setShowThreads(enabled: boolean): void {
-  sessionChoice = enabled;
+export function setThreadPlace(place: ThreadPlace): void {
+  sessionChoice = place;
   try {
-    storage()?.setItem(SHOW_THREADS_KEY, enabled ? "1" : "0");
+    storage()?.setItem(THREAD_PLACE_KEY, place);
   } catch {
   }
   notify();
 }
 
-export function useShowThreadsChoice(): boolean {
-  return useSyncExternalStore(subscribe, showThreads, () => true);
+/** A window with no choice of its own starts from its place's `features.threadTabs`. */
+export function adoptThreadTabsSwitch(features: { threadTabs?: boolean } | null | undefined): void {
+  if (sessionChoice !== undefined || storedPlace() !== undefined) return;
+  if (typeof features?.threadTabs !== "boolean") return;
+  setThreadPlace(features.threadTabs ? "tabs" : "sidebar");
 }
 
+export function useThreadPlace(): ThreadPlace {
+  return useSyncExternalStore(subscribe, threadPlace, () => DEFAULT_THREAD_PLACE);
+}
+
+export function useThreadTabs(): boolean {
+  return useThreadPlace() === "tabs";
+}
+
+/** Whether Advanced mode's sidebar lists each bot's threads under it. */
 export function useShowThreads(): boolean {
-  const chosen = useShowThreadsChoice();
-  return useAdvancedMode() && chosen;
+  const place = useThreadPlace();
+  return useAdvancedMode() && place === "sidebar";
 }

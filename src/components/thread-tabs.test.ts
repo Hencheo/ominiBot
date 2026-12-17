@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Task } from "@/state/store";
 import { newChatThreadId } from "@/state/new-chat";
-import { botShowsTabs, neighbourOf, showsTabs, stripTabs, threadTabs, type TabsBot } from "./thread-tabs";
+import { botShowsTabs, MOST_TABS, neighbourOf, showsTabs, splitTabs, stripTabs, threadTabs, type TabsBot } from "./thread-tabs";
 
 const task = (threadId: string, at: number, extra: Partial<Task> = {}): Task => ({ threadId, title: threadId, createdAt: at, lastThreadOrderAt: at, ...extra });
 
@@ -24,12 +24,23 @@ describe("thread tabs", () => {
     expect(threadTabs(bot(tasks, { threadId: "mine", switchingTo: "run" })).map((tab) => tab.threadId)).toEqual(["mine", "run"]);
   });
 
-  it("counts a thread another bot opened while it is still going, so a bot whose work comes from teammates gets its switcher", () => {
+  it("leaves out a thread another bot opened until it needs a look, as the sidebar does", () => {
     const lead = { botId: "lead", name: "Lead", at: 1 };
     const tasks = [task("main", 1, { openedBy: lead }), task("steer", 3, { openedBy: lead }), task("gemini", 2, { openedBy: lead }), task("done", 4, { openedBy: lead, closedBy: lead })];
     const helper = bot(tasks, { threadId: "main", mainThreadId: "main" });
-    expect(threadTabs(helper).map((tab) => tab.threadId)).toEqual(["steer", "gemini", "main"]);
-    expect(botShowsTabs(helper, null)).toBe(true);
+    expect(threadTabs(helper).map((tab) => tab.threadId)).toEqual(["main"]);
+    expect(botShowsTabs(helper, null)).toBe(false);
+
+    const asking = bot([...tasks.slice(0, 1), task("steer", 3, { openedBy: lead, activity: "waiting-on-you" }), task("gemini", 2, { openedBy: lead, unread: true }),
+      task("busy", 5, { openedBy: lead, busy: true }), task("pinned", 6, { openedBy: lead, pinned: true })], { threadId: "main", mainThreadId: "main" });
+    expect(threadTabs(asking).map((tab) => tab.threadId)).toEqual(["pinned", "busy", "steer", "gemini", "main"]);
+    expect(threadTabs({ ...helper, threadId: "gemini" }).map((tab) => tab.threadId)).toEqual(["gemini", "main"]);
+  });
+
+  it("gives a filed thread another bot opened its tab", () => {
+    const lead = { botId: "lead", name: "Lead", at: 1 };
+    const filed = bot([task("mine", 1), task("report", 2, { openedBy: lead, projectId: "taxes" })], { threadId: "mine", projects: [{ id: "taxes", name: "Taxes" }] });
+    expect(threadTabs(filed).map((tab) => tab.threadId)).toEqual(["report", "mine"]);
   });
 
   it("keeps the main thread whoever opened it, even when another thread is on screen", () => {
@@ -84,5 +95,27 @@ describe("thread tabs", () => {
     expect(neighbourOf(tabs, "a")).toBe("b");
     expect(neighbourOf(tabs, "c")).toBe("b");
     expect(neighbourOf(tabs, "nope")).toBeUndefined();
+  });
+});
+
+describe("tabs past the strip's room", () => {
+  const many = threadTabs(bot(Array.from({ length: MOST_TABS + 3 }, (_, at) => task(`t${at}`, 100 - at)), { threadId: "t0" }));
+
+  it("draws every tab while they fit", () => {
+    const few = many.slice(0, MOST_TABS);
+    expect(splitTabs(few, "t0")).toEqual({ shown: few, more: [] });
+  });
+
+  it("draws the first ones and puts the oldest in More threads", () => {
+    const { shown, more } = splitTabs(many, "t0");
+    expect(shown.map((tab) => tab.threadId)).toEqual(many.slice(0, MOST_TABS).map((tab) => tab.threadId));
+    expect(more.map((tab) => tab.threadId)).toEqual(["t8", "t9", "t10"]);
+  });
+
+  it("keeps the open tab on the strip even when it is among the oldest", () => {
+    const { shown, more } = splitTabs(many, "t10");
+    expect(shown).toHaveLength(MOST_TABS);
+    expect(shown.at(-1)?.threadId).toBe("t10");
+    expect(more.map((tab) => tab.threadId)).toEqual(["t7", "t8", "t9"]);
   });
 });

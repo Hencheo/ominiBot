@@ -4,7 +4,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { initialState, type Bot } from "@/state/store";
-import { forgetSidebarShowAllForTests, SIDEBAR_SHOW_ALL_KEY } from "@/lib/sidebar-preferences";
 
 vi.mock("./DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({}) }));
 vi.mock("@/lib/interface-mode", async (original) => ({ ...await original<typeof import("@/lib/interface-mode")>(), useAdvancedMode: () => true }));
@@ -48,44 +47,76 @@ const click = async (label: string) => {
   expect(target, label).toBeTruthy();
   await act(async () => { target!.click(); });
 };
-const saved = () => JSON.parse(localStorage.getItem(SIDEBAR_SHOW_ALL_KEY) ?? "[]");
 
 beforeEach(() => {
   localStorage.clear();
-  forgetSidebarShowAllForTests();
 });
 afterEach(() => { document.body.innerHTML = ""; });
 
 describe("a bot's Show all threads", () => {
-  it("stays on after the list unmounts (bot collapsed or app reloaded) until Show fewer", async () => {
+  it("lasts while the list is up, and the short list is back once it unmounts (bot collapsed or app reloaded)", async () => {
     await mount();
     expect(host.textContent).not.toContain("Loose chat 0");
     await click("Show all 11 threads");
     expect(host.textContent).toContain("Loose chat 0");
-    await unmount();
-
-    forgetSidebarShowAllForTests(); // read it back from storage, as a reload would
-    expect(saved()).toEqual(["omini"]);
-    await mount();
-    expect(host.textContent).toContain("Loose chat 0");
-    expect(button("Show all 11 threads")).toBeUndefined();
-
     await click("Show fewer threads");
     expect(host.textContent).not.toContain("Loose chat 0");
+    await click("Show all 11 threads");
+    await unmount();
+
+    await mount();
+    expect(host.textContent).not.toContain("Loose chat 0");
     expect(button("Show all 11 threads")).toBeTruthy();
-    expect(saved()).toEqual([]);
     await unmount();
   });
 
-  it("reads a change another window saved while no list was showing", async () => {
+  it("goes back to the short list once the bot is left", async () => {
     await mount();
     await click("Show all 11 threads");
-    await unmount();
-
-    localStorage.setItem(SIDEBAR_SHOW_ALL_KEY, "[]"); // another window picked Show fewer meanwhile
-    await mount();
+    await act(async () => {
+      root.render(createElement(BotThreadList, { ...botRowProps(initialState, vi.fn(), bot, { density: "comfortable", query: "", onMenu: vi.fn() }), selected: false }));
+    });
     expect(host.textContent).not.toContain("Loose chat 0");
     expect(button("Show all 11 threads")).toBeTruthy();
+    await unmount();
+  });
+});
+
+describe("a bot's Search threads field", () => {
+  const field = () => host.querySelector<HTMLInputElement>("[data-sidebar-thread-search]");
+  const type = async (text: string) => {
+    const input = field()!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  };
+
+  it("shows once a bot has many threads and finds one the short list hides", async () => {
+    await mount();
+    expect(field()?.getAttribute("aria-label")).toBe("Search threads");
+    await type("chat 0");
+    expect(host.textContent).toContain("Loose chat 0");
+    expect(host.textContent).not.toContain("Loose chat 5");
+    await type("");
+    expect(host.textContent).not.toContain("Loose chat 0");
+    await unmount();
+  });
+
+  it("stays away from a bot with few threads, and while the sidebar's own search is on", async () => {
+    const before = bot.tasks;
+    bot.tasks = loose.slice(0, 3);
+    await mount();
+    expect(field()).toBeNull();
+    await unmount();
+    bot.tasks = before;
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () => {
+      root.render(createElement(BotThreadList, { ...botRowProps(initialState, vi.fn(), bot, { density: "comfortable", query: "Loose", onMenu: vi.fn() }), selected: true }));
+    });
+    expect(field()).toBeNull();
     await unmount();
   });
 });
@@ -117,7 +148,6 @@ describe("a bot's main thread", () => {
     expect(rows().filter((id) => id === "loose-0")).toHaveLength(1);
     expect(rows()).toHaveLength(11);
     await unmount();
-    forgetSidebarShowAllForTests();
     localStorage.clear();
     bot.mainThreadId = "filed-plain";
     await mount();

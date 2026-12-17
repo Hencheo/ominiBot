@@ -8,7 +8,6 @@ import { SettingRow, SettingsGroup, SettingsRows, Switch } from "../../SettingsP
 
 const COPY: Record<Feature, { title: LocaleKey; line: LocaleKey }> = {
   skillBurger: { title: "settings.features.skillBurger", line: "settings.features.skillBurgerLine" },
-  threadTabs: { title: "settings.features.threadTabs", line: "settings.features.threadTabsLine" },
   suggestedReplies: { title: "settings.features.suggestedReplies", line: "settings.features.suggestedRepliesLine" },
 };
 
@@ -47,7 +46,6 @@ export function FeaturesPage() {
     <SettingsGroup block="features">
       <SettingsRows>
         <FeatureRow name="skillBurger" />
-        <FeatureRow name="threadTabs" />
         <FeatureRow name="suggestedReplies" />
       </SettingsRows>
     </SettingsGroup>

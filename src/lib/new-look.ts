@@ -5,7 +5,6 @@ import { FONT_KEY } from "./fonts";
 import { ADVANCED_MODE_KEY, setAdvancedMode, settleAdvancedModeDefault } from "./interface-mode";
 import { hasPriorRun } from "./prior-run";
 import { SIMPLE_ONLY } from "./simple-only";
-import { SHOW_THREADS_KEY } from "./thread-preferences";
 import { WEB_PANELS_KEY } from "./web-panel-preferences";
 
 /** What this browser's mode was when Simple became the only one: "due" (Advanced; the one-time notice is owed), "seen"
@@ -14,7 +13,7 @@ export const NEW_LOOK_KEY = "omini-new-look";
 
 /** Device settings only Advanced mode could change: each goes back to its default once. The sidebar's are spelled out,
  * since importing its module would put zod in the first page's bundle. */
-export const ADVANCED_ONLY_PREFS = [FONT_KEY, CHAT_WIDTH_KEY, SHOW_THREADS_KEY, "omini-show-run-card", WEB_PANELS_KEY,
+export const ADVANCED_ONLY_PREFS = [FONT_KEY, CHAT_WIDTH_KEY, "omini-show-threads", "omini-show-run-card", WEB_PANELS_KEY,
   "ominibot.sidebarToolsLayout", "ominibot.pinnedCircles", "ominibot.universalPins"];
 
 /** "due" once a browser that was on Advanced is put back on it, until the word that Advanced is back is closed ("seen"). */

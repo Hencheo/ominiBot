@@ -4016,7 +4016,6 @@
   "settings.vault.connectManager": "Einen Passwortmanager verbinden",
   "settings.vault.managerLine": "Lass Bots Logins aus den Tresoren deines Passwortmanagers nutzen.",
   "settings.experimental.short": "Frühe Funktionen können sich ändern, während wir sie testen.",
-  "settings.threadDisplay.short": "Zeigt Thread-Listen in der Seitenleiste. Ausblenden behält deinen Verlauf.",
   "settings.pinnedCircles.short": "Zeigt angeheftete Bots als große Avatare oben in der Seitenleiste.",
   "settings.toolCalls.short": "Zeigt jedes Tool, das ein Bot im Chat ausführt. Fehler erscheinen immer.",
   "webPanels.bar.label": "Eigene Seiten",
@@ -4148,8 +4147,6 @@
   "settings.talk.title": "Mit OminiBot aus jeder App sprechen",
   "settings.theme.lightOrDark": "Hell oder dunkel",
   "settings.theme.title": "Theme",
-  "settings.threadDisplay.show": "Threads zeigen",
-  "settings.threadDisplay.title": "Threads",
   "settings.threads.title": "Parallele Threads",
   "settings.universalPins.subtitle": "Angeheftete Bots aus jeder Gruppe oben in der Seitenleiste halten, auch den Chef einer Gruppe. Sie bleiben dort, während der Rest der Liste scrollt.",
   "settings.universalPins.title": "Universelle Anheftungen",
@@ -4479,8 +4476,6 @@
   "settings.page.features": "Funktionen",
   "settings.features.skillBurger": "Skill Burger",
   "settings.features.skillBurgerLine": "Speichert den Lauf eines Bots als Schritte, die du erneut ausführen kannst",
-  "settings.features.threadTabs": "Thread-Tabs",
-  "settings.features.threadTabsLine": "Zeigt die Threads eines Bots als Tabs über dem Chat",
   "settings.features.suggestedReplies": "Antwortvorschläge",
   "settings.features.suggestedRepliesLine": "Schlägt nach einer Bot-Antwort vor, was du als Nächstes schreiben könntest. Die KI des Bots schreibt ihn mit ihrem kleinsten Modell, das verbraucht etwas von deinem Abo oder API-Guthaben.",
   "composer.placeholder.newThread": "Einen Thread in {name} beginnen",
@@ -4567,5 +4562,11 @@
   "githubSignIn.tokenPlaceholder": "github_pat_…",
   "approval.status.teammateSkills": "Team-Skills geändert",
   "approval.applied.skill.teammates": "{name} hat Skills im Team geändert: {title}",
-  "skills.request.reviewTeammates": "Prüfe jede Änderung, bevor du sie anwendest"
+  "skills.request.reviewTeammates": "Prüfe jede Änderung, bevor du sie anwendest",
+  "settings.threadPlace.title": "Wo die Threads eines Bots erscheinen",
+  "settings.threadPlace.subtitle": "Als Tabs über dem Chat oder als Liste unter dem Bot in der Seitenleiste",
+  "settings.threadPlace.tabs": "Tabs oben",
+  "settings.threadPlace.sidebar": "Liste in der Seitenleiste",
+  "task.searchThreads": "Threads durchsuchen",
+  "task.moreThreads": "Weitere Threads"
 }

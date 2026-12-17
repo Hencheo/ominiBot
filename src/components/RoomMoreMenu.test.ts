@@ -25,7 +25,7 @@ vi.mock("@/state/store", async (importOriginal) => {
     useStore: () => ({ state: { ...original.initialState, config: { rooms: { turnTimeoutMinutes: 5 } } }, dispatch: fixture.dispatch }),
   };
 });
-vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => fixture.threadsShown }));
+vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => fixture.threadsShown, useThreadTabs: () => false }));
 vi.mock("./room-feed/use-room-feed", () => ({ useRoomFeed: () => fixture.feed }));
 vi.mock("@/lib/chat-find", () => ({ requestChatFind: fixture.find, useChatFindOpen: () => fixture.findOpen }));
 vi.mock("@/lib/export-transcript", () => ({

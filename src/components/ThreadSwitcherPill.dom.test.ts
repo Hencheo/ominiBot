@@ -83,15 +83,17 @@ describe("the pill's thread switcher", () => {
     expect(sent()).toEqual([{ type: "newTask", botId: "pepper" }]);
   });
 
-  it("shows for a bot whose second open thread another bot opened, beside its main thread", () => {
+  it("shows for a bot whose second open thread another bot opened once it needs a look, beside its main thread", () => {
     const lead = { botId: "lead", name: "Lead", at: 1 };
     render(pepper([task("sales", "Weekly sales", 5), task("brief", "Launch brief", 3, { openedBy: lead })], "sales"));
+    expect(q("[data-chathead-threads]")).toBeNull();
+    render(pepper([task("sales", "Weekly sales", 5), task("brief", "Launch brief", 3, { openedBy: lead, unread: true })], "sales"));
     act(() => q("[data-chathead-threads]")!.click());
     expect(chips().map((chip) => chip.textContent)).toEqual(["Weekly sales", "Launch brief"]);
   });
 
   it("Ctrl+Tab walks the threads in the order the pill lists them, wrapping", () => {
-    const helper = task("brief", "Launch brief", 4, { openedBy: { botId: "lead", name: "Lead", at: 1 } });
+    const helper = task("brief", "Launch brief", 4, { openedBy: { botId: "lead", name: "Lead", at: 1 }, activity: "waiting-on-you" });
     const threads = [...THREADS, helper];
     render(pepper(threads, "launch"));
     act(() => q("[data-chathead-threads]")!.click());

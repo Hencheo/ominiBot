@@ -6,11 +6,12 @@ import { setLocale } from "@/lib/i18n";
 import type { Bot, Task } from "@/state/store";
 
 const drawn = vi.hoisted(() => ({ avatars: 0 }));
-vi.mock("@/lib/use-feature", () => ({ useFeature: (name: string) => name === "threadTabs" }));
+vi.mock("@/lib/thread-preferences", () => ({ useThreadTabs: () => true }));
 vi.mock("@/state/store-select", () => ({ useStoreDispatch: () => vi.fn(), useStoreSelector: () => undefined }));
 vi.mock("./Avatar", () => ({ BotAvatar: () => { drawn.avatars++; return null; } }));
 
 import { HeaderThreadTabs } from "./HeaderThreadTabs";
+import { MOST_TABS } from "./thread-tabs";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -26,11 +27,12 @@ const draw = (bot: Bot) => act(() => root!.render(createElement(HeaderThreadTabs
 const selected = () => document.querySelector('[role="tab"][aria-selected="true"]')?.getAttribute("data-tab-id");
 
 describe("thread tab strip while a reply streams", () => {
-  it("does not draw its 60 tabs again for a bot update that changes none of them", () => {
+  it("does not draw the tabs of its 60 threads again for a bot update that changes none of them", () => {
     root = createRoot(document.body.appendChild(document.createElement("div")));
     draw(kiwi());
     const first = drawn.avatars;
-    expect(document.querySelectorAll('[role="tab"]')).toHaveLength(60);
+    expect(document.querySelectorAll('[role="tab"]')).toHaveLength(MOST_TABS);
+    expect(document.querySelector("[data-thread-tabs-more] button")?.textContent).toBe("52 more");
 
     draw(kiwi({ messages: [{ id: "m1" } as Bot["messages"][number]], turnStartedAt: 5, activity: "working" } as Partial<Bot>));
     draw(kiwi({ tasks: tasks().map((one) => ({ ...one, lastActivityAt: 9 })) } as Partial<Bot>));

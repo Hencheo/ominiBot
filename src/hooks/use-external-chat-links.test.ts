@@ -8,7 +8,7 @@ vi.mock("react", async (original) => ({
   useState: () => [fixture.link, (next: string | null) => { fixture.link = next; }],
   useEffect: (effect: EffectCallback) => { fixture.effects.push(effect); },
 }));
-vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => fixture.showThreads }));
+vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => fixture.showThreads, useThreadTabs: () => false }));
 
 import { useDesktopNotificationOpens, useExternalChatLinks } from "./use-external-chat-links";
 
