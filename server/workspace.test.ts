@@ -458,7 +458,7 @@ describe("workspace", () => {
     expect(memory).toMatchObject({ truncated: true, lines: MEMORY_MAX_LINES + 50 });
     const managed = memorySystemPrompt(BOT, { managedWrites: true });
     expect(managed).toContain(`[MEMORY.md is ${MEMORY_MAX_LINES + 50} lines and ${memory!.bytes} bytes; only the first ${MEMORY_MAX_LINES} lines / ${MEMORY_MAX_BYTES} bytes are shown above.]`);
-    expect(managed).toContain(`shown to you at the start of every session (up to ${MEMORY_MAX_LINES} lines / 24 KB).`);
+    expect(managed).toContain(`shown to you at the start of every session (up to ${MEMORY_MAX_LINES} lines / 8 KB).`);
     expect(managed).not.toContain("archive");
     expect(managed).not.toContain("Consolidate");
     expect(managed).not.toContain("short and curated");

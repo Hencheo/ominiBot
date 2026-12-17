@@ -28,7 +28,7 @@ export function ensureTaskWorkspace(botId: string, threadId: string): string {
 }
 
 export const MEMORY_MAX_LINES = 200;
-export const MEMORY_MAX_BYTES = 24_000;
+export const MEMORY_MAX_BYTES = 8_000;
 export const MEMORY_ENTRY_MAX_CHARS = 1_000;
 export const MEMORY_ENTRY_MAX_LINES = 20;
 export const ARCHIVE_TOPIC = "archive.md";
