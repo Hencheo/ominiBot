@@ -4,6 +4,7 @@ import { EMAIL_CREDENTIAL } from "../../shared/email.ts";
 import { OPTIONS_CARD_LIMITS, WATCHER_OPTIONS_CARD_BOT_ID } from "../../shared/options-card.ts";
 import { FILE_MAX_BYTES, limitMegabytes } from "../../shared/upload-limits.ts";
 import { agentToolAnnotations } from "../agent-tool-policy.ts";
+import { BOT_MESSAGE_MAX } from "../bot-message-limit.ts";
 import { CHAT_CARD_TOOL_DEFINITIONS } from "./agents-chat-card-tools.ts";
 import { DEVS_TOOL_DEFINITIONS } from "./agents-devs-tools.ts";
 import { HELPER_TOOL_DEFINITIONS } from "./agents-helper-tools.ts";
@@ -183,7 +184,7 @@ const TOOL_DEFINITIONS = [
     inputSchema: { type: "object", additionalProperties: false, properties: {
       group_id: { type: "string", description: "Another room, from list_room_targets." },
       bot_ids: { type: "array", items: { type: "string", description: "A teammate's name, preferred, or its id from list_bots; an id's first 8 characters or more work too." }, minItems: 1, maxItems: 4, uniqueItems: true },
-      message: { type: "string", minLength: 1, maxLength: MESSAGE_MAX, description: `Task or question, up to ${MESSAGE_MAX} characters. One per responsibility.` },
+      message: { type: "string", minLength: 1, maxLength: MESSAGE_MAX, description: `Task or question, under ${BOT_MESSAGE_MAX.toLocaleString("en-US")} characters (longer is refused). One per responsibility.` },
       reason: { type: "string", maxLength: HANDOFF_REASON_MAX, description: `One-line reason shown as a chip, up to ${HANDOFF_REASON_MAX} characters.` },
       rework: { type: "boolean", description: "True only for concrete work after a teammate's work finished or failed: a fix, a re-check, a retry or a follow-up task." },
       thread: { type: "string", description: "standing (default), new (its own history and run), or a threadId from your receipts or list_threads." },
