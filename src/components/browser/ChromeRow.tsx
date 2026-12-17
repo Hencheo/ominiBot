@@ -1,7 +1,7 @@
 // The tab strip and address bar above a bot's browser. The address bar follows pingdotgg/t3code@00cdceb1
 // apps/web/src/components/preview/PreviewChromeRow.tsx, MIT License, Copyright (c) 2026 T3 Tools Inc. (full text in
 // third_party/t3-code/LICENSE); modified: OminiBot's tabs, control pill and profile button.
-import { AppWindow, ArrowLeft, ArrowRight, Globe, Hand, Loader2, Maximize, Minimize, Plus, RotateCw, Shrink, UserRound, X } from "lucide-react";
+import { AppWindow, ArrowLeft, ArrowRight, Globe, Hand, Grid2x2, Loader2, Maximize, Minimize, Plus, RotateCw, Shrink, UserRound, X } from "lucide-react";
 import { forwardRef, useState, type ReactNode } from "react";
 
 import type { PreviewStreamControl } from "@/lib/browser-stream-client";
@@ -74,6 +74,8 @@ export const ChromeRow = forwardRef<HTMLInputElement, {
   onFullscreen: () => void;
   onMaximize: () => void;
   onProfiles: () => void;
+  /** Back to every bot's browser, in small. */
+  onBack?: () => void;
 }>(function ChromeRow(props, addressRef) {
   const { botName, tabs, nav, connected, control, takeStatus, commandsReady } = props;
   const [draft, setDraft] = useState("");
@@ -86,6 +88,7 @@ export const ChromeRow = forwardRef<HTMLInputElement, {
   return (
     <div className="shrink-0 border-b border-hairline/40">
       <div className="flex min-h-10 items-center gap-1 px-2 pt-1">
+        {props.onBack && <button type="button" className={`${button} shrink-0`} aria-label={t("browser.grid.back")} title={t("browser.grid.back")} onClick={props.onBack}><Grid2x2 size={16} /></button>}
         <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" role="tablist" aria-label={t("browser.panel.tabs")}>
           {tabs.length ? tabs.map((tab) => (
             <div key={tab.tabId} className={`flex max-w-52 shrink-0 items-center gap-1 rounded-xl px-1 text-[12px] ${tab.active ? "bg-inset text-ink" : "text-ink-secondary"}`}>

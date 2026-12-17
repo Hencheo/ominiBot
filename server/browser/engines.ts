@@ -4,6 +4,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
+import type { BrowserThumbnail } from "../../shared/browser-thumbnail.ts";
 import type { BrowserLive } from "../browser-live.ts";
 import type { BrowserRuntime, BrowserSpawnSpec } from "../browser-runtime.ts";
 import type { StepContext } from "../browser-steps.ts";
@@ -442,6 +443,11 @@ export class LiveRouter {
   /** The person takes a tab of a desktop pane from the bot, or hands it back; null where there is no such pane tab. */
   hold({ session, spec }: SessionSpec, tab: string, held: boolean): string | null {
     return chromeTarget(session, spec) ? this.#chrome.service.holdTab(session, tab, held) : null;
+  }
+
+  /** The new engine's running browsers only: the old engine draws no picture outside a turn. */
+  thumbnail({ session, spec }: SessionSpec, botId: string): Promise<BrowserThumbnail | null> {
+    return chromeTarget(session, spec) ? this.#chrome.service.thumbnail(session, botId) : Promise.resolve(null);
   }
 
   download({ session, spec }: SessionSpec, id: string): Download | undefined {

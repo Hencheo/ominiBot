@@ -67,6 +67,17 @@ afterEach(() => {
 });
 
 describe("the browser panel's native pane", () => {
+  it("opens over the whole window when asked, keeps the pane, and goes back to the grid", async () => {
+    engine.pane = true;
+    const back = vi.fn();
+    flushSync(() => root.render(createElement(LiveBrowser, { bot, startMaximized: true, onBack: back })));
+    await settle();
+    expect(host.querySelector("[data-browser-transport]")?.className).toContain("fixed inset-0");
+    expect(show.mock.calls.at(-1)?.[0]).toMatchObject({ botId: "scout", visible: true });
+    (host.querySelector('button[aria-label="All browsers"]') as HTMLButtonElement).click();
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+
   it("never asks the app for a pane while the setting is off", async () => {
     flushSync(() => root.render(createElement(LiveBrowser, { bot })));
     await settle();

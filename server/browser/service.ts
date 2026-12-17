@@ -9,6 +9,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import type { BrowserThumbnail } from "../../shared/browser-thumbnail.ts";
 import { scrubHeldSecrets } from "../../shared/redact.ts";
 import { BrowserLanes } from "../browser-lane.ts";
 import { BROWSER_CALL_DEFAULTS, type BrowserTiming } from "../browser-runtime.ts";
@@ -32,6 +33,7 @@ import type { HoldLimits } from "./hold.ts";
 import { errorResult, shapeResult, textResult, withParts, type ToolResult } from "./shape.ts";
 import { TabRegistry, type Tab } from "./tabs.ts";
 import { parseToolCall, RESTART_TOOL, TOOL_LIST } from "./tools.ts";
+import { ThumbnailCache, type ThumbnailState } from "./thumbnails.ts";
 import { ViewerHub, type Viewer, type ViewerOptions, type ViewerOutput } from "./viewers/core.ts";
 
 /** One profile's browser as the server names it: the session (bot-<id>, a profile's partition, guest-…) and its key. */
@@ -654,6 +656,20 @@ export class BrowserService {
       const shot = await profile.hub.paused(tab, () => tab.page.screenshot({ format: "jpeg", quality: 80 }));
       return { png: shot.data.toString("base64"), format: "jpeg" as const };
     });
+  }
+
+  readonly #thumbnails = new ThumbnailCache({ state: (session) => this.#thumbnailState(session), capture: (session) => this.previewFrame(session) });
+
+  /** The grid's picture of this session's running browser, without starting one; null while it does not run. */
+  thumbnail(session: string, botId: string): Promise<BrowserThumbnail | null> {
+    return this.#thumbnails.get(session, botId);
+  }
+
+  #thumbnailState(session: string): ThumbnailState | null {
+    const profile = this.#bySession(session);
+    const tab = profile?.run && !profile.run.closing ? profile.active() : null;
+    if (!profile || !tab) return null;
+    return { tab: tab.id, tabs: profile.tabs.list().length, title: tab.page.title(), url: tab.page.url(), busy: this.working(session) };
   }
 
   /** Runs in the browser's lane, so no capture or read happens while a secret is typed; a hold it leaves is the typing tab's. */
