@@ -7,6 +7,7 @@ import { HARNESS_PROXY_TIMEOUT_MS, HARNESS_PROXY_TIMEOUTS_MS } from "./harness-b
 import { capToolListResult } from "./tool-count-limit.ts";
 import { toolsListResultForShareProfile } from "./tool-list-budget.ts";
 import { withoutResultImages } from "./mcp-text-only.ts";
+import { BROWSER_DISPATCH_TOOL, browserDispatchList, browserHelpText, readBrowserDispatch, withActionSchema, type ListedBrowserTool } from "./browser/dispatcher.ts";
 
 export const MAX_INPUT_BYTES = 1_048_576;
 export const MAX_OUTPUT_BYTES = 16_777_216;
@@ -63,9 +64,27 @@ async function boundedJson(response: Response, name: string): Promise<unknown> {
   } finally { await reader.cancel().catch(() => {}); }
 }
 
+const errorResult = (text: string) => ({ content: [{ type: "text", text }], isError: true });
+
+async function browserTools(post: (method: "tools/list", params: unknown) => Promise<unknown>): Promise<ListedBrowserTool[]> {
+  const tools = ((await post("tools/list", {})) as { tools?: unknown } | null)?.tools;
+  return Array.isArray(tools) ? tools.filter((tool): tool is ListedBrowserTool => typeof (tool as { name?: unknown } | null)?.name === "string") : [];
+}
+
+/** One agent_browser call, run as the browser tool it names: the server sees only that tool's own name and arguments. */
+async function dispatchBrowserCall(args: unknown, post: (method: "tools/list" | "tools/call", params: unknown) => Promise<unknown>): Promise<unknown> {
+  const dispatch = readBrowserDispatch(args);
+  if ("error" in dispatch) return errorResult(dispatch.error);
+  if ("help" in dispatch) return { content: [{ type: "text", text: browserHelpText(dispatch.help, await browserTools(post)) }] };
+  const result = await post("tools/call", dispatch.call);
+  if ((result as { isError?: unknown } | null)?.isError !== true) return result;
+  const tools = await browserTools(post).catch(() => []);
+  return withActionSchema(result, tools.find((tool) => tool.name === dispatch.call.name));
+}
+
 export async function harnessMcpRequest(
   frame: unknown,
-  connection: { url: string; token: string; kind: HarnessMcpKind; toolLimit?: number; schemaProfile?: unknown; textOnly?: boolean },
+  connection: { url: string; token: string; kind: HarnessMcpKind; toolLimit?: number; schemaProfile?: unknown; textOnly?: boolean; browserDispatch?: boolean },
 ): Promise<unknown | undefined> {
   if (!frame || typeof frame !== "object" || Array.isArray(frame)) return failure(null, null, "Invalid request.", -32600);
   const message = frame as { id?: RpcId; jsonrpc?: unknown; method?: unknown; params?: unknown };
@@ -87,20 +106,27 @@ export async function harnessMcpRequest(
     if (!connection.token || url.protocol !== "http:" || !["127.0.0.1", "localhost", "[::1]"].includes(url.hostname) || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
       throw new Error(`${name} connection is not configured. Start a new bot turn from OminiBot.`);
     }
-    const body = JSON.stringify({ method: message.method, params: message.params ?? {} });
-    if (Buffer.byteLength(body) > MAX_INPUT_BYTES) throw new Error(`${name} request exceeded the size limit.`);
-    const response = await fetch(new URL(`/api/internal/${connection.kind}/mcp`, url), {
-      method: "POST", redirect: "error",
-      headers: { "content-type": "application/json", authorization: `Bearer ${connection.token}` },
-      body, signal: AbortSignal.timeout(HARNESS_PROXY_TIMEOUTS_MS[connection.kind] ?? HARNESS_PROXY_TIMEOUT_MS),
-    });
-    const payload = await boundedJson(response, name) as { result?: unknown; error?: unknown };
-    if (!response.ok || !payload || typeof payload !== "object" || !Object.hasOwn(payload, "result")) {
-      throw new Error(typeof payload?.error === "string" ? payload.error.slice(0, 2_000) : `${name} server is unavailable. Start a new bot turn or try again.`);
-    }
+    const post = async (method: "tools/list" | "tools/call", params: unknown): Promise<unknown> => {
+      const body = JSON.stringify({ method, params: params ?? {} });
+      if (Buffer.byteLength(body) > MAX_INPUT_BYTES) throw new Error(`${name} request exceeded the size limit.`);
+      const response = await fetch(new URL(`/api/internal/${connection.kind}/mcp`, url), {
+        method: "POST", redirect: "error",
+        headers: { "content-type": "application/json", authorization: `Bearer ${connection.token}` },
+        body, signal: AbortSignal.timeout(HARNESS_PROXY_TIMEOUTS_MS[connection.kind] ?? HARNESS_PROXY_TIMEOUT_MS),
+      });
+      const payload = await boundedJson(response, name) as { result?: unknown; error?: unknown };
+      if (!response.ok || !payload || typeof payload !== "object" || !Object.hasOwn(payload, "result")) {
+        throw new Error(typeof payload?.error === "string" ? payload.error.slice(0, 2_000) : `${name} server is unavailable. Start a new bot turn or try again.`);
+      }
+      return payload.result;
+    };
     const log = (line: string) => console.warn(`[${connection.kind}] ${line}`);
+    const dispatching = connection.kind === "browser" && connection.browserDispatch === true;
     const result = message.method === "tools/list"
-      ? toolsListResultForShareProfile(capToolListResult(payload.result, connection.toolLimit, log), connection.schemaProfile, log) : payload.result;
+      ? toolsListResultForShareProfile(capToolListResult(dispatching ? browserDispatchList(await post("tools/list", message.params)) : await post("tools/list", message.params), connection.toolLimit, log), connection.schemaProfile, log)
+      : dispatching && (message.params as { name?: unknown } | null)?.name === BROWSER_DISPATCH_TOOL
+        ? await dispatchBrowserCall((message.params as { arguments?: unknown }).arguments, post)
+        : await post("tools/call", message.params);
     if (message.method === "tools/call" && connection.textOnly === true && withoutResultImages(result)) {
       log("replaced an image in a tool's result with a note: this model reads text only");
     }

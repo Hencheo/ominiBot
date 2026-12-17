@@ -13,11 +13,13 @@
 //
 // OminiBot's own servers stay `alwaysLoad` (claude.ts), so the CLI connects them before the first request:
 // `omini` (approvals and questions), `agents` (bots, rooms, jobs) and the browser when the turn plans to browse. With
-// tool search on, `agents` sends only a few tools whole and marks the rest deferred (agents-claude-defer.ts).
+// tool search on, `agents` sends only a few tools whole, find_tool and use_tool (whose description lists the other tools'
+// arguments) when the turn is bridged, and marks the rest deferred (agents-claude-defer.ts).
 import { readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { DEFER_TOOLS_ENV } from "./agents-claude-defer.ts";
+import { BROWSER_DISPATCH_ENV } from "../browser/dispatcher.ts";
 
 /** Only a regular file this small is read: a FIFO would hold the server's one thread. */
 const FILE_MAX_BYTES = 1024 * 1024;
@@ -135,4 +137,12 @@ export function claudeAgentsMount<Server extends { env?: Record<string, string> 
   return claudeToolSearchOn(toolSearch)
     ? { ...server, env: { ...server.env, [DEFER_TOOLS_ENV]: "1" }, alwaysLoad: true }
     : { ...server, alwaysLoad: true };
+}
+
+/** The browser server as a Claude turn mounts it: its tools behind agent_browser when nothing in the CLI judges a browser
+ * tool by its own name (no tool selection, the server pre-allowed), and connected before the first request when the turn
+ * plans to browse. */
+export function claudeBrowserMount<Server extends { env?: Record<string, string> }>(server: Server, options: { preload: boolean; dispatch: boolean }): Server & { alwaysLoad?: true } {
+  const mounted = options.dispatch && server.env ? { ...server, env: { ...server.env, [BROWSER_DISPATCH_ENV]: "1" } } : { ...server };
+  return options.preload ? { ...mounted, alwaysLoad: true } : mounted;
 }
