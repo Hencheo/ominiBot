@@ -197,7 +197,12 @@ export interface SendTurnInput {
       scope?: "local-computer";
     };
     /** Loopback URL and turn-scoped bearer for the engine's hook helper; hooks observe and inject context, never decide state. */
-    hooks?: { url: string; token: string };
+    hooks?: {
+      url: string;
+      token: string;
+      /** Hand each subagent the turn's ponytail rules as it starts; set only when the turn's mode is not off. */
+      subagentRules?: boolean;
+    };
     /** Peer-agent MCP proxy (list_bots / coordinate_bots); the harness owns turns, permissions and recursion limits. */
     agents?: { command: string; args: string[]; env: Record<string, string> };
     /** Physical Android phone tools over authorized USB debugging. */

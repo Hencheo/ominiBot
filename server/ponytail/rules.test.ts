@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildSystemPrompt } from "../system-prompt.ts";
-import { effectivePonytailMode, ponytailRules } from "./rules.ts";
+import { effectivePonytailMode, ponytailReachesSubagents, ponytailRules } from "./rules.ts";
 
 describe("ponytail mode", () => {
   it("defaults to full for a bot whose turn has a shell or file editing, off for the rest", () => {
@@ -16,6 +16,14 @@ describe("ponytail mode", () => {
     expect(effectivePonytailMode({ bot: "off", buildsCode: true })).toBe("off");
     expect(effectivePonytailMode({ thread: "ultra", bot: "lite", buildsCode: false })).toBe("ultra");
     expect(effectivePonytailMode({ thread: "off", bot: "full", buildsCode: true })).toBe("off");
+  });
+
+  it("starts a hook process per subagent only when the turn's mode is not off", () => {
+    expect(ponytailReachesSubagents("off")).toBe(false);
+    for (const mode of ["lite", "full", "ultra"] as const) expect(ponytailReachesSubagents(mode)).toBe(true);
+    expect(ponytailReachesSubagents(effectivePonytailMode({ thread: "off", bot: "ultra", buildsCode: true }))).toBe(false);
+    expect(ponytailReachesSubagents(effectivePonytailMode({ thread: "lite", bot: "off", buildsCode: false }))).toBe(true);
+    expect(ponytailReachesSubagents(effectivePonytailMode({ buildsCode: false }))).toBe(false);
   });
 });
 

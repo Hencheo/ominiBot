@@ -649,7 +649,7 @@ import { connectorFileDeps, connectorFileScope, prepareConnectorFiles, withMissi
 import { createConnectorCards } from "./host/connector-cards.ts";
 import { createLoginMailCodes } from "./host/login-mail-codes.ts"; import { startEngineSessionSweep } from "./host/engine-session-sweep.ts"; import { createLateToolResults } from "./host/late-tool-results.ts"; import { internalBodyRefusal } from "./host/internal-body-ids.ts";
 import { onThreadMade, onThreadSeen, personAsks as personAskAt, sawThread } from "./thread-presence.ts"; import { bearerForGrants, createEnginePrestart, prestartClosed } from "./engine-prestart.ts"; import { prestartAllowed } from "./drivers/session-idle.ts"; import { createWarmSummaryHost, HARNESS_IDLE_FRACTION } from "./host/warm-summary-host.ts"; import { warmSummaryEnabled } from "./warm-summary.ts"; import { createStepGuard, stepGuardQuestion, stepGuardSettings, type StepGuardStop } from "./turn-step-guard.ts";
-import { botMessageMax, botMessageRefusal, botToBotStylePrompt } from "./bot-message-limit.ts"; import { effectivePonytailMode, ponytailRules } from "./ponytail/rules.ts"; import { ponytailThreadModesFile } from "./ponytail/thread-modes.ts"; import { createPonytailChat, expandPonytailTurnText } from "./ponytail/chat-commands.ts";
+import { botMessageMax, botMessageRefusal, botToBotStylePrompt } from "./bot-message-limit.ts"; import { effectivePonytailMode, ponytailReachesSubagents, ponytailRules } from "./ponytail/rules.ts"; import { ponytailThreadModesFile } from "./ponytail/thread-modes.ts"; import { createPonytailChat, expandPonytailTurnText } from "./ponytail/chat-commands.ts";
 
 const PORT = Number(process.env.OMINI_PORT || process.env.OMINI_PORT || 8799);
 const WEBHOOK_PORT = Number(process.env.OMINI_WEBHOOK_PORT || PORT + 1);
@@ -1818,7 +1818,7 @@ function agentsIntegration(
 
 
 const hooksEnabled = () => process.env.OMINI_HOOKS !== "0";
-function hooksIntegration(botId: string, threadId: string, generation: string): { url: string; token: string } {
+function hooksIntegration(botId: string, threadId: string, generation: string, subagentRules: boolean): { url: string; token: string; subagentRules?: true } {
   const token = mintInternalCapability({
     botId,
     threadId,
@@ -1829,7 +1829,7 @@ function hooksIntegration(botId: string, threadId: string, generation: string): 
     createdBots: 0,
     openedThreads: 0,
   });
-  return { url: `http://127.0.0.1:${PORT}`, token };
+  return { url: `http://127.0.0.1:${PORT}`, token, ...(subagentRules ? { subagentRules: true as const } : {}) };
 }
 
 type DirectTurnDispatchClaim = {
@@ -8156,7 +8156,7 @@ async function beginTurn(
         integrations.agents = agentsIntegration(bot.id, threadId, commsDepth, skillAuthoring, dispatchClaimId, opts?.coordination?.id, worksInWorkspace, opts?.automationSource !== undefined);
       }
       if (instance.adapter.capabilities.hooks === true && hooksEnabled()) {
-        integrations.hooks = hooksIntegration(bot.id, threadId, dispatchClaimId);
+        integrations.hooks = hooksIntegration(bot.id, threadId, dispatchClaimId, ponytailReachesSubagents(ponytailFor(store.bot(bot.id) ?? bot, threadId, worksInWorkspace)));
       }
       // "@Bob" is the teammate Bob (or the writer themselves), never a bot that shares the name.
       const tagged = integrations.agents
@@ -9618,7 +9618,7 @@ async function runClaimedGroupMemberTurn(
     integrations.agents = agentsIntegration(bot.id, threadId, hop, skillAuthoring, internalGeneration, orchestration?.roomHandoffId, supportsWorkspaceFiles(instance.driverKind));
   }
   if (instance.adapter.capabilities.hooks === true && hooksEnabled()) {
-    integrations.hooks = hooksIntegration(bot.id, threadId, internalGeneration);
+    integrations.hooks = hooksIntegration(bot.id, threadId, internalGeneration, ponytailReachesSubagents(ponytailFor(store.bot(bot.id) ?? bot, threadId, supportsWorkspaceFiles(instance.driverKind))));
   }
   const latestUser = [...store.activePath(threadId)].reverse().find(
     (message) => message.role === "user" && message.kind === "text" && message.text,

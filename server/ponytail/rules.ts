@@ -26,6 +26,11 @@ export function ponytailRules(mode: PonytailMode): string {
   return `\n\nPonytail, level ${mode}, for code you write or change (not how you talk): lazy means efficient, not careless; the best code is the code never written. Level ${mode}: ${LEVEL[mode]}\n${RULES.map((rule) => `- ${rule}`).join("\n")}\n`;
 }
 
+/** Whether a turn on this mode starts a hook process per subagent to hand it the rules. */
+export function ponytailReachesSubagents(mode: PonytailMode): boolean {
+  return ponytailRules(mode) !== "";
+}
+
 /** A conversation's `/ponytail` choice wins, then the bot's setting, then the default: full where the turn can run a
  * shell or edit files, off elsewhere. */
 export function effectivePonytailMode(input: { thread?: PonytailMode; bot?: PonytailMode | null; buildsCode: boolean }): PonytailMode {

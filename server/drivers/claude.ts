@@ -1062,7 +1062,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       const own: Record<string, unknown> = { ...authSettings, env: { ...authSettings.env, ENABLE_TOOL_SEARCH: toolSearch, ...(isolated ? CLAUDE_OWN_MEMORY_OFF : {}) } };
       // Project-only settings still find the personal memory and rules via ancestors when the bot lives under HOME.
       if (isolated) own.claudeMdExcludes = [join(homedir(), ".claude", "CLAUDE.md"), join(homedir(), ".claude", "rules", "**")];
-      if (hooks) own.hooks = claudeHookSettings(HOOK_HELPER_PATH);
+      if (hooks) own.hooks = claudeHookSettings(HOOK_HELPER_PATH, process.platform, { subagentRules: hooks.subagentRules === true });
       // OminiBot: regras do bot (página Regras): um PreToolUse a mais, só quando há regra ligada. O hook relê o arquivo a cada ação.
       const rulesFile = shellOff(turn) ? null : activeBotRulesFile(botId);
       if (rulesFile) { own.hooks = withRulesHook(own.hooks, RULES_HOOK_PATH); env.OMINI_RULES_FILE = rulesFile; if (process.versions.electron) env.ELECTRON_RUN_AS_NODE = "1"; }
@@ -1091,7 +1091,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
         model: injected.model ?? null,
         base: env.ANTHROPIC_BASE_URL ?? null,
         configDir: env.CLAUDE_CONFIG_DIR ?? null,
-        hooks: Boolean(hooks), rules: Boolean(rulesFile), box: boxAudienceKey(cwd),
+        hooks: Boolean(hooks), subagentRules: hooks?.subagentRules === true, rules: Boolean(rulesFile), box: boxAudienceKey(cwd),
         toolSearch, mcpOutputTokens: env.MAX_MCP_OUTPUT_TOKENS ?? null,
         botSettings: createHash("sha256").update(JSON.stringify(botSettings)).digest("hex"),
         // Rotating an account's key/helper must not reuse the old process.

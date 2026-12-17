@@ -113,7 +113,7 @@ describe("ClaudeDriver.decodeConfig", () => {
     expect(Object.keys(claudeHookSettings("/tmp/helper.ts"))).toContain("PostToolUseFailure");
   });
 
-  it("starts a hook process that holds the engine only where the harness replies: a failed shell call, a compaction and a subagent's start", () => {
+  it("starts a hook process that holds the engine only where the harness replies: a failed shell call, a compaction and, with ponytail rules, a subagent's start", () => {
     type Entry = { matcher: string; hooks: Array<{ async?: boolean; timeout: number }> };
     const settings = claudeHookSettings("/tmp/helper.ts", "linux") as Record<string, Entry[]>;
     const held = Object.entries(settings).map(([event, [entry]]) => [event, entry!.matcher, entry!.hooks[0]!.async ?? false]);
@@ -122,8 +122,9 @@ describe("ClaudeDriver.decodeConfig", () => {
       ["PostToolUseFailure", "Bash", false],
       ["PreCompact", "", false],
       ["SessionStart", "compact", false],
-      ["SubagentStart", "", false],
     ]);
+    const withRules = claudeHookSettings("/tmp/helper.ts", "linux", { subagentRules: true }) as Record<string, Entry[]>;
+    expect(withRules.SubagentStart).toEqual([{ matcher: "", hooks: [expect.not.objectContaining({ async: true })] }]);
     expect(settings.PostToolUse![0]!.hooks[0]!.timeout).toBeGreaterThan(30);
   });
 
@@ -1902,6 +1903,20 @@ describe("ClaudeDriver turns (fake CLI)", () => {
       expect(seen.settings.env).toMatchObject({ GUARD_LEVEL: "strict", ENABLE_TOOL_SEARCH: "true" });
       expect(seen.settings).not.toHaveProperty("model");
       expect(seen.settings.claudeMdExcludes).toEqual(personalMemory());
+    });
+
+    it("registers the subagent hook only for a turn whose ponytail mode hands subagents rules", async () => {
+      const dump = join(scratch, "subagent-hook.json");
+      process.env.FAKE_CLAUDE_DUMP = dump;
+      await create();
+      const hooksOf = async (threadId: string, subagentRules?: boolean) => {
+        await instance.adapter.sendTurn({ threadId, botId: "b-subagents", text: "hi", cwd: scratch,
+          integrations: { hooks: { url: "http://127.0.0.1:1/hooks", token: "bearer", ...(subagentRules ? { subagentRules } : {}) } } });
+        await recorder.until((e) => e.type === "turn.completed" && e.threadId === threadId);
+        return Object.keys(JSON.parse(readFileSync(dump, "utf8")).settings.hooks);
+      };
+      expect(await hooksOf("t-ponytail-off")).not.toContain("SubagentStart");
+      expect(await hooksOf("t-ponytail-on", true)).toContain("SubagentStart");
     });
 
     it("keeps an MCP output limit the bot's settings set instead of the automatic one", async () => {
