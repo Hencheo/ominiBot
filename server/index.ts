@@ -648,7 +648,7 @@ import { withScopeHint } from "./connector-scope-hint.ts"; import { accountsByAp
 import { connectorFileDeps, connectorFileScope, prepareConnectorFiles, withMissingFileHint } from "./connector-files.ts";
 import { createConnectorCards } from "./host/connector-cards.ts";
 import { createLoginMailCodes } from "./host/login-mail-codes.ts"; import { startEngineSessionSweep } from "./host/engine-session-sweep.ts"; import { createLateToolResults } from "./host/late-tool-results.ts"; import { internalBodyRefusal } from "./host/internal-body-ids.ts";
-import { onThreadMade, onThreadSeen, personAsks as personAskAt, sawThread } from "./thread-presence.ts"; import { bearerForGrants, createEnginePrestart, prestartClosed } from "./engine-prestart.ts"; import { prestartAllowed } from "./drivers/session-idle.ts"; import { createWarmSummaryHost, HARNESS_IDLE_FRACTION } from "./host/warm-summary-host.ts"; import { warmSummaryEnabled } from "./warm-summary.ts";
+import { onThreadMade, onThreadSeen, personAsks as personAskAt, sawThread } from "./thread-presence.ts"; import { bearerForGrants, createEnginePrestart, prestartClosed } from "./engine-prestart.ts"; import { prestartAllowed } from "./drivers/session-idle.ts"; import { createWarmSummaryHost, HARNESS_IDLE_FRACTION } from "./host/warm-summary-host.ts"; import { warmSummaryEnabled } from "./warm-summary.ts"; import { createStepGuard, stepGuardQuestion, stepGuardSettings, type StepGuardStop } from "./turn-step-guard.ts";
 
 const PORT = Number(process.env.OMINI_PORT || process.env.OMINI_PORT || 8799);
 const WEBHOOK_PORT = Number(process.env.OMINI_WEBHOOK_PORT || PORT + 1);
@@ -5134,6 +5134,12 @@ function captureTurnFor(threadId: string, turnId: string): CaptureTurn | null {
 // MIT, Karan Bansal): an idle Claude thread with a big context gets one
 // forked, tool-less cache read per idle stretch while its window is open,
 // instead of a full re-write on the next message.
+const stepGuard = createStepGuard();
+function stepGuardCheck(botId: string, threadId: string, turnId: string | undefined, push: (m: Omit<Message, "id" | "at">) => unknown, stop: StepGuardStop | null): void {
+  if (!stop) return;
+  push({ role: "bot", kind: "text", text: stepGuardQuestion(stop, threadLanguage(threadId)), turnId });
+  void interruptDirectThread(botId, threadId, "step-guard").catch(() => {});
+}
 const keepWarmTargets = new Map<string, KeepWarmTarget>();
 const keepWarmContext = new Map<string, number>();
 function keepWarmBotFor(threadId: string): BotRecord | null {
@@ -6359,7 +6365,7 @@ bus.subscribe((event: RuntimeEvent) => {
     case "turn.started":
       turnStartedAt.set(event.threadId, Date.now());
       // A stop that never saw its turn.completed must not pass for this turn.
-      stoppedTurns.delete(event.threadId); personStops.turnStarted(event.threadId, event.turnId);
+      stoppedTurns.delete(event.threadId); personStops.turnStarted(event.threadId, event.turnId); stepGuard.turnStarted(event.threadId);
       break;
     case "session.started":
       if (bot && event.sessionId && event.providerInstanceId) {
@@ -6401,6 +6407,7 @@ bus.subscribe((event: RuntimeEvent) => {
           }); void connectionHealth.toolStep({ threadId: event.threadId, generation: activeInternalGenerationByThread.get(event.threadId), tool: toolName, ok: event.ok, output: event.output }).catch(() => {});
           toolMessageByItem.delete(itemKey);
         }
+        if (bot && !replayed) stepGuardCheck(bot.id, event.threadId, liveTurnId, pushMessage, stepGuard.toolCompleted(event.threadId, toolName, event.ok, typeof event.output === "string" ? scrubHeldSecrets(event.output) : undefined, stepGuardSettings(cfg.turnGuard, bot.id)));
         // Only computer tools change the screen, and each capture competes with the agent for the Boat's command endpoint.
         if (bot) {
           const touches = screenTouchingTool(toolName);
@@ -6421,6 +6428,7 @@ bus.subscribe((event: RuntimeEvent) => {
           turnId: liveTurnId,
         });
         if (event.itemId) toolMessageByItem.set(`${event.threadId}:${event.itemId}`, message.id);
+        if (bot && !replayed) stepGuardCheck(bot.id, event.threadId, liveTurnId, pushMessage, stepGuard.toolStarted(event.threadId, stepGuardSettings(cfg.turnGuard, bot.id)));
       }
       break;
     case "request.opened": {
@@ -6618,6 +6626,7 @@ bus.subscribe((event: RuntimeEvent) => {
       }
       break;
     case "turn.completed": {
+      stepGuard.turnEnded(event.threadId);
       askCards.settleWaitingOnPersonChips(event.threadId);
       const internal = isInternalTurn(event.threadId);
       clearInternalTurn(event.threadId);

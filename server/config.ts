@@ -293,6 +293,12 @@ const appConfigSchema = z.object({
   defaultModelSelection: defaultModelSelectionSchema.optional(),
   automaticRecovery: automaticRecoverySchema.optional(),
   cacheKeepWarm: cacheKeepWarmSchema.optional(),
+  /** Stops a turn and asks the person: past maxSteps tool calls (off unless set; per bot id in bots), or when one tool fails with the same error repeatFailures times in a row (default 3; 0 is off). */
+  turnGuard: z.object({
+    maxSteps: z.number().int().min(0).max(100_000).optional(),
+    repeatFailures: z.number().int().min(0).max(1_000).optional(),
+    bots: z.record(z.string(), z.object({ maxSteps: z.number().int().min(0).max(100_000).optional() })).optional(),
+  }).optional(),
   newBotDefaults: newBotDefaultsSchema.optional(),
   newBots: newBotsConfigSchema.optional(),
   /** CLI launch preferences; never enables remote access implicitly. */
@@ -424,6 +430,7 @@ export interface AppConfig extends HelperConfig {
   /** Off by default; one backup attempt only before any work starts. */
   automaticRecovery?: { enabled: boolean; backup?: ModelSelection };
   cacheKeepWarm?: { enabled: boolean; windowMinutes?: number };
+  turnGuard?: { maxSteps?: number; repeatFailures?: number; bots?: Record<string, { maxSteps?: number }> };
   /** UI creation template. Saving it never mutates a bot or grants access. */
   newBotDefaults?: NewBotDefaults;
   newBots?: { effort?: EffortLevel };
