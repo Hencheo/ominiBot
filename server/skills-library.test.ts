@@ -11,6 +11,7 @@ process.env.OMINI_DATA_DIR = mkdtempSync(join(tmpdir(), "omini-skills-library-")
 const library = await import("./skill-library.ts");
 const skills = await import("./skills.ts");
 const config = await import("./config.ts");
+const startOff = await import("./skill-start-off.ts");
 
 const SKILL = (name: string, body = "Do the thing.") =>
   `---\nname: ${name}\ndescription: Reviews a PR the way this team reviews PRs.\n---\n\n# ${name}\n\n${body}\n`;
@@ -236,6 +237,31 @@ describe("assignment resolution", () => {
       expect(skills.resolveBotSkills(bot, [name]).map((skill) => skill.name)).toContain(name);
     } finally {
       expect(library.setLibrarySkillEveryBot(name, false)).toMatchObject({ everyBot: false });
+    }
+  });
+
+  it("keeps every every-bot skill off a bot whose skills start off, one made every-bot later too, until it is assigned there", () => {
+    const name = `every-${Math.random().toString(36).slice(2, 10)}`;
+    const later = `later-${Math.random().toString(36).slice(2, 10)}`;
+    const older = `lib-bot-${Math.random().toString(36).slice(2, 10)}`;
+    startOff.markSkillsStartOff(bot);
+    for (const each of [name, later]) expect("error" in library.installLibrarySkill({ name: each, instructions: SKILL(each), source: "lib", reviewState: "approved" })).toBe(false);
+    library.setLibrarySkillEveryBot(name, true);
+    try {
+      const has = (id: string, assigned: string[]) => skills.resolveBotSkills(id, assigned).map((skill) => skill.name);
+      expect(has(bot, [])).not.toContain(name);
+      expect(has(older, [])).toContain(name);
+      expect(library.librarySkillsToOffer(bot, new Set(), new Set()).map((skill) => skill.name)).toContain(name);
+
+      library.setLibrarySkillEveryBot(later, true);
+      expect(has(bot, [])).not.toContain(later);
+      expect(has(older, [])).toContain(later);
+
+      expect(has(bot, [name])).toContain(name);
+      expect(library.unassignLibrarySkill(bot, name, [name])).toEqual({ unassigned: true, assignedSkills: [] });
+      expect(has(bot, [])).not.toContain(name);
+    } finally {
+      for (const each of [name, later]) library.setLibrarySkillEveryBot(each, false);
     }
   });
 

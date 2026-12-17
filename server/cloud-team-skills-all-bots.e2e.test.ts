@@ -56,9 +56,9 @@ it("reaches only the person's own bots, and only that person can put it on or ta
   expect(put.status, JSON.stringify(put.body)).toBe(200);
 
   const later = await create(ada, "Ada's Later Bot");
-  for (const bot of [adasWriter, adasResearcher, later]) {
-    expect(await skillsOf(bot)).toEqual([expect.objectContaining({ enabled: true, allBots: true })]);
-  }
+  // A bot made here starts with each skill it did not get itself off: only the bot whose copy it was has it on.
+  expect(await skillsOf(adasWriter)).toEqual([expect.objectContaining({ enabled: true, allBots: true })]);
+  for (const bot of [adasResearcher, later]) expect(await skillsOf(bot)).toEqual([expect.objectContaining({ enabled: false, allBots: true })]);
   expect(await skillsOf(olivesBot)).toEqual([]);
 
   // A bot with a different copy of its own keeps it, and cannot silently replace the one on all of Ada's bots.
@@ -73,9 +73,12 @@ it("reaches only the person's own bots, and only that person can put it on or ta
   expect((await team.as(ada, "DELETE", `/api/bots/${adasResearcher.id}/skills/client-onboarding`)).status).toBe(409);
   for (const bot of [adasWriter, adasResearcher, later, adasKeeper]) expect(await skillsOf(bot)).toEqual([expect.objectContaining({ allBots: true })]);
 
-  expect((await team.as(ada, "PATCH", `/api/bots/${adasResearcher.id}/skills/client-onboarding`, { enabled: false })).status).toBe(200);
-  expect(await skillsOf(adasResearcher)).toEqual([expect.objectContaining({ enabled: false })]);
-  expect(await skillsOf(adasWriter)).toEqual([expect.objectContaining({ enabled: true })]);
+  expect((await team.as(ada, "PATCH", `/api/bots/${adasResearcher.id}/skills/client-onboarding`, { enabled: true })).status).toBe(200);
+  expect(await skillsOf(adasResearcher)).toEqual([expect.objectContaining({ enabled: true })]);
+  expect(await skillsOf(later)).toEqual([expect.objectContaining({ enabled: false })]);
+  expect((await team.as(ada, "PATCH", `/api/bots/${adasWriter.id}/skills/client-onboarding`, { enabled: false })).status).toBe(200);
+  expect(await skillsOf(adasWriter)).toEqual([expect.objectContaining({ enabled: false })]);
+  expect(await skillsOf(adasResearcher)).toEqual([expect.objectContaining({ enabled: true })]);
 
   expect((await team.as(ada, "DELETE", `/api/bots/${adasWriter.id}/skills/client-onboarding/all-bots`)).status).toBe(200);
   for (const bot of [adasResearcher, later, adasKeeper]) expect(await skillsOf(bot)).toEqual([]);

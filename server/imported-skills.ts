@@ -21,6 +21,7 @@ import { rankSkills } from "../shared/skill-fit.ts";
 import { isSkillName } from "../shared/skill-md.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { DATA_DIR } from "./config.ts";
+import { skillsStartOff } from "./skill-start-off.ts";
 import { directoryEntryState, entryExistsWithoutFollowing } from "./skill-storage.ts";
 import { INDEX_MAX_BYTES, INDEX_MAX_SKILLS, type SkillListing } from "./skills.ts";
 
@@ -51,11 +52,12 @@ export type ImportedSkillEntry = z.infer<typeof entrySchema>;
 const indexSchema = z.record(z.string(), entrySchema);
 /** `on` holds the files a person read before switching a flagged skill on, so a copy brought in again is off again.
  * `listed` holds the skills a person put in this bot's list; choices saved before bots listed only what fits them have
- * none, and keep listing every skill that is on. */
+ * none, and keep listing every skill that is on. `picked`: the only ones on for a bot whose skills start off. */
 const choicesSchema = z.object({
   off: z.array(z.string()),
   on: z.record(z.string(), sha256Hex).default({}),
   listed: z.array(z.string()).optional(),
+  picked: z.array(z.string()).optional(),
 });
 type Choices = z.infer<typeof choicesSchema>;
 const removedSchema = z.object({ removed: z.array(z.string()).default([]) });
@@ -348,8 +350,13 @@ export interface ImportedSkillView {
   file: string;
 }
 
-function enabledFor(name: string, entry: ImportedSkillEntry, choices: Choices): boolean {
+function switchedOn(botId: string, name: string, choices: Choices): boolean {
   if (choices.off.includes(name)) return false;
+  return !skillsStartOff(botId) || choices.picked?.includes(name) === true;
+}
+
+function enabledFor(botId: string, name: string, entry: ImportedSkillEntry, choices: Choices): boolean {
+  if (!switchedOn(botId, name, choices)) return false;
   return entry.warnings.length === 0 || choices.on[name] === entry.filesSha256;
 }
 
@@ -380,7 +387,7 @@ export function importedSkillsFor(botId: string, shadowed: ReadonlySet<string>, 
   const choices = readChoices(botId);
   return names.flatMap((name) => {
     const entry = index[name]!;
-    if (!enabledFor(name, entry, choices) || loadedInPlace(entry, native) || !importedSkillIntact(name, entry)) return [];
+    if (!enabledFor(botId, name, entry, choices) || loadedInPlace(entry, native) || !importedSkillIntact(name, entry)) return [];
     const folder = join(IMPORTED_SKILLS_DIR, name);
     return [{ name, description: entry.description, folder, file: join(folder, "SKILL.md") }];
   });
@@ -400,7 +407,7 @@ export function importedSkillListings(botId: string, shadowed: ReadonlySet<strin
   const listings = Object.keys(index).filter((name) => !shadowed.has(name) && !removed.has(name)).sort().map((name): ImportedSkillListing => {
     const entry = index[name]!;
     const intact = importedSkillIntact(name, entry);
-    const enabled = intact && enabledFor(name, entry, choices);
+    const enabled = intact && enabledFor(botId, name, entry, choices);
     return {
       name,
       description: entry.description,
@@ -443,9 +450,10 @@ export function setImportedSkillEnabled(botId: string, name: string, enabled: bo
   const off = choices.off.filter((other) => other !== name);
   const { [name]: _read, ...on } = choices.on;
   const listed = choices.listed?.filter((other) => other !== name);
+  const picked = pickedWith(botId, choices, name, enabled);
   const next: Choices = enabled
-    ? { off, on: entry.warnings.length ? { ...on, [name]: entry.filesSha256 } : on, ...(listed ? { listed: [...listed, name].sort() } : {}) }
-    : { off: [...off, name].sort(), on, ...(listed ? { listed } : {}) };
+    ? { off, on: entry.warnings.length ? { ...on, [name]: entry.filesSha256 } : on, ...(listed ? { listed: [...listed, name].sort() } : {}), ...picked }
+    : { off: [...off, name].sort(), on, ...(listed ? { listed } : {}), ...picked };
   writeChoices(botId, next);
   if (enabled) {
     const removed = readRemoved(botId);
@@ -454,16 +462,25 @@ export function setImportedSkillEnabled(botId: string, name: string, enabled: bo
   return importedSkillListings(botId, new Set()).find((skill) => skill.name === name)!;
 }
 
+function pickedWith(botId: string, choices: Choices, name: string, on: boolean): Pick<Choices, "picked"> {
+  if (!skillsStartOff(botId)) return {};
+  const others = (choices.picked ?? []).filter((other) => other !== name);
+  return { picked: on ? [...others, name].sort() : others };
+}
+
 export function importedSkillsSwitchedOff(botId: string): string[] {
-  return readChoices(botId).off.filter(isSkillName);
+  const choices = readChoices(botId);
+  if (!skillsStartOff(botId)) return choices.off.filter(isSkillName);
+  return [...new Set([...choices.off, ...Object.keys(readImportedSkills())])]
+    .filter((name) => isSkillName(name) && !switchedOn(botId, name, choices)).sort();
 }
 
 /** Takes `name` off this bot's switched-off list without approving anything: a flagged skill's copy still needs a
  * read before it is listed. */
 export function switchImportedSkillBackOn(botId: string, name: string): void {
   const choices = readChoices(botId);
-  if (!choices.off.includes(name)) return;
-  writeChoices(botId, { ...choices, off: choices.off.filter((other) => other !== name) });
+  if (switchedOn(botId, name, choices)) return;
+  writeChoices(botId, { ...choices, off: choices.off.filter((other) => other !== name), ...pickedWith(botId, choices, name, true) });
 }
 
 /** Takes an imported skill out of one bot's Skills settings and its turn: every other bot, OminiBot's copy and the

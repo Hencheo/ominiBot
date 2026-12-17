@@ -13,6 +13,7 @@ import {
 } from "./imported-skills.ts";
 import { skillCommandTurnText } from "../shared/skill-command.ts";
 import { ensureTaskWorkspaceWithSkills } from "./skill-task-links.ts";
+import { markSkillsStartOff } from "./skill-start-off.ts";
 import { installSkill, setSkillEnabled } from "./skills.ts";
 import type { BotRecord, Store } from "./store.ts";
 import { noteTypedSend } from "./typed-sends.ts";
@@ -257,6 +258,27 @@ describe("skills brought in from this computer", () => {
     expect(listedImportedSkills(older, importedSkillsFor(older, new Set()), "sales")).toHaveLength(20);
     setImportedSkillEnabled(older, "tool-02", false);
     expect(listedImportedSkills(older, importedSkillsFor(older, new Set()), "sales")).toHaveLength(19);
+  });
+});
+
+describe("skills brought in from this computer, for a bot whose skills start off", () => {
+  it("are off, one brought in later too, until switched on for that bot, while a bot made before keeps each on", () => {
+    store([input("pdf")]);
+    const [fresh, older] = [newBot(), newBot()];
+    markSkillsStartOff(fresh);
+    expect(importedSkillsFor(fresh, new Set())).toEqual([]);
+    expect(importedSkillListings(fresh, new Set())).toEqual([expect.objectContaining({ name: "pdf", enabled: false })]);
+    expect(names(importedSkillsFor(older, new Set()))).toEqual(["pdf"]);
+
+    expect(setImportedSkillEnabled(fresh, "pdf", true)).toMatchObject({ name: "pdf", enabled: true });
+    expect(names(importedSkillsFor(fresh, new Set()))).toEqual(["pdf"]);
+
+    store([input("review")]);
+    expect(names(importedSkillsFor(fresh, new Set()))).toEqual(["pdf"]);
+    expect(names(importedSkillsFor(older, new Set()))).toEqual(["pdf", "review"]);
+
+    expect(setImportedSkillEnabled(fresh, "pdf", false)).toMatchObject({ enabled: false });
+    expect(importedSkillsFor(fresh, new Set())).toEqual([]);
   });
 });
 
