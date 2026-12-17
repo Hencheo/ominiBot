@@ -66,7 +66,7 @@ export function teamRosterPart(roster: string): PromptPart {
  * stays reachable. It names no tools, so it is the same for every turn, and it holds only if the bridge
  * tools are listed: a selection saved after the prompt is built mounts the agents server unbridged. */
 export const AGENTS_TOOL_BRIDGE_PROMPT =
-  " If find_tool and use_tool are in your tool list, your other OminiBot tools are reached through them: for a tool named in these instructions, a tool's description or a tool's result that is not itself in your tool list, call find_tool with a few words about what you need or with the tool's name, which returns its description and exact input schema, then run it with use_tool, giving its name and its arguments; find_tool's own description lists the tools reached this way, and they do exactly what they would if called directly. A tool that is in your tool list is always called directly.";
+  " If find_tool and use_tool are in your tool list, your other OminiBot tools are reached through them: for a tool named in these instructions, a tool's description or a tool's result that is not itself in your tool list, run it with use_tool, giving its name and its arguments as use_tool's description lists them; call find_tool first only when you need a tool's full input schema or do not know its name; they do exactly what they would if called directly. A tool that is in your tool list is always called directly.";
 
 /** `agents` is the turn's agents integration, if any; only a turn asked to bridge is told about the bridge. */
 

@@ -3,7 +3,9 @@ import { blankCode, offersSkillCommand } from "../../shared/skill-command";
 /** A command that acts on the conversation itself instead of sending a message. */
 export type ComposerThreadCommand = "archive" | "delete" | "compact" | "context";
 
-export type ComposerSlashCommandId = "goal" | "learn" | "setup" | "burst" | "fork" | ComposerThreadCommand;
+export type ComposerPonytailCommand = "ponytail" | "ponytail-debt" | "ponytail-review" | "ponytail-audit";
+
+export type ComposerSlashCommandId = "goal" | "learn" | "setup" | "burst" | "fork" | ComposerThreadCommand | ComposerPonytailCommand;
 
 export type ComposerSlashCommand =
   | { kind: "command"; id: ComposerSlashCommandId; label: `/${ComposerSlashCommandId}`; description: string }

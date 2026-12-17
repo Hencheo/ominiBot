@@ -11,7 +11,22 @@ import {
   type WarmSummaryOutcome,
   type WarmSummaryPlan,
   type WarmSummaryTarget,
+  warmSummaryEnabled,
 } from "./warm-summary.ts";
+
+describe("warmSummaryEnabled", () => {
+  it("is off unless switched on", () => {
+    expect(warmSummaryEnabled(undefined, {})).toBe(false);
+    expect(warmSummaryEnabled({ autoCompact: true }, {})).toBe(false);
+    expect(warmSummaryEnabled({ warmSummary: true }, {})).toBe(true);
+    expect(warmSummaryEnabled(undefined, { OMINI_WARM_SUMMARY: "1" })).toBe(true);
+  });
+
+  it("stays off with automatic compaction off or OMINI_WARM_SUMMARY=0", () => {
+    expect(warmSummaryEnabled({ warmSummary: true, autoCompact: false }, {})).toBe(false);
+    expect(warmSummaryEnabled({ warmSummary: true }, { OMINI_WARM_SUMMARY: "0" })).toBe(false);
+  });
+});
 
 const target: WarmSummaryTarget = { threadId: "t1", botId: "b1", instanceId: "claude" };
 

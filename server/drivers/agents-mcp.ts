@@ -4,21 +4,26 @@
 import { resolveAgentsCall } from "../../shared/agents-tool-names.ts";
 import { TOOL_SCHEMA_PROFILE_ENV } from "../tool-schema-profile.ts";
 import { toolsForShareProfile, type ListedTool } from "../tool-list-budget.ts";
-import { TOOL_BRIDGE_ENV, createToolBridge } from "./agents-bridge.ts";
+import { FIND_TOOL, TOOL_BRIDGE_ENV, USE_TOOL, createToolBridge } from "./agents-bridge.ts";
 import { availableTools, catalogProfileFromEnv } from "./agents-catalog.ts";
-import { DEFER_TOOLS_ENV, withDeferMarks } from "./agents-claude-defer.ts";
+import { claudeAlwaysLoaded, DEFER_TOOLS_ENV, withDeferMarks } from "./agents-claude-defer.ts";
 import { callTool, capResult, toolCallContextFromEnv } from "./agents-call.ts";
 import { sendToolReceipt } from "./agents-timing.ts";
 import type { Json } from "./agents-client.ts";
 import { capToolListResult, toolLimitFromEnv } from "../tool-count-limit.ts";
 import { fitToolListForBudget, toolSchemaProfileFromEnv } from "../tool-schema-profile.ts";
 
+const BRIDGE_TOOL_NAMES: ReadonlySet<string> = new Set([FIND_TOOL, USE_TOOL]);
+
 /** What the agents server lists for `env`, before any tool limit. */
 export function agentsToolList(env: NodeJS.ProcessEnv) {
   const profile = catalogProfileFromEnv(env);
   const available = availableTools(profile);
-  const bridge = env[TOOL_BRIDGE_ENV] === "1" ? createToolBridge(available) : undefined;
-  const listed = bridge ? bridge.listed : env[DEFER_TOOLS_ENV] === "1" ? withDeferMarks(available, profile.chief) : available;
+  const defers = env[DEFER_TOOLS_ENV] === "1";
+  // Under Claude's tool search the bridge sends the tools a Claude turn keeps whole, find_tool and use_tool with every other
+  // tool's arguments; a tool that must be called by its own name stays listed, deferred.
+  const bridge = env[TOOL_BRIDGE_ENV] === "1" ? createToolBridge(available, defers ? { hot: claudeAlwaysLoaded(profile.chief), catalog: true } : {}) : undefined;
+  const listed = bridge ? (defers ? withDeferMarks(bridge.listed, profile.chief, BRIDGE_TOOL_NAMES) : bridge.listed) : defers ? withDeferMarks(available, profile.chief) : available;
   // A share of the session's tool budget fits only what is shown; calls are checked against `available` as they are.
   return { available, bridge, listed: toolsForShareProfile(listed as readonly ListedTool[], env[TOOL_SCHEMA_PROFILE_ENV], (line) => console.warn(`[agents] ${line}`)) as typeof listed };
 }

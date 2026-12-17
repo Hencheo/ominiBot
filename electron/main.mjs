@@ -1113,9 +1113,7 @@ async function startServerOn(port, dataDir = runningDataDir ?? startupEnvironmen
     OMINI_PORT: String(port),
     OMINI_APP_VERSION: app.getVersion(),
     OMINI_USER_DATA: app.getPath("userData"),
-    // OminiBot: os bots Claude herdam o Claude Code desta máquina (hooks/mods, skills, MCP, CLAUDE.md).
-    // Ligado por padrão; OMINI_CLAUDE_INHERIT_USER_CONFIG=0 no ambiente desliga.
-    OMINI_CLAUDE_INHERIT_USER_CONFIG: process.env.OMINI_CLAUDE_INHERIT_USER_CONFIG ?? "1",
+    OMINI_CLAUDE_INHERIT_USER_CONFIG: process.env.OMINI_CLAUDE_INHERIT_USER_CONFIG ?? "0",
     // OminiBot: sem planos, ofertas, patrocinadores nem anúncios baixados de fora.
     OMINI_NO_OFFERS: "1",
     OMINI_DISABLE_ANNOUNCEMENTS: "1",

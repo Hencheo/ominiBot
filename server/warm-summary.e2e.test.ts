@@ -25,7 +25,7 @@ async function setup(extra: NodeJS.ProcessEnv) {
   const env = {
     ...process.env, FAKE_CLAUDE_VERSION: "2.1.312", FAKE_CLAUDE_TOOL_CALLS: "[]", FAKE_CLAUDE_PROMPTS: prompts,
     FAKE_CLAUDE_CONTEXT_GROWTH: "110000:20000", FAKE_CLAUDE_CONTEXT_STATE: join(scratch, "context"), FAKE_CLAUDE_AUTOCOMPACT_AT: "162000",
-    FAKE_CLAUDE_COMPACT_MS: String(COMPACT_MS), FAKE_CLAUDE_COMPACT_DUMP: join(scratch, "compact.json"), OMINI_WARM_SUMMARY_TIME_SCALE: "0.01",
+    FAKE_CLAUDE_COMPACT_MS: String(COMPACT_MS), FAKE_CLAUDE_COMPACT_DUMP: join(scratch, "compact.json"), OMINI_WARM_SUMMARY_TIME_SCALE: "0.01", OMINI_WARM_SUMMARY: "1",
     ...extra,
   };
   const session = await launchVerificationServer(env);

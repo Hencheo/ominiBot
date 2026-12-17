@@ -12,6 +12,7 @@ import { AGENTS_MCP_ENV } from "./agents-mcp-env.ts";
 import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
 import { shareToolBudget, TOOL_LIMIT_ENV, TOOL_LIMIT_HEADER } from "../tool-count-limit.ts";
 import { agentsToolList } from "./agents-mcp.ts";
+import { BROWSER_DISPATCH_ENV, BROWSER_DISPATCH_HEADER } from "../browser/dispatcher.ts";
 
 export interface TurnStdioMcpServer {
   name: string;
@@ -112,7 +113,8 @@ export function ownMcpOverHttp(server: TurnStdioMcpServer): { url: string; heade
   const limit = server.env[TOOL_LIMIT_ENV];
   const share = toolListShare(server.env[TOOL_SCHEMA_PROFILE_ENV]) === undefined ? undefined : server.env[TOOL_SCHEMA_PROFILE_ENV];
   return kind && token ? { url: `${harness}${OWN_MCP_HTTP_PATH}${kind}`,
-    headers: { authorization: `Bearer ${token}`, ...(limit === undefined ? {} : { [TOOL_LIMIT_HEADER]: limit }), ...(share === undefined ? {} : { [TOOL_SHARE_HEADER]: share }) } } : null;
+    headers: { authorization: `Bearer ${token}`, ...(limit === undefined ? {} : { [TOOL_LIMIT_HEADER]: limit }), ...(share === undefined ? {} : { [TOOL_SHARE_HEADER]: share }),
+      ...(kind === "browser" && server.env[BROWSER_DISPATCH_ENV] === "1" ? { [BROWSER_DISPATCH_HEADER]: "1" } : {}) } } : null;
 }
 
 /** The turn's MCP servers as ACP session/new takes them. stdio is the baseline every ACP agent supports; an agent that

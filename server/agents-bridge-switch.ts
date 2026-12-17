@@ -10,6 +10,7 @@ import { parseToolScope } from "../shared/tool-scope.ts";
 
 import { bridgedCallName } from "./agents-bridge-names.ts";
 import { TOOL_BRIDGE_ENV } from "./drivers/agents-bridge.ts";
+import { dispatchedBrowserTitle } from "./browser/dispatcher.ts";
 import { decodeInjectId } from "./drivers/local-inject.ts";
 import { onThisNetwork } from "./drivers/openai-compat.ts";
 import { resolveClaudeConfigDir } from "./drivers/claude.ts"; import { claudeCliSupports, parseClaudeCliVersion } from "./drivers/claude-cli-version.ts";
@@ -28,8 +29,8 @@ export const AGENTS_PROXY_ENV = { ...AGENTS_NODE_FLAG, [TOOL_BRIDGE_ENV]: "0" } 
 type BridgeConfig = { features?: { agentsToolBridge?: boolean; claudeUserMcp?: boolean } };
 
 /** The workspace switch: `{"features": {"agentsToolBridge": true}}` in ~/.ominibot/config.json, or
- * OMINI_AGENTS_TOOL_BRIDGE set to exactly "1" or "0", which wins over the saved setting. Either way a Claude turn whose tool
- * search is on is not bridged (agentsToolBridgeRefusal); ENABLE_TOOL_SEARCH=false in the instance's environment restores it. */
+ * OMINI_AGENTS_TOOL_BRIDGE set to exactly "1" or "0", which wins over the saved setting. A Claude turn whose tool search is on,
+ * like a local model's, is bridged unless OMINI_AGENTS_TOOL_BRIDGE is "0" (agentsToolBridgeRefusal). */
 export function agentsToolBridgeEnabled(cfg: BridgeConfig, env: NodeJS.ProcessEnv = process.env): boolean {
   const override = env[TOOL_BRIDGE_ENV];
   if (override === "1") return true;
@@ -273,9 +274,9 @@ export function engineBridgeRefusal(
   return "this engine keeps its own tool permissions";
 }
 
-/** Whether a Claude turn on `engine` runs with tool search, so the agents server sends only a few tools whole and the rest as
- * names (claudeAgentsMount): fewer bytes than the bridge's own two tools and its prompt sentence, and every tool keeps its
- * own name. Read as the driver reads it, from the launch folder's settings, the person's own and the environment. */
+/** Whether a Claude turn on `engine` runs with tool search (claudeAgentsMount): without the bridge every agents tool it
+ * calls outside the few sent whole costs a ToolSearch model step first. Read as the driver reads it, from the launch
+ * folder's settings, the person's own and the environment. */
 function claudeDefersAgentsTools(engine: BridgeEngine | null | undefined, env: NodeJS.ProcessEnv, host: EngineHost = { home: homedir(), managedPolicyFiles: [] }): boolean {
   if (engine?.driverKind !== "claudeAgent") return false;
   const configDir = (engine.config as { configDir?: unknown } | undefined)?.configDir;
@@ -295,9 +296,8 @@ export function agentsToolBridgeRefusal(
   host?: EngineHost,
 ): string | null {
   try {
-    const localModel = runsLocalModel(bot, engine);
-    if (!agentsToolBridgeEnabled(cfg, env) && (env[TOOL_BRIDGE_ENV] === "0" || !localModel)) return "the switch is off";
-    if (!localModel && claudeDefersAgentsTools(engine, env, host)) return "Claude Code defers the agents tools on this turn";
+    const bridgedByDefault = runsLocalModel(bot, engine) || claudeDefersAgentsTools(engine, env, host);
+    if (!agentsToolBridgeEnabled(cfg, env) && (env[TOOL_BRIDGE_ENV] === "0" || !bridgedByDefault)) return "the switch is off";
     // Security: selection gates match the name in the call, so any selection, even one that permits
     // everything or cannot be read, means no bridge.
     const selection = bot ? parseToolScope(bot.toolScope) : undefined;
@@ -375,8 +375,10 @@ export function applyAgentsBridge<Agents extends { env: Record<string, string> }
   if (agents !== undefined) integrations.agents = agents;
 }
 
-/** A tool call's row name: on a bridged turn an agents use_tool naming a catalog tool reads as that tool.
+/** A tool call's row name: a Claude agent_browser call reads as the browser tool it ran, and on a bridged turn an agents use_tool naming a catalog tool reads as that tool.
  * Elsewhere use_tool may be another server's (Grok's native one, or one on Codex, whose events omit the server). */
 export function bridgedToolTitle(threadId: string, title: string, input: unknown): string {
+  const browser = dispatchedBrowserTitle(title, input);
+  if (browser !== undefined) return browser;
   return BRIDGED_THREADS.has(threadId) ? bridgedCallName(title, input) : title;
 }

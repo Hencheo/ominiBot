@@ -1,6 +1,6 @@
 /** Hooks for the private --settings file. Claude Code runs each command with the event JSON on
  * stdin and applies any hookSpecificOutput it prints. */
-export function claudeHookSettings(helperPath: string, platform: NodeJS.Platform = process.platform): Record<string, unknown> {
+export function claudeHookSettings(helperPath: string, platform: NodeJS.Platform = process.platform, { subagentRules = false } = {}): Record<string, unknown> {
   // Claude Code runs `command` as a shell line: sh on macOS and Linux; on Windows Git Bash, or PowerShell
   // when Git Bash is missing, and the two quote differently. Given `args` (2.1.139), it starts `command` itself.
   // JSON quoting is not shell quoting: $(), backticks and $names expand inside double quotes.
@@ -15,5 +15,7 @@ export function claudeHookSettings(helperPath: string, platform: NodeJS.Platform
     PostToolUseFailure: [{ matcher: "Bash", hooks: [hook] }],
     PreCompact: [{ matcher: "", hooks: [hook] }],
     SessionStart: [{ matcher: "compact", hooks: [hook] }],
+    // A subagent never sees the parent's system prompt: the harness hands it the ponytail rules as additionalContext.
+    ...(subagentRules ? { SubagentStart: [{ matcher: "", hooks: [hook] }] } : {}),
   };
 }

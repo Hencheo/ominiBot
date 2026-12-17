@@ -82,7 +82,7 @@ describe("the / menu in the composer", () => {
 
   it("offers the built-in commands and skills at the start of a message", () => {
     fill("/");
-    expect(labels()).toEqual(["/goal", "/learn", "/setup", "/burst", "/fork", "/archive", "/delete", "/compact", "/context", "/fork-release", "/standup"]);
+    expect(labels()).toEqual(["/goal", "/learn", "/setup", "/burst", "/fork", "/archive", "/delete", "/compact", "/context", "/ponytail", "/ponytail-debt", "/ponytail-review", "/ponytail-audit", "/fork-release", "/standup"]);
   });
 
   it("opens the current conversation's context reading without sending a message", () => {
@@ -138,7 +138,7 @@ describe("the / menu in the composer", () => {
   it("leaves the conversation commands out of a blank New thread", () => {
     flushSync(() => root.render(createElement(Composer, { bot: { ...bot, tasks: [] } })));
     fill("/");
-    expect(labels()).toEqual(["/goal", "/learn", "/setup", "/burst", "/fork", "/fork-release", "/standup"]);
+    expect(labels()).toEqual(["/goal", "/learn", "/setup", "/burst", "/fork", "/ponytail", "/ponytail-debt", "/ponytail-review", "/ponytail-audit", "/fork-release", "/standup"]);
   });
 
   it("submits a complete /fork as a fork action instead of a message", () => {
@@ -158,7 +158,7 @@ describe("the / menu in the composer", () => {
     const blankDraft = `bot:${bot.id}:${blank}`;
     flushSync(() => root.render(createElement(Composer, { bot: { ...bot, threadId: blank } })));
     fill("/", 1, blankDraft);
-    expect(labels()).toEqual(["/goal", "/learn", "/setup", "/burst", "/fork-release", "/standup"]);
+    expect(labels()).toEqual(["/goal", "/learn", "/setup", "/burst", "/ponytail", "/ponytail-debt", "/ponytail-review", "/ponytail-audit", "/fork-release", "/standup"]);
     const input = fill("/fork", 5, blankDraft);
     press(input, "Escape");
     expect(options()).toEqual([]);
@@ -197,6 +197,17 @@ describe("the / menu in the composer", () => {
     expect(dispatch).not.toHaveBeenCalled();
     flushSync(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "forkMessage" }));
+  });
+
+  it("offers the ponytail commands with a description, and sends a picked one as a message for the server", () => {
+    const input = fill("/pony");
+    expect(labels()).toEqual(["/ponytail", "/ponytail-debt", "/ponytail-review", "/ponytail-audit"]);
+    expect(options().every((option) => (option.textContent ?? "").length > "/ponytail-review".length)).toBe(true);
+    flushSync(() => options()[0]!.click());
+    expect(input.value).toBe("/ponytail ");
+    const typed = fill("/ponytail bot");
+    press(typed, "Enter");
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "send", text: "/ponytail bot" }));
   });
 
   it("offers only skills after a space later in the message, and puts the pick in place", () => {

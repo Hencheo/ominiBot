@@ -45,7 +45,18 @@ describe("agents tools deferred on a Claude turn", () => {
       expect(marked(tools.find((tool) => tool.name === "coordinate_bots")!), "a Chief's hand-off needs no search first").toBe(env.OMINI_CHIEF_OF_STAFF !== "1");
       for (const name of ["memory_update", "attach_file"]) expect(marked(tools.find((tool) => tool.name === name)!), name).toBe(true);
       expect(listed(env).some((tool) => tool._meta !== undefined)).toBe(false);
-      expect(listed({ ...env, ...DEFER, [TOOL_BRIDGE_ENV]: "1" }).some((tool) => tool._meta !== undefined)).toBe(false);
+      expect(listed({ ...env, [TOOL_BRIDGE_ENV]: "1" }).some((tool) => tool._meta !== undefined)).toBe(false);
+    }
+  });
+
+  it("behind the bridge sends the always-loaded tools, find_tool and use_tool whole, and the tools called by their own names deferred", () => {
+    for (const env of Object.values(PROFILES)) {
+      const tools = listed({ ...env, ...DEFER, [TOOL_BRIDGE_ENV]: "1" });
+      const loaded = new Set([...(env.OMINI_CHIEF_OF_STAFF === "1" ? CLAUDE_CHIEF_ALWAYS_LOADED_TOOL_NAMES : CLAUDE_ALWAYS_LOADED_TOOL_NAMES), "find_tool", "use_tool"]);
+      expect(tools.filter((tool) => !marked(tool)).every((tool) => loaded.has(tool.name))).toBe(true);
+      expect(tools.find((tool) => tool.name === "use_tool")!.description).toMatch(/\nlist_rooms\(\): /u);
+      expect(tools.filter(marked).map((tool) => tool.name)).toContain("post_to_room");
+      expect(tools.length).toBeLessThan(15);
     }
   });
 
