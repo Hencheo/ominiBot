@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { BrowserThumbnail } from "../../shared/browser-thumbnail.ts";
 import { BrowserHostError } from "../browser/chrome/host-setup.ts";
 import { createBrowserInputLog, type BrowserInputLog } from "../browser/input-log.ts";
 import { BrowserLiveError } from "../browser-live.ts";
@@ -77,12 +78,13 @@ afterEach(async () => {
   for (const folder of folders.splice(0)) await removeTempDir(folder);
 });
 
-async function serve({ attach, current = () => true, download, audience = () => "team", action = async () => ({ ok: true }), inputLog, desktopView = true, hold = () => null, authorize = async () => null }: {
+async function serve({ attach, current = () => true, download, audience = () => "team", action = async () => ({ ok: true }), inputLog, desktopView = true, hold = () => null, authorize = async () => null, thumbnail = async () => null }: {
   desktopView?: boolean;
   attach?: (options: ViewerOptions, push: (output: ViewerOutput) => void) => Promise<Viewer>;
   current?: () => boolean;
   download?: (id: string) => Download | undefined;
   hold?: (tab: string, held: boolean) => string | null;
+  thumbnail?: (botId: string) => Promise<BrowserThumbnail | null>;
   authorize?: BrowserViewerRouteDeps["authorize"];
   audience?: (threadId: string | null) => Audience | null;
   action?: (body: unknown) => Promise<unknown>;
@@ -136,6 +138,7 @@ async function serve({ attach, current = () => true, download, audience = () => 
       },
       download: (_browser, id) => download?.(id),
       hold: (_browser, tab, held) => hold(tab, held),
+      thumbnail: (_browser, botId) => thumbnail(botId),
     },
     audience: (_auth, threadId) => audience(threadId),
     browser: async (botId, opened) => {
@@ -630,5 +633,30 @@ describe("the person's hold on a desktop pane tab", () => {
     const refused = await post(fixture, { held: true, tab: "t1" });
     expect(refused.status).toBe(409);
     expect((await refused.json() as { error: string }).error).toContain("desktop app");
+  });
+});
+
+describe("the Computer screen's browser grid", () => {
+  const picture = (botId: string): BrowserThumbnail => ({ botId, tabs: 2, title: "Inbox", url: "https://mail.example/", image: "AAAA", at: 5, busy: false });
+
+  it("answers the running browsers of the bots named, once each, and leaves out the rest", async () => {
+    const asked: string[] = [];
+    const fixture = await serve({ thumbnail: async (botId) => { asked.push(botId); return picture(botId); } });
+    const answer = await fetch(`http://${fixture.origin}/api/browser/thumbnails?bots=pepper,ghost,pepper,../x`);
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get("cache-control")).toBe("no-store");
+    expect(await answer.json()).toEqual({ browsers: [picture("pepper")] });
+    expect(asked).toEqual(["pepper"]);
+  });
+
+  it("shows nothing of a browser the person no longer sees, and refuses other methods", async () => {
+    const fixture = await serve({ current: () => false, thumbnail: async (botId) => picture(botId) });
+    expect(await (await fetch(`http://${fixture.origin}/api/browser/thumbnails?bots=pepper`)).json()).toEqual({ browsers: [] });
+    expect((await fetch(`http://${fixture.origin}/api/browser/thumbnails?bots=pepper`, { method: "POST" })).status).toBe(405);
+  });
+
+  it("leaves out a browser that does not run or whose picture failed", async () => {
+    const fixture = await serve({ thumbnail: async () => { throw new Error("gone"); } });
+    expect(await (await fetch(`http://${fixture.origin}/api/browser/thumbnails?bots=pepper`)).json()).toEqual({ browsers: [] });
   });
 });
