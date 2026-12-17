@@ -319,11 +319,11 @@ describe("finding what another AI tool already set up on this computer", () => {
     // Opened or listed: the tools' config files and what is inside their skills folders, nothing else.
     expect(ops.filter(({ op, path }) => (op === "read" || op === "readdir") && !files.has(path) && !inRoot(path))).toEqual([]);
     // Only looked at, never opened: also the home folder and the tools' own folders on the way.
-    const passed = new Set([home, ...[".claude", ".codex", ".gemini", ".cursor", ".hermes", ".openclaw", join(".openclaw", "workspace")].map((folder) => join(home, folder))]);
+    const passed = new Set([home, ...[".claude", ".codex", ".gemini", ".cursor", ".openclaw", join(".openclaw", "workspace")].map((folder) => join(home, folder))]);
     expect(ops.filter(({ path }) => !files.has(path) && !inRoot(path) && !passed.has(path))).toEqual([]);
     for (const path of planted) expect(touched()).not.toContain(path);
     const inSkills = touched().filter((path) => roots.some((root) => path.startsWith(root + sep))).map((path) => relative(home, path));
-    expect(inSkills.filter((path) => path.split(sep).some((part) => part.startsWith(".") && ![".claude", ".codex", ".hermes", ".openclaw"].includes(part)))).toEqual([]);
+    expect(inSkills.filter((path) => path.split(sep).some((part) => part.startsWith(".") && ![".claude", ".codex", ".openclaw"].includes(part)))).toEqual([]);
     expect(inSkills.filter((path) => path.split(sep).some(secretName))).toEqual([]);
 
     const said = JSON.stringify({ detection, result, saved: servers() });
@@ -661,7 +661,7 @@ describe("bringing MCP servers in", () => {
   });
 });
 
-describe("Hermes Agent and OpenClaw on this computer", () => {
+describe("OpenClaw on this computer, with Hermes Agent left alone", () => {
   function plantAgents(home: string) {
     put(home, ".hermes/config.yaml", [
       "model:",
@@ -694,68 +694,78 @@ describe("Hermes Agent and OpenClaw on this computer", () => {
     put(home, ".openclaw/workspace/skills/triage/SKILL.md", skillMd("triage"));
   }
 
-  it("finds their skills, nested or not, leaving out what Hermes ships and its Hub folder, and their MCP servers", () => {
+  it("finds OpenClaw's skills, nested or not, and its MCP servers, and nothing from Hermes", () => {
     const home = fixtureHome();
     plantAgents(home);
-    const { machine } = machineFor(home);
+    const { machine, ops } = machineFor(home);
     const detection = detectSetup(machine, hostFor().host);
     expect(detection.skills).toEqual([
-      { name: "deploy-k8s", source: "hermes" },
-      { name: "standup", source: "hermes" },
       { name: "image-lab", source: "openclaw" },
       { name: "triage", source: "openclaw" },
     ]);
     expect(detection.tools).toEqual([
-      { name: "github", source: "hermes" },
-      { name: "linear", source: "hermes" },
       { name: "fetch", source: "openclaw" },
       { name: "docs", source: "openclaw" },
       { name: "events", source: "openclaw" },
     ]);
+    expect(ops.filter(({ path }) => path.startsWith(join(home, ".hermes")))).toEqual([]);
   });
 
-  it("brings them in switched off, with OpenClaw's transport kept, and never opens their secrets", () => {
+  it("brings OpenClaw's in switched off, with its transport kept, and never opens Hermes' files or anyone's secrets", () => {
     const home = fixtureHome();
     plantAgents(home);
     const planted = plantPrivateFiles(home);
     const { machine, touched } = machineFor(home);
     const { host, servers } = hostFor();
     const result = applySetupImport(machine, host, { skills: true, tools: true });
-    expect(result.skills?.added.sort()).toEqual(["deploy-k8s", "image-lab", "standup", "triage"]);
-    expect(result.tools?.added).toEqual(["github", "linear", "fetch", "docs", "events"]);
+    expect(result.skills?.added.sort()).toEqual(["image-lab", "triage"]);
+    expect(result.tools?.added).toEqual(["fetch", "docs", "events"]);
     const saved = servers();
     expect(Object.values(saved).every((server: any) => server.enabled === false)).toBe(true);
     expect(saved.docs).toMatchObject({ type: "http", url: "https://mcp.example.test/mcp" });
     expect(saved.events).toMatchObject({ type: "sse", url: "https://events.example.test/stream" });
-    expect(saved.github).toMatchObject({ command: "npx", args: ["-y", "@modelcontextprotocol/server-github"] });
+    expect(saved).not.toHaveProperty("github");
+    expect(saved).not.toHaveProperty("linear");
     for (const path of planted) expect(touched()).not.toContain(path);
+    expect(touched().filter((path) => path.startsWith(join(home, ".hermes")))).toEqual([]);
     expect(JSON.stringify(result)).not.toContain("ghp_hermes_secret");
-    expect(readImportedSkills()["deploy-k8s"]).toMatchObject({ source: "hermes" });
+    expect(readImportedSkills()).not.toHaveProperty("deploy-k8s");
+    expect(readImportedSkills()).not.toHaveProperty("standup");
     expect(readImportedSkills()["image-lab"]).toMatchObject({ source: "openclaw" });
   });
 
-  it("follows HERMES_HOME, OPENCLAW_STATE_DIR and OPENCLAW_CONFIG_PATH, and Hermes' Windows home", () => {
+  it("follows OPENCLAW_STATE_DIR and OPENCLAW_CONFIG_PATH, and ignores HERMES_HOME and Hermes' Windows home", () => {
     const home = fixtureHome();
     put(home, "agents/hermes/skills/standup/SKILL.md", skillMd("standup"));
+    put(home, "agents/hermes/config.yaml", "mcp_servers:\n  github:\n    command: npx\n");
     put(home, "agents/claw/skills/triage/SKILL.md", skillMd("triage"));
     put(home, "agents/claw.json", '{ "mcp": { "servers": { "fetch": { "command": "uvx", "args": ["mcp-server-fetch"] } } } }');
     const { machine } = machineFor(home, "darwin", {
       HERMES_HOME: join(home, "agents", "hermes"), OPENCLAW_STATE_DIR: join(home, "agents", "claw"), OPENCLAW_CONFIG_PATH: join(home, "agents", "claw.json"),
     });
     const detection = detectSetup(machine, hostFor().host);
-    expect(detection.skills.map((skill) => [skill.name, skill.source])).toEqual([["standup", "hermes"], ["triage", "openclaw"]]);
+    expect(detection.skills.map((skill) => [skill.name, skill.source])).toEqual([["triage", "openclaw"]]);
     expect(detection.tools).toEqual([{ name: "fetch", source: "openclaw" }]);
-    // Windows keeps Hermes under %LOCALAPPDATA%, and falls back to the profile's AppData\\Local without it.
-    expect(setupPaths({ home: "/u/ada", platform: "win32", env: { LOCALAPPDATA: "/u/ada/Local" } }).hermesHome).toBe(join("/u/ada/Local", "hermes"));
-    expect(setupPaths({ home: "/u/ada", platform: "win32", env: {} }).hermesHome).toBe(join("/u/ada", "AppData", "Local", "hermes"));
+
+    const local = join(home, "Local");
+    put(local, "hermes/skills/standup/SKILL.md", skillMd("standup"));
+    put(local, "hermes/config.yaml", "mcp_servers:\n  github:\n    command: npx\n");
+    const windows = machineFor(home, "win32", { LOCALAPPDATA: local });
+    const onWindows = detectSetup(windows.machine, hostFor().host);
+    expect(onWindows.skills).toEqual([]);
+    expect(onWindows.tools).toEqual([]);
+    expect(windows.ops.filter(({ path }) => path.startsWith(join(local, "hermes")))).toEqual([]);
+    for (const paths of [setupPaths(machine), setupPaths(windows.machine)]) {
+      expect(JSON.stringify(paths).toLowerCase()).not.toContain("hermes");
+    }
   });
 
-  it("reads no tools from an OpenClaw config it can't parse, and leaves Hermes' alone", () => {
+  it("reads no tools from an OpenClaw config it can't parse, nor from Hermes'", () => {
     const home = fixtureHome();
     plantAgents(home);
     put(home, ".openclaw/openclaw.json", "{ mcp: { servers: { fetch: { command: 'uvx' } } } }");
     const { machine } = machineFor(home);
-    expect(detectSetup(machine, hostFor().host).tools.map((tool) => tool.source)).toEqual(["hermes", "hermes"]);
+    expect(detectSetup(machine, hostFor().host).tools).toEqual([]);
   });
 });
 

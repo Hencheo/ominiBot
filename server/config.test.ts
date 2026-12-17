@@ -1054,10 +1054,27 @@ describe("default fleet", () => {
     expect(env).toEqual({ KEEP: "yes" });
   });
 
-  it("ships Qwen and Hermes as custom-only engines", () => {
+  it("ships Qwen as a custom-only engine and leaves Hermes out of the fleet", () => {
     const map = instanceConfigs({});
     expect(map.qwen).toEqual({ driver: "qwenAgent", environment: {} });
-    expect(map.hermes).toEqual({ driver: "hermesAgent", environment: {} });
+    expect(map).not.toHaveProperty("hermes");
+    expect(Object.values(map).some((entry) => entry.driver === "hermesAgent")).toBe(false);
+  });
+
+  it("drops saved Hermes Agent instances, whatever their id", () => {
+    const cfg: AppConfig = {
+      instances: {
+        claude: { driver: "claudeAgent" },
+        hermes: { driver: "hermesAgent" },
+        myHermes: { driver: "hermesAgent" },
+      },
+    };
+    const map = instanceConfigs(cfg);
+    expect(map).not.toHaveProperty("hermes");
+    expect(map).not.toHaveProperty("myHermes");
+    expect(Object.values(map).some((entry) => entry.driver === "hermesAgent")).toBe(false);
+    expect(map.claude.driver).toBe("claudeAgent");
+    expect(map.qwen?.driver).toBe("qwenAgent");
   });
 
   it("ships Cursor as a default-fleet subscription engine", () => {
@@ -1237,7 +1254,7 @@ describe("default fleet", () => {
     const map = instanceConfigs({ instances: { claude: { driver: "claudeAgent" } } });
     expect(map.claude.driver).toBe("claudeAgent");
     expect(map.qwen?.driver).toBe("qwenAgent");
-    expect(map.hermes?.driver).toBe("hermesAgent");
+    expect(map).not.toHaveProperty("hermes");
     expect(map.cursor?.driver).toBe("cursorAgent");
     expect(map.openaiCompat?.driver).toBe("openai-compat");
   });

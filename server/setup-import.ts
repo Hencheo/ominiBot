@@ -107,36 +107,27 @@ export function setupPaths(machine: Pick<SetupMachine, "home" | "platform" | "en
     : platform === "win32" ? join(absolute(env.APPDATA) ?? join(home, "AppData", "Roaming"), "Claude")
       : join(home, ".config", "Claude");
   const codexLabel = codexHome === join(home, ".codex") ? "~/.codex/skills" : "$CODEX_HOME/skills";
-  // Hermes Agent (hermes_constants.get_hermes_home) and OpenClaw (docs.openclaw.ai/help/environment) homes.
-  const hermesDefault = platform === "win32" ? join(absolute(env.LOCALAPPDATA) ?? join(home, "AppData", "Local"), "hermes") : join(home, ".hermes");
-  const hermesHome = absolute(env.HERMES_HOME) ?? hermesDefault;
-  // Named by where it is: a HERMES_HOME that points at ~/.hermes (as on any system but Windows by default) still reads ~/.hermes.
-  const hermesLabel = hermesHome === join(home, ".hermes") ? "~/.hermes/skills"
-    : hermesHome === hermesDefault ? "%LOCALAPPDATA%/hermes/skills" : "$HERMES_HOME/skills";
+  // OpenClaw's home (docs.openclaw.ai/help/environment).
   const openclawHome = absolute(env.OPENCLAW_STATE_DIR) ?? join(home, ".openclaw");
   const openclawLabel = openclawHome === join(home, ".openclaw") ? "~/.openclaw" : "$OPENCLAW_STATE_DIR";
   return {
     codexHome,
-    hermesHome,
     openclawHome,
     skills: [
       { source: "claudeCode", root: join(home, ".claude", "skills"), label: "~/.claude/skills" },
       { source: "codex", root: join(codexHome, "skills"), label: codexLabel },
-      // Hermes files skills under category folders, and lists the ones it ships (not the person's) in .bundled_manifest.
-      { source: "hermes", root: join(hermesHome, "skills"), label: hermesLabel, nested: true, bundled: join(hermesHome, "skills", ".bundled_manifest") },
       { source: "openclaw", root: join(openclawHome, "skills"), label: `${openclawLabel}/skills`, nested: true },
       { source: "openclaw", root: join(openclawHome, "workspace", "skills"), label: `${openclawLabel}/workspace/skills`, nested: true },
-    ] satisfies Array<{ source: SkillSource; root: string; label: string; nested?: boolean; bundled?: string }>,
+    ] as Array<{ source: SkillSource; root: string; label: string; nested?: boolean; bundled?: string }>,
     tools: [
       { source: "claudeCode", path: join(home, ".claude.json"), format: "claudeJson", max: CLAUDE_JSON_MAX_BYTES },
       { source: "claudeDesktop", path: join(desktop, "claude_desktop_config.json"), format: "json", max: CONFIG_MAX_BYTES },
       { source: "cursor", path: join(home, ".cursor", "mcp.json"), format: "json", max: CONFIG_MAX_BYTES },
       { source: "codex", path: join(codexHome, "config.toml"), format: "toml", max: CONFIG_MAX_BYTES },
       { source: "gemini", path: join(home, ".gemini", "settings.json"), format: "json", max: CONFIG_MAX_BYTES },
-      { source: "hermes", path: join(hermesHome, "config.yaml"), format: "yaml", max: CONFIG_MAX_BYTES, key: "mcp_servers" },
       // OpenClaw's config is JSON5; the comments and trailing commas the json format already strips are what it adds in practice.
       { source: "openclaw", path: absolute(env.OPENCLAW_CONFIG_PATH) ?? join(openclawHome, "openclaw.json"), format: "json", max: CONFIG_MAX_BYTES, key: "mcp.servers" },
-    ] satisfies Array<{ source: SetupSource; path: string; format: ToolFormat; max: number; key?: string }>,
+    ] as Array<{ source: SetupSource; path: string; format: ToolFormat; max: number; key?: string }>,
   };
 }
 
@@ -233,7 +224,7 @@ function placesFor(machine: SetupMachine): Places {
     return [...new Set([...spellings, ...(found ? [found.path] : [])])];
   };
   const paths = setupPaths(machine);
-  const toolHomes = [join(machine.home, ".claude"), paths.codexHome, join(machine.home, ".gemini"), join(machine.home, ".cursor"), paths.hermesHome, paths.openclawHome].flatMap(forms);
+  const toolHomes = [join(machine.home, ".claude"), paths.codexHome, join(machine.home, ".gemini"), join(machine.home, ".cursor"), paths.openclawHome].flatMap(forms);
   const roots = new Map<string, string>();
   for (const { root } of paths.skills) {
     const found = locate(machine, { homes, darwin }, root);

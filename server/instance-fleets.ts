@@ -50,7 +50,6 @@ export const DEFAULT_FLEET: InstanceConfigMap = {
   museCode: { driver: "museCode" },
   ...API_KEY_FLEET,
   qwen: { driver: "qwenAgent" },
-  hermes: { driver: "hermesAgent" },
   cline: { driver: "clineAgent" },
   pi: { driver: "piAgent" },
   omp: { driver: "ompAgent" },
@@ -58,7 +57,6 @@ export const DEFAULT_FLEET: InstanceConfigMap = {
 
 const CUSTOM_ONLY = {
   qwen: { driver: "qwenAgent" },
-  hermes: { driver: "hermesAgent" },
   cline: { driver: "clineAgent" },
   pi: { driver: "piAgent" },
   omp: { driver: "ompAgent" },
