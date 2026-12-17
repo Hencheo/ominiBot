@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 
 import { installLibrarySkill, readLibrarySkillFile, readSkillLibraryIndex, retireLibrarySkill, updateLibrarySkill } from "./skill-library.ts";
 import { librarySkillFiles, ownSkillFiles } from "./skill-side-files.ts";
+import { skillsStartOff } from "./skill-start-off.ts";
 import { installSkill, listSkills, readManifest, readSkillFile, removeSkill, setSharedSkillMark, setSharedSkills, setSkillEnabled } from "./skills.ts";
 import {
   allBotsRoot, allBotsScopeOfBot, allBotsStore, botsInAllBotsScope, ensureAllBotsStore, entryKey, forgetAllBotsStore, sharedMarkCurrent,
@@ -89,7 +90,7 @@ export function syncInScope(botId: string, scope: string): string[] {
     for (const [name, wanted] of Object.entries(store.entries)) {
       const entry = manifest[name];
       if (!entry) {
-        if (!installCopy(botId, scope, store.id, name, true)) failed.push(name);
+        if (!installCopy(botId, scope, store.id, name, !skillsStartOff(botId))) failed.push(name);
         continue;
       }
       if (entry.allBots?.store === store.id) continue;

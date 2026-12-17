@@ -8,6 +8,7 @@ import { z } from "zod";
 import { writeFileAtomic } from "./atomic.ts";
 import { DATA_DIR, type AppConfig } from "./config.ts";
 import { githubSkillOriginSchema, skillFolderDigest, skillFolderRecordSchema, writeSkillFolder } from "./skill-folder.ts";
+import { skillsStartOff } from "./skill-start-off.ts";
 import { entryExistsWithoutFollowing } from "./skill-storage.ts";
 import type { GitHubSkillOrigin } from "../shared/skill-import.ts";
 import { isSkillName, parseSkillMd, SKILL_FILE_MAX_BYTES } from "../shared/skill-md.ts";
@@ -320,9 +321,17 @@ function noLibraryOptOuts(path: string, why: string): ReadonlySet<string> {
   return new Set();
 }
 
-/** Names this bot has taken off its own list. An explicit assignment still wins; the shared copy stays. A list that is
- * there but cannot be read counts as none, so the bot keeps working with every every-bot skill; the server logs it once. */
+/** Names this bot has taken off its own list, and for a bot whose skills start off every every-bot skill. An explicit
+ * assignment still wins; the shared copy stays. A list that is there but cannot be read counts as none, so the bot keeps
+ * working with every every-bot skill; the server logs it once. */
 export function librarySkillOptOuts(botId: string): ReadonlySet<string> {
+  const own = ownLibraryOptOuts(botId);
+  if (!skillsStartOff(botId)) return own;
+  const index = readSkillLibraryIndex();
+  return new Set([...own, ...Object.keys(index).filter((name) => index[name]?.everyBot === true)]);
+}
+
+function ownLibraryOptOuts(botId: string): ReadonlySet<string> {
   const path = libraryOptOutPath(botId);
   if (!path) return new Set();
   let text: string;
@@ -344,7 +353,7 @@ export function setLibrarySkillOptOut(botId: string, name: string, optedOut: boo
   if (!isSkillName(name)) return;
   const path = libraryOptOutPath(botId);
   if (!path) return;
-  const names = new Set(librarySkillOptOuts(botId));
+  const names = new Set(ownLibraryOptOuts(botId));
   if (names.has(name) === optedOut) return;
   if (optedOut) names.add(name);
   else names.delete(name);

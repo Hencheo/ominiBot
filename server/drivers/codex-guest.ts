@@ -1,9 +1,10 @@
-import { statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
 import { codexSkillRoots } from "../imported-skills.ts";
 import { deniedNativeSkills } from "../native-skill-choices.ts";
+import { skillsStartOff } from "../skill-start-off.ts";
 import type { SendTurnInput } from "../contracts.ts";
 import { shellOff } from "./shell-off.ts";
 
@@ -23,6 +24,14 @@ export function codexShellDisabled(config: unknown): boolean {
   return features?.shell_tool === false && features?.unified_exec === false && features?.view_image === false;
 }
 
+const skillFolderNames = (root: string): string[] => {
+  try {
+    return readdirSync(root);
+  } catch {
+    return [];
+  }
+};
+
 const isFile = (path: string) => {
   try {
     return statSync(path).isFile();
@@ -36,8 +45,9 @@ const isFile = (path: string) => {
  * `[[skills.config]]` from config.toml in effect alongside it and reads the list once per turn. */
 export function codexDisabledNativeSkillArgs(botId: string | undefined, env: Record<string, string | undefined>): string[] {
   if (!botId) return [];
-  const denied = deniedNativeSkills(botId);
-  const inRoots = codexSkillRoots(env.HOME ?? homedir(), env.CODEX_HOME).flatMap((root) => denied.names.map((name) => join(root, name, "SKILL.md")));
+  const roots = codexSkillRoots(env.HOME ?? homedir(), env.CODEX_HOME);
+  const denied = deniedNativeSkills(botId, skillsStartOff(botId) ? roots.flatMap(skillFolderNames) : []);
+  const inRoots = roots.flatMap((root) => denied.names.map((name) => join(root, name, "SKILL.md")));
   const files = [...new Set([...inRoots, ...denied.origins])].filter(isFile);
   if (!files.length) return [];
   const tables = files.map((file) => `{path=${JSON.stringify(file)},enabled=false}`).join(",");

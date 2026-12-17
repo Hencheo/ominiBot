@@ -1,6 +1,6 @@
 // A Chief puts a skill on all of the person's bots in one skill_manage call, through the real server and its injected
 // tools; only the provider's planning is scripted. A bot made afterwards has it too, and one delete takes it off all.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb } from "../scripts/control-omini.ts";
@@ -34,6 +34,8 @@ it("puts a skill on every bot of the person's with one tool call, and takes it o
   try {
     const chief = (await cli("new-bot", "--name", "Clive", "--section", "Operations")).bot;
     const writer = (await cli("new-bot", "--name", "Wren", "--section", "Writing")).bot;
+    // Wren has no start-off mark, as a bot that already exists has none.
+    rmSync(join(dataDir, "skill-state", writer.id, "skills-start-off.json"));
     await api("PATCH", "/api/config", { features: { skillAuthoring: true } });
     const skillMd = "---\nname: client-onboarding\ndescription: Sets up a new client the way this person does.\n---\n\n# Client onboarding\n\nMake the folder, then the intake sheet.\n";
 
@@ -42,7 +44,8 @@ it("puts a skill on every bot of the person's with one tool call, and takes it o
     ]);
     expect(created).toContain("is on all your bots");
     const later = (await cli("new-bot", "--name", "Lark")).bot;
-    for (const bot of [chief, writer, later]) expect(await shared(bot)).toEqual([expect.objectContaining({ enabled: true, allBots: true })]);
+    expect(await shared(writer)).toEqual([expect.objectContaining({ enabled: true, allBots: true })]);
+    for (const bot of [chief, later]) expect(await shared(bot)).toEqual([expect.objectContaining({ enabled: false, allBots: true })]);
     const receipt = ((await api("GET", `/api/threads/${chief.activeTaskId}/messages?limit=50`)).messages as any[]).find((message) => message.card?.skillRequest);
     expect(receipt.card).toMatchObject({ autoApplied: true, skillRequest: { allBots: true, action: "create", name: "client-onboarding" } });
 
