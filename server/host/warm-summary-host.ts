@@ -64,7 +64,7 @@ export interface WarmSummaryHostDeps {
   store: Pick<Store, "taskByThread" | "botByThread" | "groupByThread" | "activePath" | "appendMessage" | "setResumeCursor" | "setHandedMessages" | "patchTask">;
   instance(instanceId: string): { adapter: { cacheKeepWarm?: { compact?: CompactFn; hold(threadId: string, until: number | null): boolean };
     compactSession?(threadId: string, options: { botId?: string; session: string; model?: string | null; selectionNow?: EngineCompactCheck["selectionNow"]; signal?: AbortSignal }): Promise<EngineCompactResult> } } | null | undefined;
-  /** Off with `context.autoCompact: false` or OMINI_WARM_SUMMARY=0. */
+  /** warmSummaryEnabled, and not past a spending cap. */
   enabled(): boolean;
   /** Where the engine summarizes by itself, in tokens (Claude Code's --autocompact); undefined when OminiBot set none. */
   nativeCompactAt(target: WarmSummaryTarget): number | undefined;

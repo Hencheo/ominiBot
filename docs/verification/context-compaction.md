@@ -133,9 +133,9 @@ the next turn starts small.
   is open. That starts a summary the next turn needs right away, and keeps
   the conversation's engine process alive for 10 minutes past the person's
   last activity.
-- **Turning it off:** `context.autoCompact: false` turns warm summaries off
-  with the rest of automatic compaction; `OMINI_WARM_SUMMARY=0` turns off only
-  warm summaries. The summary's model call is booked to the bot like a
+- **Turning it on:** warm summaries are off by default. `context.warmSummary:
+  true` or `OMINI_WARM_SUMMARY=1` turns them on; `context.autoCompact: false`
+  or `OMINI_WARM_SUMMARY=0` keeps them off. The summary's model call is booked to the bot like a
   keep-warm ping.
 
 ```sh

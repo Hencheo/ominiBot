@@ -13,6 +13,12 @@
 // word for word belong to the host: server/host/warm-summary-host.ts.
 
 /** Below this a conversation's turns stay fast and cheap enough without a summary, and summarizing would only lose detail. */
+/** On with `context.warmSummary: true` or OMINI_WARM_SUMMARY=1; never while automatic compaction is off, nor with OMINI_WARM_SUMMARY=0. */
+export function warmSummaryEnabled(context: { autoCompact?: boolean; warmSummary?: boolean } | undefined, env: NodeJS.ProcessEnv): boolean {
+  if (context?.autoCompact === false || env.OMINI_WARM_SUMMARY === "0") return false;
+  return env.OMINI_WARM_SUMMARY === "1" || context?.warmSummary === true;
+}
+
 export const WARM_SUMMARY_MIN_TOKENS = 100_000;
 /** Idle this long after a turn: long enough that a quick reply is not raced, well inside a 5-minute API-key cache. */
 export const WARM_SUMMARY_IDLE_MS = 3 * 60_000;
