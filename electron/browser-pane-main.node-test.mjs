@@ -45,6 +45,8 @@ function fakeElectron(hints = null) {
       closeDevTools() { this.devtoolsClosed++; },
       agent: null,
       setUserAgent(agent) { this.agent = agent; },
+      invalidated: 0,
+      invalidate() { this.invalidated++; },
       captured: 0,
       async capturePage() { this.captured++; return { isEmpty: () => false, getSize: () => ({ width: 2, height: 2 }), toPNG: () => Buffer.from("parked"), toJPEG: () => Buffer.from("parked") }; },
     });
@@ -65,7 +67,7 @@ function fakeElectron(hints = null) {
         return {};
       },
     });
-    const view = { options, webContents: contents, bounds: null, visible: null, setBounds(bounds) { this.bounds = bounds; }, setVisible(visible) { this.visible = visible; } };
+    const view = { options, webContents: contents, bounds: null, visible: null, background: null, setBounds(bounds) { this.bounds = bounds; }, setVisible(visible) { this.visible = visible; }, setBackgroundColor(color) { this.background = color; } };
     views.push(view);
     return view;
   };
@@ -213,7 +215,9 @@ test("creates a sandboxed view per tab, attaches its debugger and relays its CDP
   assert.equal(view.options.webPreferences.devTools, false);
   assert.deepEqual(view.webContents.loaded, ["about:blank", "https://example.com/"]);
   const order = view.webContents.debugger.sent.map((command) => command.method);
-  assert.deepEqual(order.slice(0, 3), ["Page.addScriptToEvaluateOnNewDocument", "Runtime.evaluate", "Page.getFrameTree"]);
+  assert.deepEqual(order.slice(0, 4), ["Page.addScriptToEvaluateOnNewDocument", "Runtime.evaluate", "Emulation.setDeviceMetricsOverride", "Page.getFrameTree"]);
+  assert.deepEqual(view.webContents.debugger.sent[2].params, { width: 1280, height: 800, deviceScaleFactor: 0, mobile: false, scale: 1 });
+  assert.equal(view.background, "#121212");
   assert.equal(view.webContents.debugger.sent[0].params.worldName, undefined);
   assert.equal(view.webContents.webrtc, "disable_non_proxied_udp");
   assert.deepEqual(view.bounds, { x: 0, y: 0, width: 1280, height: 800 });
@@ -250,7 +254,7 @@ test("shows the bot's tab in front over the panel's rectangle and hides it under
   assert.deepEqual(await showing, { shown: true });
   const [front, back] = electron.views;
   assert.equal(front.visible, true);
-  assert.deepEqual(front.bounds, { x: 300, y: 120, width: 900, height: 700 });
+  assert.deepEqual(front.bounds, { x: 300, y: 188, width: 900, height: 563 });
   assert.equal(back.visible, false);
   assert.equal(electron.window.children.at(-1), front);
 
@@ -858,4 +862,49 @@ test("a turn's preview tick under an open alert never holds the bot's navigate: 
   const methods = contents.debugger.sent.map((command) => command.method);
   assert.deepEqual(methods.slice(0, 2), ["Page.handleJavaScriptDialog", "Page.navigate"]);
   assert.ok(methods.includes("Page.startScreencast"));
+});
+
+test("lays every page out at 1280x800 and draws it scaled into the panel, centred", async () => {
+  const { send, panes, posted, last, electron } = setup();
+  send({ op: "open", browser: "bot:a", partition: PARTITION, egress: 41000, downloads: DOWNLOADS, identity: "native" });
+  await tick();
+  send({ op: "create", browser: "bot:a", req: 1, url: "about:blank" });
+  await tick();
+  const [view] = electron.views;
+  const sizes = () => view.webContents.debugger.sent.filter((command) => command.method === "Emulation.setDeviceMetricsOverride").map((command) => command.params);
+  const showing = panes.show({ botId: "a", threadId: null, bounds: { x: 100, y: 50, width: 1000, height: 400 }, visible: true });
+  send({ op: "resolved", req: posted.find((message) => message.op === "which").req, browser: "bot:a" });
+  assert.deepEqual(await showing, { shown: true });
+  await tick();
+  assert.deepEqual(view.bounds, { x: 280, y: 50, width: 640, height: 400 });
+  assert.deepEqual(sizes().at(-1), { width: 1280, height: 800, deviceScaleFactor: 0, mobile: false, scale: 0.5 });
+  assert.ok(view.webContents.invalidated > 0);
+
+  send({ op: "cdp", browser: "bot:a", req: 2, tab: "p1", method: "Input.dispatchMouseEvent", params: { type: "mousePressed", x: 640, y: 400, button: "left" } });
+  send({ op: "cdp", browser: "bot:a", req: 3, tab: "p1", method: "Input.dispatchMouseEvent", params: { type: "mouseWheel", x: 100, y: 60, deltaX: 0, deltaY: 300 } });
+  send({ op: "cdp", browser: "bot:a", req: 4, tab: "p1", method: "Input.dispatchTouchEvent", params: { type: "touchStart", touchPoints: [{ x: 20, y: 40 }] } });
+  await tick();
+  const inputs = view.webContents.debugger.sent.filter((command) => command.method.startsWith("Input.")).map((command) => command.params);
+  assert.deepEqual(inputs, [
+    { type: "mousePressed", x: 320, y: 200, button: "left" },
+    { type: "mouseWheel", x: 50, y: 30, deltaX: 0, deltaY: 300 },
+    { type: "touchStart", touchPoints: [{ x: 10, y: 20 }] },
+  ]);
+
+  const before = sizes().length;
+  send({ op: "cdp", browser: "bot:a", req: 5, tab: "p1", method: "Emulation.clearDeviceMetricsOverride", params: {} });
+  send({ op: "cdp", browser: "bot:a", req: 6, tab: "p1", method: "Emulation.setDeviceMetricsOverride", params: { width: 600, height: 400, deviceScaleFactor: 2, mobile: false } });
+  await tick();
+  assert.equal(view.webContents.debugger.sent.some((command) => command.method === "Emulation.clearDeviceMetricsOverride"), false);
+  assert.equal(sizes().length, before);
+  assert.deepEqual(last("answer"), { type: "ominibot:browser-pane", op: "answer", browser: "bot:a", req: 6, result: {} });
+
+  await panes.show({ botId: "a", threadId: null, bounds: { x: 100, y: 50, width: 1000, height: 400 }, visible: false });
+  await tick();
+  assert.equal(view.visible, false);
+  assert.deepEqual(view.bounds, { x: 0, y: 0, width: 1280, height: 800 });
+  assert.equal(sizes().at(-1).scale, 1);
+  send({ op: "cdp", browser: "bot:a", req: 7, tab: "p1", method: "Input.dispatchMouseEvent", params: { type: "mouseMoved", x: 640, y: 400 } });
+  await tick();
+  assert.deepEqual(view.webContents.debugger.sent.at(-1).params, { type: "mouseMoved", x: 640, y: 400 });
 });

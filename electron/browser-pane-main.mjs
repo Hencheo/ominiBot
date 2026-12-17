@@ -12,6 +12,7 @@ import { RESTORE_PROMPT, takeDialogs } from "./browser-pane-dialogs.mjs";
 import { createEchoes } from "./browser-pane-input.mjs";
 import { createDialogGate } from "./browser-pane-under-dialog.mjs";
 import { captureUndrawn, windowDraws } from "./browser-pane-capture.mjs";
+import { fitPage, PANE_BACKGROUND, PANE_PAGE, pageMetrics, scaledInput, SIZES_PAGE } from "./browser-pane-page.mjs";
 
 const { normalizeDesktopWorkspaceBounds } = desktopWorkspace;
 const PERSON_INPUT = new Set(["mouseDown", "keyDown", "rawKeyDown", "char", "mouseWheel", "gestureScrollBegin", "touchStart"]);
@@ -23,7 +24,6 @@ const POPUP_SIZE = { width: 520, height: 680 };
 /** Commands that leave the page: an open dialog would hold them for good, as the page cannot unload under it. */
 const LEAVING = new Set(["Page.navigate", "Page.reload", "Page.navigateToHistoryEntry", "Page.close"]);
 const CAPTURE_MS = 10_000;
-const HIDDEN_SIZE = { width: 1280, height: 800 };
 /** Granted as a normal profile has them; everything else is refused without a prompt. */
 const GRANTED = new Set(["clipboard-sanitized-write", "fullscreen", "pointerLock"]);
 const BOT = /^[\w.-]{1,128}$/;
@@ -154,8 +154,13 @@ export function createBrowserPanes({ createView, createPopup = null, createParki
     return session;
   }
 
-  function size() {
-    return panel.bounds ? { width: panel.bounds.width, height: panel.bounds.height } : HIDDEN_SIZE;
+  /** Draws the page at `scale` once it has a document to draw; the size it is laid out at never changes. */
+  function rescale(entry, scale) {
+    if (entry.popup || entry.scale === scale) return;
+    entry.scale = scale;
+    if (!entry.sized) return;
+    void entry.contents.debugger.sendCommand("Emulation.setDeviceMetricsOverride", pageMetrics(scale))
+      .then(() => entry.contents.invalidate(), (error) => log(`browser pane: could not scale ${entry.tab}: ${error?.message ?? error}`));
   }
 
   function layout() {
@@ -167,9 +172,15 @@ export function createBrowserPanes({ createView, createPopup = null, createParki
         const visible = Boolean(shownIn && panel.wanted && panel.bounds && panel.browser === key && browser.active === tab);
         try {
           if (visible) {
-            entry.view.setBounds(panel.bounds);
+            const fitted = fitPage(panel.bounds);
+            entry.view.setBounds(fitted.bounds);
+            rescale(entry, fitted.scale);
             if (entry.window !== shownIn) place(entry, shownIn);
             else if (!entry.visible) shownIn.contentView.addChildView(entry.view);
+            entry.contents.invalidate();
+          } else if (entry.visible) {
+            entry.view.setBounds({ x: 0, y: 0, ...PANE_PAGE });
+            rescale(entry, 1);
           }
           entry.view.setVisible(visible);
         } catch (error) {
@@ -189,7 +200,7 @@ export function createBrowserPanes({ createView, createPopup = null, createParki
     const win = entry.window;
     if (entry.visible || entry.popup || !win || win.isDestroyed() || win === parking) return () => {};
     const [width, height] = win.getContentSize();
-    const page = size();
+    const page = PANE_PAGE;
     entry.view.setBounds({ x: Math.max(0, width - 1), y: Math.max(0, height - 1), ...page });
     entry.view.setVisible(true);
     return () => {
@@ -252,6 +263,9 @@ export function createBrowserPanes({ createView, createPopup = null, createParki
     const agent = tabAgent(browser, entry.contents.getURL());
     entry.agent = agent;
     if (agent) await presentAs(entry, agent);
+    if (entry.popup) return;
+    await entry.contents.debugger.sendCommand("Emulation.setDeviceMetricsOverride", pageMetrics(entry.scale)).catch((error) => log(`browser pane: could not size ${entry.tab}: ${error?.message ?? error}`));
+    entry.sized = true;
   }
 
   function info(key, entry) {
@@ -328,12 +342,13 @@ export function createBrowserPanes({ createView, createPopup = null, createParki
       });
     } else {
       view = createView({ webPreferences: webPreferences(browser), ...(adopt ? { webContents: adopt } : {}) });
+      view.setBackgroundColor(PANE_BACKGROUND);
     }
     const contents = (popup ?? view).webContents;
     contents.setWebRTCIPHandlingPolicy("disable_non_proxied_udp");
     const entry = {
       tab: `p${++tabCount}`, view, popup, contents, window: null, target: null, visible: false, echoes: createEchoes(now), botInputAt: -Infinity,
-      personAt: -Infinity, windowOpen: null, agent: null, ...(opener ? { opener } : {}),
+      personAt: -Infinity, windowOpen: null, agent: null, scale: 1, sized: false, ...(opener ? { opener } : {}),
       gate: createDialogGate({ apply: (method, params) => contents.debugger.sendCommand(method, params) }),
     };
     entry.dialogs = takeDialogs(contents, { opened: () => entry.gate.open, warn: log });
@@ -377,7 +392,7 @@ export function createBrowserPanes({ createView, createPopup = null, createParki
       });
       popup.on("closed", () => removeTab(key, entry.tab));
     } else {
-      view.setBounds({ x: 0, y: 0, ...size() });
+      view.setBounds({ x: 0, y: 0, ...PANE_PAGE });
       view.setVisible(false);
       win.contentView.addChildView(view);
       entry.window = win;
@@ -477,11 +492,16 @@ export function createBrowserPanes({ createView, createPopup = null, createParki
     // a hidden window's page can be.
     const undrawn = capture && !entry.popup && ((Boolean(parking) && entry.window === parking) || !windowDraws(entry.window));
     const release = capture && !undrawn ? paintHold(entry) : () => {};
-    const answered = input ? entry.echoes.expect(message.method, message.params) : null;
+    if (SIZES_PAGE.has(message.method) && !message.session && !entry.popup) {
+      post({ op: "answer", browser: message.browser, req: message.req, result: {} });
+      return;
+    }
+    const params = input && !entry.popup ? scaledInput(message.method, message.params, entry.scale) : message.params;
+    const answered = input ? entry.echoes.expect(message.method, params) : null;
     let timer;
     try {
       if (LEAVING.has(message.method) && !message.session) await dismissDialog(entry);
-      const sent = entry.gate.run(message.method, message.params, () => (undrawn ? captureUndrawn(entry.contents, message.params) : entry.contents.debugger.sendCommand(message.method, message.params, message.session)));
+      const sent = entry.gate.run(message.method, params, () => (undrawn ? captureUndrawn(entry.contents, params) : entry.contents.debugger.sendCommand(message.method, params, message.session)));
       // Chromium keeps an undrawn capture pending for good: the bot hears why instead of waiting.
       const result = capture ? await Promise.race([sent, new Promise((_resolve, reject) => {
         timer = setTimeout(() => reject(new Error(`The page did not draw within ${captureMs / 1000} s, so no screenshot was taken.`)), captureMs);
