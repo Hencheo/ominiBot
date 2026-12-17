@@ -54,8 +54,9 @@ você acompanha e aprova como se fossem contatos.
 - **Regras**: página "Regras" no painel do bot, com regras prontas para ligar, desligar e editar, além de regras
   próprias. Exemplos: banco só leitura (SELECT), arquivos que nunca vão para o git, produção proibida e comandos
   destrutivos bloqueados. Valem para bots que rodam no Claude e barram a ação antes de ela acontecer.
-- **Herda o Claude Code da máquina**: os bots Claude usam os MCPs, skills, hooks (mods) e o CLAUDE.md já configurados
-  no computador. Para desligar, use `OMINI_CLAUDE_INHERIT_USER_CONFIG=0`.
+- **Isolado do Claude Code da máquina**: os bots Claude usam o login e a assinatura do CLI, mas não carregam o
+  CLAUDE.md pessoal, as skills, os hooks (mods), os MCPs/conectores nem a memória automática do usuário. Para herdar
+  tudo de novo, use `OMINI_CLAUDE_INHERIT_USER_CONFIG=1` no ambiente ou em `environment` do motor Claude no config.json.
 - **Navegador embutido**: os bots navegam numa página Chromium dentro da própria janela do app, rápida e sem janelas
   extras. A busca da barra de endereço usa o Google.
 - **Cofre (Vault)** para senhas e chaves que os bots usam sem vê-las.
