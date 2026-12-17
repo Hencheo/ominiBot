@@ -113,7 +113,7 @@ describe("ClaudeDriver.decodeConfig", () => {
     expect(Object.keys(claudeHookSettings("/tmp/helper.ts"))).toContain("PostToolUseFailure");
   });
 
-  it("starts a hook process that holds the engine only where the harness replies: a failed shell call and a compaction", () => {
+  it("starts a hook process that holds the engine only where the harness replies: a failed shell call, a compaction and a subagent's start", () => {
     type Entry = { matcher: string; hooks: Array<{ async?: boolean; timeout: number }> };
     const settings = claudeHookSettings("/tmp/helper.ts", "linux") as Record<string, Entry[]>;
     const held = Object.entries(settings).map(([event, [entry]]) => [event, entry!.matcher, entry!.hooks[0]!.async ?? false]);
@@ -122,6 +122,7 @@ describe("ClaudeDriver.decodeConfig", () => {
       ["PostToolUseFailure", "Bash", false],
       ["PreCompact", "", false],
       ["SessionStart", "compact", false],
+      ["SubagentStart", "", false],
     ]);
     expect(settings.PostToolUse![0]!.hooks[0]!.timeout).toBeGreaterThan(30);
   });

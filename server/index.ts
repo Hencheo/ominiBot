@@ -649,6 +649,7 @@ import { connectorFileDeps, connectorFileScope, prepareConnectorFiles, withMissi
 import { createConnectorCards } from "./host/connector-cards.ts";
 import { createLoginMailCodes } from "./host/login-mail-codes.ts"; import { startEngineSessionSweep } from "./host/engine-session-sweep.ts"; import { createLateToolResults } from "./host/late-tool-results.ts"; import { internalBodyRefusal } from "./host/internal-body-ids.ts";
 import { onThreadMade, onThreadSeen, personAsks as personAskAt, sawThread } from "./thread-presence.ts"; import { bearerForGrants, createEnginePrestart, prestartClosed } from "./engine-prestart.ts"; import { prestartAllowed } from "./drivers/session-idle.ts"; import { createWarmSummaryHost, HARNESS_IDLE_FRACTION } from "./host/warm-summary-host.ts"; import { warmSummaryEnabled } from "./warm-summary.ts"; import { createStepGuard, stepGuardQuestion, stepGuardSettings, type StepGuardStop } from "./turn-step-guard.ts";
+import { effectivePonytailMode, ponytailRules } from "./ponytail/rules.ts"; import { ponytailThreadModesFile } from "./ponytail/thread-modes.ts"; import { createPonytailChat, expandPonytailTurnText } from "./ponytail/chat-commands.ts";
 
 const PORT = Number(process.env.OMINI_PORT || process.env.OMINI_PORT || 8799);
 const WEBHOOK_PORT = Number(process.env.OMINI_WEBHOOK_PORT || PORT + 1);
@@ -2926,6 +2927,7 @@ function previewSystemPrompt(bot: BotRecord) {
       }),
     },
     { id: "shell", label: "Long-running commands", text: privateWorkspace ? longCommandsPrompt(computerPromptKind) : "" },
+    { id: "ponytail", label: "Ponytail", text: ponytailRules(ponytailFor(bot, bot.threadId, Boolean(privateWorkspace))) },
     { id: "computer", label: "Computer", text: computerPrompt(computerPromptKind) },
     { id: "team-computer", label: "Team computer", text: teamComputerPrompt(teamComputer) },
     { id: "plan", label: "Surface", text: previewPlan.computer === undefined ? "" : surfacePrompt({
@@ -5135,6 +5137,10 @@ function captureTurnFor(threadId: string, turnId: string): CaptureTurn | null {
 // forked, tool-less cache read per idle stretch while its window is open,
 // instead of a full re-write on the next message.
 const stepGuard = createStepGuard();
+const ponytailModes = ponytailThreadModesFile(join(DATA_DIR, "ponytail-modes.json"));
+const ponytailFor = (bot: Pick<BotRecord, "ponytail">, threadId: string, buildsCode: boolean) => effectivePonytailMode({ thread: ponytailModes.get(threadId), bot: bot.ponytail, buildsCode });
+const ponytailChat = createPonytailChat({ store, modes: ponytailModes, language: (threadId) => threadLanguage(threadId), folder: (bot, threadId) => store.taskByThread(bot.id, threadId)?.cwd ?? bot.cwd,
+  botMode: (bot, threadId) => { const engine = registry.get((store.taskByThread(bot.id, threadId)?.modelSelection ?? bot.modelSelection).instanceId); return effectivePonytailMode({ bot: bot.ponytail, buildsCode: Boolean(engine && supportsWorkspaceFiles(engine.driverKind)) }); } });
 function stepGuardCheck(botId: string, threadId: string, turnId: string | undefined, push: (m: Omit<Message, "id" | "at">) => unknown, stop: StepGuardStop | null): void {
   if (!stop) return;
   push({ role: "bot", kind: "text", text: stepGuardQuestion(stop, threadLanguage(threadId)), turnId });
@@ -5424,6 +5430,10 @@ function ingestEngineHook(capability: Pick<InternalCapability, "botId" | "thread
     if (!digests.length) return { ok: true };
     const context = digests.map((m) => digestPromptLine(m.digest!, m.from?.name ?? store.bot(m.digest!.botId)?.name ?? bot?.name ?? "the bot")).join("\n");
     return { ok: true, context };
+  }
+  if (name === "SubagentStart") {
+    const bot = store.bot(capability.botId), rules = bot ? ponytailRules(ponytailFor(bot, threadId, true)).trim() : "";
+    return rules ? { ok: true, hookSpecificOutput: { hookEventName: "SubagentStart", additionalContext: rules } } : { ok: true };
   }
   if (name === "PostToolUseFailure") return shellTimeoutHookResult(payload);
   if (name !== "PostToolUse") return { ok: true, ignored: name || "unknown" };
@@ -7723,7 +7733,7 @@ async function beginTurn(
       const skillCommandText = supportsWorkspaceFiles(instance.driverKind)
         ? skillsHost.expandSkillCommand(bot, threadId, providerText, instance, personLine ? activeMessages.filter((line) => skipTranscript.has(line.id)) : [], (personLine && !userMessage.relayed && !startedOutside(threadId)) || ["schedule", "manual", "startup"].includes(opts?.automationSource ?? ""), cloudGuestOpened(threadId) || botApiThread(threadId))
         : providerText;
-      const setupText = agentsMounted ? expandBurstTurnText(expandSetupTurnText(skillCommandText)) : skillCommandText;
+      const setupText = await expandPonytailTurnText(agentsMounted ? expandBurstTurnText(expandSetupTurnText(skillCommandText)) : skillCommandText, followed ?? task.cwd ?? bot.cwd);
       const userTurnText = (opts?.app?.context ?? "") + (opts?.cardContinuation ? "" : routineRunNote(threadId, opts?.automationSource)) + labelledLine(personLine && !opts?.excludeMessageIds ? userMessage : {}, withReactionNotes(promptWithReply(
         skillAuthoring ? expandLearnTurnText(setupText) : setupText,
         opts?.replyTo,
@@ -8248,6 +8258,7 @@ async function beginTurn(
         }) },
         { id: "files", label: "File locations", text: worksInWorkspace ? workspaceLocationsPrompt(bot.id, cwd, liveBot?.cwd ?? bot.cwd, { attachFile: Boolean(integrations.agents) && !CLOUD_HOME && !HOSTED_WORKSPACE }) + teamFilesHost.promptLine(bot.id) : "" },
         { id: "shell", label: "Long-running commands", text: worksInWorkspace ? longCommandsPrompt(computerPromptKind) : "" },
+        { id: "ponytail", label: "Ponytail", text: ponytailRules(ponytailFor(liveBot ?? bot, threadId, worksInWorkspace)) },
         { id: "computer", label: "Computer", text: computerPrompt(computerPromptKind) + noTerminal.turn(threadId, bot, { ownShell: worksInWorkspace, computerMounted: computerKind !== null, sharedTools: Boolean(integrations.agents && lendingEnabled()), canSelect: Boolean(computerSelectionTurns.get(threadId) && !computerSelectionTurns.get(threadId)?.handoff) }, { model: cloudEngine(instance, bot.modelSelection.model).name, routine: opts?.automationSource !== undefined }) },
         { id: "team-computer", label: "Team computer", text: teamComputerPrompt(teamComputer) },
         { id: "plan", label: "Surface", text: surfacePrompt({ computer: mountedComputer, browser: Boolean(integrations.browser) }, { pinned: plan.pinned, note: plan.note + vpsUnavailableNote + vmUpdateNote + (computerSkipped && plan.computer !== "off" ? computerSkippedNote(redactSecretsInText(computerSkipped)) : "") + (computerSelectionTurns.get(threadId)?.handoff && !integrations.browser ? HANDOFF_BROWSER_NOTE : ""), canSelect: computerSelectionTurns.has(threadId) && !computerSelectionTurns.get(threadId)?.handoff, selectionRules: !selectionRulesStable, cloudHome: Boolean(CLOUD_HOME), botOpened: plan.botOpened, ownComputer: CLOUD_HOME && integrations.agents && lendingEnabled() ? sharedComputers.known(CLOUD_HOME_LENDER, typingSession) : undefined, lentToServer: lentToServer(integrations.agents, { botId: bot.id, threadId, generation: dispatchClaimId }), worksOnAuto: bot.computer === undefined, thisComputer: !CLOUD_HOME && bot.computer !== "off" && !inheritedTeamComputer(bot) && shouldMountLocalComputer({ requested: "local", providerSupportsLocal: instance.adapter.capabilities.localComputerMcp === true }) ? { bot: bot.name, botId: bot.id, platform: process.platform, desktopApp: DESKTOP_MANAGED || desktopComputer.granted() } : undefined }) }, { id: "computer-selection", label: "Choosing a computer", text: selectionRulesStable ? computerSelectionPrompt({ cloudHome: Boolean(CLOUD_HOME) }) : "" },
@@ -10021,6 +10032,7 @@ async function runClaimedGroupMemberTurn(
     { id: "user-profile", label: "About the user", text: userProfileSystemPrompt(teamHost.profileFor(threadId, cfg.profile)) }, { id: "people", label: "People", text: teamMessages.prompt(bot.id, threadId, Boolean(integrations.agents)) },
     { id: "files", label: "File locations", text: workspace ? workspaceLocationsPrompt(bot.id, cwd, readyBot.cwd, { attachFile: Boolean(integrations.agents) && !CLOUD_HOME && !HOSTED_WORKSPACE }) + teamFilesHost.promptLine(bot.id) : "" },
     { id: "shell", label: "Long-running commands", text: workspace ? longCommandsPrompt(roomComputerPromptKind) : "" },
+    { id: "ponytail", label: "Ponytail", text: ponytailRules(ponytailFor(store.bot(bot.id) ?? bot, threadId, Boolean(workspace))) },
     { id: "mcp", label: "MCP servers", text: customMcpPrompt(Object.keys(integrations.custom ?? {}), mcpServersHost.off(bot)) + teamConnections.prompt(threadId, internalGeneration, integrations) },
     { id: "computer", label: "Computer", text: computerPrompt(roomComputerPromptKind) },
     { id: "team-computer", label: "Team computer", text: teamComputerPrompt(roomTeamComputer) },
@@ -11934,7 +11946,7 @@ ROUTES.push(createBotMessageRoutes({
   resolveAndSendRoutine, resolveAndSendProfile, resolveAndSendModel, resolveSkillRequest, sendSkillResolution, answerRequest,
   deliverLateQuestionAnswer, stopThreadForPerson, cancelDirectTurnDispatch, revokeInternalCapabilitiesForThread,
   cancelGroupTurnOperations, closeOpenApprovals, harnessCardOutcome, answeredIn: (threadId, requestId) => automationReports.answeredIn(teamMessages.inbox.answeredIn(threadId, requestId), requestId), pressRecords: proactive.brief.pressRecords, serverPress: (bot, threadId, messageId, action, auth) => meetingsHost.serverPress(bot, threadId, messageId, action, auth) ?? proactive.brief.serverPress(bot, threadId, messageId, action, auth),
-  goals: oneOnOneGoals, inboxReply: teamMessages.replyIn, typedCardAnswer: askCards.typed, ...(CLOUD_TEAM ? { teamAiOwnerName: () => teamAiOwner(teamOwners.people?.list() ?? [], teamHost.personName)?.name ?? "" } : {}),
+  goals: oneOnOneGoals, inboxReply: teamMessages.replyIn, localCommand: ponytailChat, typedCardAnswer: askCards.typed, ...(CLOUD_TEAM ? { teamAiOwnerName: () => teamAiOwner(teamOwners.people?.list() ?? [], teamHost.personName)?.name ?? "" } : {}),
   relayedReaction: (threadId, messageId, person, emoji) => void store.setReaction(threadId, messageId, relayedPersonKey(person),
     { emoji, name: person.name ?? person.email, at: Date.now() }),
 }));

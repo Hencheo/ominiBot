@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AppWindow, AudioLines, Bell, ChevronRight, ExternalLink, Eye, FileText, MessageSquareText, ShieldCheck, Slack, Tag } from "lucide-react";
+import { AppWindow, AudioLines, Bell, ChevronRight, ExternalLink, Eye, FileText, MessageSquareText, Scissors, ShieldCheck, Slack, Tag } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { simpleApprovalName } from "@/lib/approval-mode-options";
@@ -14,6 +14,7 @@ import { currentTaskBot, type Bot } from "@/state/store";
 import type { ApprovalMode } from "../../../shared/approval-mode";
 import { BOT_PROFILE_LIMITS } from "../../../shared/bot-profile";
 import { REPLY_STYLES, type ReplyStyle } from "../../../shared/reply-style";
+import { PONYTAIL_MODES, type PonytailMode } from "../../../shared/ponytail";
 import { ApprovalChip } from "../ComposerPlusMenu";
 import { useDesktopCapabilities } from "../DesktopCapabilities";
 import { DefaultBotHideRow } from "../DefaultBotControls";
@@ -35,6 +36,14 @@ import { buttonCls, Card, ColRow, NavRow, RowIcon, rowCls, RowText, Segmented, S
 import { sameFields, useStoreActions, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 
 type Derived = ReturnType<typeof useBotSettingsDerived>;
+
+const PONYTAIL_LABELS = {
+  auto: ["botSettings.ponytail.auto", "botSettings.ponytail.autoHint"],
+  off: ["botSettings.ponytail.off", "botSettings.ponytail.offHint"],
+  lite: ["botSettings.ponytail.lite", "botSettings.ponytail.liteHint"],
+  full: ["botSettings.ponytail.full", "botSettings.ponytail.fullHint"],
+  ultra: ["botSettings.ponytail.ultra", "botSettings.ponytail.ultraHint"],
+} as const satisfies Record<PonytailMode | "auto", readonly [string, string]>;
 
 export function SettingsPage({ bot, derived, onOpen, editingInstructions = false, onEditInstructions }: {
   bot: Bot;
@@ -89,6 +98,11 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
     value: style,
     label: t(REPLY_STYLE_LABELS[style][0]),
     tooltip: t(REPLY_STYLE_LABELS[style][1]),
+  }));
+  const ponytailOptions: SegmentOption<PonytailMode | "auto">[] = (["auto", ...PONYTAIL_MODES] as const).map((mode) => ({
+    value: mode,
+    label: t(PONYTAIL_LABELS[mode][0]),
+    tooltip: t(PONYTAIL_LABELS[mode][1]),
   }));
   const toggleNotifications = () => {
     const enabled = !bot.notifications;
@@ -214,6 +228,21 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
               value={bot.replyStyle ?? "default"}
               onChange={(style) => patch({ replyStyle: style })}
               options={replyOptions}
+            />
+          </div>
+        </ColRow>
+        <ColRow data-panel-row="ponytail">
+          <div className="flex items-center gap-2.5">
+            <RowIcon icon={Scissors} />
+            <RowText title={t("botSettings.ponytail.title")} hint={t("botSettings.ponytail.hint")} />
+          </div>
+          <div className="pl-[38px]">
+            <Segmented
+              attr="data-ponytail"
+              label={t("botSettings.ponytail.title")}
+              value={bot.ponytail ?? "auto"}
+              onChange={(mode) => patch({ ponytail: mode === "auto" ? null : mode })}
+              options={ponytailOptions}
             />
           </div>
         </ColRow>

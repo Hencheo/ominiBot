@@ -45,6 +45,12 @@ server/drivers/claude-keepwarm.ts) ports the design of Cache Tax,
 https://github.com/karanb192/claude-code-mods, Copyright (c) 2026 Karan
 Bansal, used under the MIT License (third_party/cache-tax/LICENSE).
 
+The ponytail coding rules and their commands (server/ponytail/) adapt the
+rules text, its per-level filtering, the subagent injection, the /ponytail mode
+switch and the review, audit and debt instructions of ponytail 4.13.0,
+https://github.com/DietrichGebert/ponytail, Copyright (c) 2026 DietrichGebert,
+used under the MIT License (third_party/ponytail/LICENSE).
+
 Moving a Grok Bot (shared/grok-import.ts and server/grok-local.ts) adapts the
 export message, reader repairs, credential refusal and desktop cache reading of
 the agent-importers plugin in hermes-official-plugins,

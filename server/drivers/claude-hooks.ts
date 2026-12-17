@@ -15,5 +15,7 @@ export function claudeHookSettings(helperPath: string, platform: NodeJS.Platform
     PostToolUseFailure: [{ matcher: "Bash", hooks: [hook] }],
     PreCompact: [{ matcher: "", hooks: [hook] }],
     SessionStart: [{ matcher: "compact", hooks: [hook] }],
+    // A subagent never sees the parent's system prompt: the harness hands it the ponytail rules as additionalContext.
+    SubagentStart: [{ matcher: "", hooks: [hook] }],
   };
 }

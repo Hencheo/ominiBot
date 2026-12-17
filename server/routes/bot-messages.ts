@@ -143,6 +143,8 @@ export interface BotMessageRouteDeps {
   /** On a team: the name of whoever connects its AI; empty until they have opened the team. */
   teamAiOwnerName?(): string;
   inboxReply?(auth: RequestAuth, threadId: string, replyToId: string, text: string, line: { sendId?: string; sender?: ResolvedSender }): { status: number; message?: Message; error?: string } | null;
+  /** A typed command the server answers itself, with no turn (`/ponytail`); null sends the line as usual. */
+  localCommand?(bot: BotRecord, threadId: string, text: string, line: { sendId?: string; sender?: ResolvedSender }): Promise<{ status: number; message: Message } | null>;
   /** A typed line that answers a bot's question card; null sends it as usual. */
   typedCardAnswer?(auth: RequestAuth, threadId: string, text: string, target: Message | undefined, line: { sendId?: string; sender?: ResolvedSender }): Promise<{ status: number; message?: Message; error?: string } | null>;
   /** On a Team Cloud: why the person a relayed message names may not chat with this bot; null when they may. */
@@ -313,6 +315,8 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (relayed && target?.role !== "bot") return json(res, 400, { error: "a relayed reaction answers a bot's message" });
       const passedBack = !guarded && !press && !appSent && !pointed && target ? deps.inboxReply?.(auth, threadId, target.id, text, { sendId, sender: messageSender(auth) }) : null;
       const queuedAgain = Boolean(sendId && queuedSteeredMessage(bot.id, threadId, sendId));
+      const local = passedBack || guarded || press || appSent || pointed || queuedAgain ? null : await deps.localCommand?.(bot, threadId, text, { sendId, sender: messageSender(auth) });
+      if (local) return json(res, local.status, { ok: true, threadId, message: local.message });
       const typedAnswer = answerNever || passedBack || guarded || press || appSent || pointed || queuedAgain ? null : await deps.typedCardAnswer?.(auth, threadId, text, target, { sendId, sender: messageSender(auth) });
       const answeredBack = passedBack ?? typedAnswer;
       if (answeredBack) return json(res, answeredBack.status, answeredBack.message ? { ok: true, threadId, message: answeredBack.message } : refusalText(answeredBack.error ?? ""));
