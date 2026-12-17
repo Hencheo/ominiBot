@@ -165,10 +165,12 @@ describe("threads a bot opened", () => {
     expect(threadOpenerLabel({})).toBeNull();
     expect(threadOpenerLabel({ openedBy: { ...openedBy, name: "  " } })).toBeNull();
   });
-  it("shows the opener quietly under the title without changing the row's name or status", () => {
+  it("shows the opener as a small badge after the title without changing the row's name or status", () => {
     const markup = render({ threadId: "qa", title: "QA PR 245", openedBy, activity: "waiting-on-you" });
     expect(markup).toContain("opened by Scout");
     expect(markup).toContain('title="QA PR 245 · Waiting"');
+    expect(markup).toContain('data-thread-opener="" title="opened by Scout" aria-label="opened by Scout"');
+    expect(markup).toContain(">@Scout</span>");
     expect(markup.indexOf("QA PR 245")).toBeLessThan(markup.indexOf("opened by Scout"));
     expect(render({ threadId: "own", title: "Quick question" })).not.toContain("opened by");
   });
@@ -240,8 +242,7 @@ describe("threads a bot closed", () => {
     expect(visibleSidebarThreads(rows, "current").map((task) => task.threadId)).toEqual(["current", "unread", "busy"]);
   });
   it("says who closed it under the title, dims the row, and says Closed in the tooltip", () => {
-    expect(threadByline({ openedBy, closedBy: { ...closedBy, name: "Scout" } })).toBe("closed by Scout");
-    expect(threadByline({ openedBy })).toBe("opened by Parker");
+    expect(threadByline({ closedBy: { ...closedBy, name: "Scout" } })).toBe("closed by Scout");
     expect(threadByline({})).toBeNull();
     const markup = render({ threadId: "h", title: "Helper 1", openedBy, closedBy });
     expect(markup).toContain("closed by Parker");
@@ -524,9 +525,7 @@ describe("archived threads", () => {
   });
   it("says Archived under the title and dims the row, behind any live status", () => {
     expect(threadByline({ archivedAt: 5 })).toBe("Archived");
-    expect(threadByline({ openedBy: { botId: "scout", name: "Scout", at: 1 }, archivedAt: 5 })).toBe("Archived");
-    expect(threadByline({ openedBy: { botId: "scout", name: "Scout", at: 1 } })).toBe("opened by Scout");
-    expect(threadByline({ openedBy: { botId: "scout", name: "Scout", at: 1 }, archivedAt: 5, closedBy: { botId: "pm", name: "Parker", at: 2 } })).toBe("closed by Parker");
+    expect(threadByline({ archivedAt: 5, closedBy: { botId: "pm", name: "Parker", at: 2 } })).toBe("closed by Parker");
     const markup = render({ threadId: "1", title: "Put away", archivedAt: 5 });
     expect(markup).toContain("Archived");
     expect(markup).toContain('text-ink-tertiary">Put away</span>');

@@ -1,5 +1,6 @@
 import { approvalModeFor, type ApprovalMode } from "../shared/approval-mode.ts";
 import { sameModelSelection } from "../shared/thread-model.ts";
+import { cleanThreadTitle } from "../shared/thread-title.ts";
 import type { TaskOpenedBy } from "../shared/wire.ts";
 import { newId, type ModelSelection } from "./contracts.ts";
 import { mainThread } from "./main-thread.ts";
@@ -9,7 +10,7 @@ export const UNTITLED_THREAD = "New thread";
 const TASK_TITLE_MAX = 80;
 
 export function threadTitleFrom(title?: string): string {
-  return title?.trim().slice(0, TASK_TITLE_MAX) || UNTITLED_THREAD;
+  return cleanThreadTitle(title ?? "").slice(0, TASK_TITLE_MAX).trim() || UNTITLED_THREAD;
 }
 
 export function unreadTargetTask(bot: BotRecord, active: TaskRecord | undefined, unread: boolean | undefined): TaskRecord | undefined {

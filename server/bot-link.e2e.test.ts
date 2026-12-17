@@ -223,7 +223,7 @@ it("a bot on the computer and a bot on the person's own server hand each other w
     const confirmed = computer.providerTurns().filter((turn) => turn.botId === writer.id).at(-1);
     expect(confirmed).toMatchObject({ permissionMode: "acceptEdits", restricted: true });
     expect(JSON.stringify(confirmed.prompt)).toContain("Running commands on this computer is off for work from My Cloud");
-    const roomWork = (await home.api("GET", "/api/bots")).bots.find((bot: any) => bot.id === atlas.id).tasks.find((task: any) => task.title === "@Launch · work");
+    const roomWork = (await home.api("GET", "/api/bots")).bots.find((bot: any) => bot.id === atlas.id).tasks.find((task: any) => task.openedBy?.kind === "work" && task.openedBy.name === "Launch");
     expect(roomWork, "the room's turns run in one thread of their own on the server").toBeTruthy();
     const read = (await home.messages(roomWork.threadId)).map((message) => message.text ?? "").join("\n");
     expect(read).toContain("room \"Launch\"");
