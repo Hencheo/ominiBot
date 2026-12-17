@@ -26,6 +26,10 @@ export function createPonytailChat(deps: PonytailChatDeps) {
     const command = parsePonytailCommand(text);
     if (!command || command.kind === "audit") return null;
     const language = deps.language(threadId);
+    if (command.kind === "follow-bot") {
+      deps.modes.forget(threadId);
+      return serverLine(language, "server.ponytail.mode.followBot", { mode: deps.botMode(bot, threadId) });
+    }
     if (command.kind === "mode") {
       if (command.invalid !== undefined) return serverLine(language, "server.ponytail.mode.invalid");
       if (!command.mode) return serverLine(language, "server.ponytail.mode.current", { mode: deps.modes.get(threadId) ?? deps.botMode(bot, threadId) });

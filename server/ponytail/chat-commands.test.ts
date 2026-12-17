@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -16,7 +16,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const memoryModes = (): PonytailThreadModes => {
   const modes = new Map<string, PonytailMode>();
-  return { get: (threadId) => modes.get(threadId), set: (threadId, mode) => void modes.set(threadId, mode) };
+  return { get: (threadId) => modes.get(threadId), set: (threadId, mode) => void modes.set(threadId, mode), forget: (threadId) => void modes.delete(threadId) };
 };
 
 function harness(options: { git?: GitRun; folder?: string; botMode?: PonytailMode; rooms?: string[] } = {}) {
@@ -58,9 +58,9 @@ describe("/ponytail in the chat", () => {
     await h.send("/ponytail off");
     await h.send("/ponytail");
     expect(h.replies()).toEqual([
-      "Ponytail is lite in this conversation. Change it with /ponytail lite, full, ultra or off.",
+      "Ponytail is lite in this conversation. Change it with /ponytail lite, full, ultra or off; /ponytail bot follows the bot again.",
       "Ponytail is now off in this conversation.",
-      "Ponytail is off in this conversation. Change it with /ponytail lite, full, ultra or off.",
+      "Ponytail is off in this conversation. Change it with /ponytail lite, full, ultra or off; /ponytail bot follows the bot again.",
     ]);
   });
 
@@ -69,6 +69,18 @@ describe("/ponytail in the chat", () => {
     await h.send("/ponytail lite");
     expect(effectivePonytailMode({ thread: h.modes.get("thread-1"), bot: "full", buildsCode: true })).toBe("lite");
     expect(effectivePonytailMode({ thread: h.modes.get("thread-2"), bot: "full", buildsCode: true })).toBe("full");
+  });
+
+  it("goes back to the bot's mode on /ponytail bot", async () => {
+    const h = harness({ botMode: "lite" });
+    await h.send("/ponytail ultra");
+    await h.send("/ponytail bot");
+    expect(h.modes.get("thread-1")).toBeUndefined();
+    await h.send("/ponytail");
+    expect(h.replies().slice(1)).toEqual([
+      "This conversation follows the bot again: ponytail is lite.",
+      "Ponytail is lite in this conversation. Change it with /ponytail lite, full, ultra or off; /ponytail bot follows the bot again.",
+    ]);
   });
 
   it("answers a wrong level with the usage and changes nothing", async () => {
@@ -150,5 +162,16 @@ describe("ponytail modes file", () => {
     expect(reopened.get("t1")).toBe("lite");
     expect(reopened.get("t2")).toBe("off");
     expect(reopened.get("t3")).toBeUndefined();
+  });
+
+  it("forgets a conversation for good, as /ponytail bot and a deleted conversation do", () => {
+    const path = join(dir, "forget.json");
+    ponytailThreadModesFile(path).set("t1", "ultra");
+    ponytailThreadModesFile(path).set("t2", "lite");
+    const modes = ponytailThreadModesFile(path);
+    modes.forget("t1");
+    modes.forget("never-set");
+    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({ t2: "lite" });
+    expect(ponytailThreadModesFile(path).get("t1")).toBeUndefined();
   });
 });

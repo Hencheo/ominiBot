@@ -8,6 +8,7 @@ export type ReviewScope = { kind: "uncommitted" } | { kind: "staged" } | { kind:
 
 export type PonytailCommand =
   | { kind: "mode"; mode?: PonytailMode; invalid?: string }
+  | { kind: "follow-bot" }
   | { kind: "debt" }
   | { kind: "review"; scope: ReviewScope; invalid?: string }
   | { kind: "audit"; focus: string };
@@ -23,6 +24,7 @@ export function parsePonytailCommand(text: string): PonytailCommand | null {
   if (name === "ponytail") {
     if (!rest) return { kind: "mode" };
     const mode = first.toLowerCase();
+    if (mode === "bot" && !second) return { kind: "follow-bot" };
     return isPonytailMode(mode) && !second ? { kind: "mode", mode } : { kind: "mode", invalid: rest };
   }
   if (name === "ponytail-debt") return { kind: "debt" };

@@ -19,6 +19,8 @@ describe("parsePonytailCommand", () => {
     expect(parsePonytailCommand("/ponytail")).toEqual({ kind: "mode" });
     expect(parsePonytailCommand("/ponytail max")).toEqual({ kind: "mode", invalid: "max" });
     expect(parsePonytailCommand("/ponytail full please")).toEqual({ kind: "mode", invalid: "full please" });
+    expect(parsePonytailCommand("/ponytail Bot")).toEqual({ kind: "follow-bot" });
+    expect(parsePonytailCommand("/ponytail bot now")).toEqual({ kind: "mode", invalid: "bot now" });
   });
 
   it("reads the debt, review and audit commands", () => {

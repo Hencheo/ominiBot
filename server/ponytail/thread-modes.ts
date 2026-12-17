@@ -7,6 +7,7 @@ import { isPonytailMode, type PonytailMode } from "../../shared/ponytail.ts";
 export interface PonytailThreadModes {
   get(threadId: string): PonytailMode | undefined;
   set(threadId: string, mode: PonytailMode): void;
+  forget(threadId: string): void;
 }
 
 /** Each conversation's `/ponytail` choice, by thread id, in one JSON file. */
@@ -31,6 +32,11 @@ export function ponytailThreadModesFile(path: string): PonytailThreadModes {
     get: (threadId) => load()[threadId],
     set: (threadId, mode) => {
       load()[threadId] = mode;
+      save();
+    },
+    forget: (threadId) => {
+      if (!Object.hasOwn(load(), threadId)) return;
+      delete load()[threadId];
       save();
     },
   };

@@ -4455,6 +4455,7 @@ function pageIfThreadChanged(id: string, threadId: string) {
   sentThreads.set(id, threadId);
   return messagePage(threadId, DEFAULT_PAGE);
 }
+const ponytailModes = ponytailThreadModesFile(join(DATA_DIR, "ponytail-modes.json"));
 store.onChange((change) => {
   if (change.type !== "message" && change.type !== "message.patch" && change.type !== "thread" && change.type !== "sections") forgetVisibility();
   personRooms.forgetDeleted(change);
@@ -4477,6 +4478,7 @@ store.onChange((change) => {
       for (const botId of computerControl.forgetThread(change.threadId)) announceControl(botId);
       stoppedTurns.delete(change.threadId); threadMaps.forget(change.threadId);
       turnStops.forget(change.threadId);
+      ponytailModes.forget(change.threadId);
       repeats.settle(change.threadId);
       routines?.forgetRoutineRequestReceiptsForThread(change.threadId);
       // A deleted destination must not strand an approval: keep each run's snapshot.
@@ -5137,7 +5139,6 @@ function captureTurnFor(threadId: string, turnId: string): CaptureTurn | null {
 // forked, tool-less cache read per idle stretch while its window is open,
 // instead of a full re-write on the next message.
 const stepGuard = createStepGuard();
-const ponytailModes = ponytailThreadModesFile(join(DATA_DIR, "ponytail-modes.json"));
 const ponytailFor = (bot: Pick<BotRecord, "ponytail">, threadId: string, buildsCode: boolean) => effectivePonytailMode({ thread: ponytailModes.get(threadId), bot: bot.ponytail, buildsCode });
 const ponytailChat = createPonytailChat({ store, modes: ponytailModes, language: (threadId) => threadLanguage(threadId), folder: (bot, threadId) => store.taskByThread(bot.id, threadId)?.cwd ?? bot.cwd,
   botMode: (bot, threadId) => { const engine = registry.get((store.taskByThread(bot.id, threadId)?.modelSelection ?? bot.modelSelection).instanceId); return effectivePonytailMode({ bot: bot.ponytail, buildsCode: Boolean(engine && supportsWorkspaceFiles(engine.driverKind)) }); } });
