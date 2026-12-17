@@ -82,12 +82,16 @@ const pending = new Map<string, string>();
 export async function postToThread(body: unknown, deps: { senderId: string; fromThreadId: string; waitsOn: (threadId: string) => boolean;
   store: Pick<Store, "botByThread" | "groupByThread" | "messagesFor">; coordinateBots: (call: CoordinateBotsCall) => Promise<Reply>;
   /** A delivered post makes the thread one bots go on writing in, so it no longer closes on a hand-off's result. */
-  kept?: (botId: string, threadId: string) => void }): Promise<Reply> {
+  kept?: (botId: string, threadId: string) => void;
+  /** Why the message is refused for its length, if it is. */
+  tooLong?: (message: string) => string | undefined }): Promise<Reply> {
   const refuse = (status: number, error: string): Reply => ({ status, body: { error } });
   const parsed = PostBody.safeParse(body);
   if (!parsed.success) return refuse(400, `Give thread_id (from list_threads) and a message of 1-${THREAD_POST_MAX_CHARS} characters; wake is true or false.`);
   if (deps.store.groupByThread(deps.fromThreadId)) return refuse(409, "Rooms cannot post into another thread: use coordinate_bots in this room.");
   const { toThreadId: threadId, message, wake } = parsed.data, deliveryId = parsed.data.deliveryId || randomUUID();
+  const long = deps.tooLong?.(message);
+  if (long) return refuse(400, long);
   const badId = deliveryIdProblem(deliveryId);
   if (badId) return refuse(400, badId);
   const owner = deps.store.botByThread(threadId);

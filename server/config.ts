@@ -293,6 +293,8 @@ const appConfigSchema = z.object({
   defaultModelSelection: defaultModelSelectionSchema.optional(),
   automaticRecovery: automaticRecoverySchema.optional(),
   cacheKeepWarm: cacheKeepWarmSchema.optional(),
+  /** Longest message one bot may send another (coordinate_bots, post_to_thread), in characters; default 1500, 0 is off. A person's messages and a bot's replies to them have no limit. */
+  botMessageMax: z.number().int().min(0).max(100_000).optional(),
   /** Stops a turn and asks the person: past maxSteps tool calls (off unless set; per bot id in bots), or when one tool fails with the same error repeatFailures times in a row (default 3; 0 is off). */
   turnGuard: z.object({
     maxSteps: z.number().int().min(0).max(100_000).optional(),
@@ -431,6 +433,7 @@ export interface AppConfig extends HelperConfig {
   automaticRecovery?: { enabled: boolean; backup?: ModelSelection };
   cacheKeepWarm?: { enabled: boolean; windowMinutes?: number };
   turnGuard?: { maxSteps?: number; repeatFailures?: number; bots?: Record<string, { maxSteps?: number }> };
+  botMessageMax?: number;
   /** UI creation template. Saving it never mutates a bot or grants access. */
   newBotDefaults?: NewBotDefaults;
   newBots?: { effort?: EffortLevel };
