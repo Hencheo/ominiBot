@@ -5,7 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale } from "@/lib/i18n";
-import { skillBurgerEnabled, threadTabsEnabled } from "@/lib/feature-flags";
+import { skillBurgerEnabled } from "@/lib/feature-flags";
 
 const fixture = vi.hoisted(() => ({ config: {} as Record<string, unknown>, items: [] as Array<{ key: string }> }));
 vi.mock("@/state/store", async (importOriginal) => ({
@@ -34,11 +34,9 @@ const phoneTools = () => {
 };
 
 describe("the Skill Burger switch", () => {
-  it("is on, and thread tabs off, until the place's config.json says otherwise", () => {
+  it("is on until the place's config.json says otherwise", () => {
     expect(skillBurgerEnabled(null)).toBe(true);
     expect(skillBurgerEnabled({ features: { skillBurger: false } })).toBe(false);
-    expect(threadTabsEnabled(null)).toBe(false);
-    expect(threadTabsEnabled({ features: { threadTabs: true } })).toBe(true);
   });
 
   it("shows Skill Burgers in the tools menu by default, hides it while off, and brings it back on", () => {

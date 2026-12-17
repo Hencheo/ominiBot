@@ -34,3 +34,11 @@ describe("browser window controls", () => {
     expect(html).toContain(`title="${exit}" aria-label="${exit}"`);
   });
 });
+
+describe("the way back to every bot's browser", () => {
+  it.each([["en", "All browsers"], ["pt-br", "Todos os navegadores"]])("is a named button in %s, only when there is a grid to go back to", (locale, label) => {
+    setLocale(locale);
+    expect(renderToStaticMarkup(createElement(ChromeRow, props))).not.toContain(label);
+    expect(renderToStaticMarkup(createElement(ChromeRow, { ...props, onBack: vi.fn() }))).toContain(`aria-label="${label}" title="${label}"`);
+  });
+});

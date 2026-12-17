@@ -4,12 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { initialState, type AppState, type Bot, type Group } from "@/state/store";
 import type { SidebarDensity } from "@/lib/sidebar-preferences";
 
-const fixture = vi.hoisted(() => ({ advanced: false, showThreads: true, admin: true as boolean | null, state: {} as Partial<AppState>, dispatch: vi.fn() }));
+const fixture = vi.hoisted(() => ({ advanced: false, showThreads: true, tabs: false, admin: true as boolean | null, state: {} as Partial<AppState>, dispatch: vi.fn() }));
 vi.mock("@/lib/interface-mode", async (original) => ({
   ...await original<typeof import("@/lib/interface-mode")>(),
   useAdvancedMode: () => fixture.advanced,
 }));
-vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => fixture.showThreads }));
+vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => fixture.showThreads, useThreadTabs: () => fixture.tabs }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => fixture.admin }));
 vi.mock("./DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({}) }));
 vi.mock("react-dom", () => ({ createPortal: (node: ReactNode) => node }));
@@ -58,6 +58,7 @@ function findElement(tree: ReactNode, attribute: string, value: string): ReactEl
 beforeEach(() => {
   fixture.advanced = false;
   fixture.showThreads = true;
+  fixture.tabs = false;
   fixture.admin = true;
   fixture.state = { bots: [bot], selectedId: "other-bot", activeView: "chat", pendingQueued: { queued: [{ queueId: "q", text: "next" }] } };
   fixture.dispatch.mockClear();
@@ -700,5 +701,19 @@ describe("activity-only escape hatch", () => {
     fixture.showThreads = true;
     fixture.state.selectedId = "other-bot";
     expect(rows()).toEqual(["main-chat"]);
+  });
+});
+
+describe("a bot's threads shown as tabs", () => {
+  it.each([false, true])("leave its sidebar row alone, with nothing under it (advanced: %s)", (advanced) => {
+    fixture.advanced = advanced;
+    fixture.showThreads = false;
+    const under = () => renderToStaticMarkup(createElement(botRow, rowProps("comfortable")));
+    const listed = under();
+    expect(listed).toMatch(advanced ? /data-sidebar-bot-activity/ : /data-thread-labels/);
+    fixture.tabs = true;
+    const tabbed = under();
+    for (const mark of ["data-thread-labels", "data-bot-threads-fold", "data-bot-new-thread", "data-sidebar-bot-activity", "data-sidebar-activity-row"]) expect(tabbed).not.toContain(mark);
+    expect(tabbed).toContain("Atlas");
   });
 });

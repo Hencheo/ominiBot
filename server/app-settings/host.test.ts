@@ -494,7 +494,7 @@ describe("Simple mode: a bot changes settings in the background and never switch
   });
 
   it.each([
-    ["appearance.showThreads", "true"], ["appearance.toolsLayout", "toolbar"], ["appearance.pinnedCircles", "true"],
+    ["appearance.toolsLayout", "toolbar"], ["appearance.pinnedCircles", "true"],
     ["appearance.pinnedPages", JSON.stringify([{ name: "Docs", url: "https://example.com" }])],
   ])("refuses %s, which Simple does not show, rather than claim a change nobody sees", async (id, value) => {
     const fx = simple();
@@ -506,6 +506,13 @@ describe("Simple mode: a bot changes settings in the background and never switch
     expect(fx.cards()).toEqual([]);
     fx.windowValues.set("appearance.advanced", true);
     expect((await fx.set(id, value)).status).toBe(200);
+  });
+
+  it("moves threads between the sidebar and tabs in Simple, which shows both", async () => {
+    const fx = simple();
+    expect((await fx.set("appearance.showThreads", "false")).status).toBe(200);
+    expect(fx.windowValues.get("appearance.showThreads")).toBe(false);
+    expect(fx.windowValues.get("appearance.advanced")).toBe(false);
   });
 
   it("pins pages in Simple while the window frame's bar shows them", async () => {

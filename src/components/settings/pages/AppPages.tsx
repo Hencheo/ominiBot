@@ -8,7 +8,7 @@ import { AboutDialog } from "../../AboutDialog";
 import { AnalyticsRow } from "../../AnalyticsRow";
 import { ChatWidthRow, FontRow, SidebarToolsLayoutRow } from "../../AppearanceSelectRows";
 import {
-  ColorUserBubblesRow, FollowUpRow, LanguageRow, PinnedCirclesRow, ReplayTourRow, SendKeyRow, ShowThreadsRow,
+  ColorUserBubblesRow, FollowUpRow, LanguageRow, PinnedCirclesRow, ReplayTourRow, SendKeyRow, ThreadPlaceRow,
   ToolCallsRow, UniversalPinsRow, UpdatesRow,
 } from "../../AppSettingsRows";
 import { ChromeRailRow } from "../../ChromeRailToggle";
@@ -179,6 +179,7 @@ export function AppearancePage() {
     <CustomThemesSettings />
     <SettingsGroup label={t("settings.appearance.chat")} block="chat">
       <SettingsRows>
+        <ThreadPlaceRow simple />
         {!ctx.client && <ToolCallsRow />}
         {ctx.advanced && <ChatWidthRow />}
         {ctx.advanced && <FontRow />}
@@ -189,7 +190,6 @@ export function AppearancePage() {
       <SettingsRows>
         <ChromeRailRow />
         <WindowFrameRow />
-        <ShowThreadsRow />
         <SidebarToolsLayoutRow />
         <PinnedCirclesRow />
         <UniversalPinsRow />

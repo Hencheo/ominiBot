@@ -19,6 +19,7 @@ const { personKey } = await import("./person-key.ts");
 const { workspaceDir } = await import("./workspace.ts");
 const { saveWorkflowSkill, workflowSkillsPrompt } = await import("./skill-burger/store.ts");
 const { DATA_DIR } = await import("./config.ts");
+const { markSkillsStartOff } = await import("./skill-start-off.ts");
 
 type Bot = { id: string; name: string; color: string; threadId: string; createdBy?: string; reportsTo?: string; home?: unknown };
 
@@ -100,6 +101,23 @@ describe("a skill on all of the person's bots", () => {
     expect(put).toEqual({ kept: [], failed: [] });
     expect([on(chief.id), on(writer.id)]).toEqual([["weekly-report"], []]);
     expect(skills.readSkillFile(writer.id, "weekly-report")).toContain("New way.");
+  });
+
+  it("reaches a bot whose skills start off switched off, one made later too, until it is switched on there", () => {
+    const chief = bot("Chief"), fresh = bot("Fresh"), older = bot("Older");
+    markSkillsStartOff(fresh.id);
+    learn(chief.id, "weekly-report");
+    putFrom(chief.id, "weekly-report");
+    expect([on(chief.id), on(fresh.id), on(older.id)]).toEqual([["weekly-report"], [], ["weekly-report"]]);
+    expect(shared(fresh.id)).toEqual(["weekly-report"]);
+    const later = bot("Later");
+    markSkillsStartOff(later.id);
+    expect(shared(later.id)).toEqual(["weekly-report"]);
+    expect(on(later.id)).toEqual([]);
+    skills.setSkillEnabled(fresh.id, "weekly-report", true);
+    expect(on(fresh.id)).toEqual(["weekly-report"]);
+    ops.putOnAllBots("mine", "weekly-report", { skillMd: SKILL("weekly-report", "New way."), files: [], source: "learned:conversation" });
+    expect([on(fresh.id), on(later.id)]).toEqual([["weekly-report"], []]);
   });
 
   it("an update that cannot be stored leaves the copy it would replace on every bot", () => {

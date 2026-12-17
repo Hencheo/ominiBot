@@ -108,10 +108,6 @@ export function suggestedRepliesEnabled(config: FeatureFlagConfig | null | undef
   return config?.features?.suggestedReplies === true;
 }
 
-export function threadTabsEnabled(config: FeatureFlagConfig | null | undefined): boolean {
-  return config?.features?.threadTabs === true;
-}
-
 /** Whether this home shows rooms as their feed: one from this version on reports `features.roomFeedSince` (and
  * `roomFeed: true`); a 0.1.181 home only where its old switch was turned on. Any other home, including a 0.1.181 one
  * that never opted in, keeps every room's single transcript until it updates. */

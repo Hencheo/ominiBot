@@ -10,6 +10,8 @@ import { DATA_DIR, type AppConfig } from "../config.ts";
 import type { ModelSelection } from "../contracts.ts";
 import { BOTS_FILE } from "../registry-store.ts";
 import type { RequestAuth } from "../request-auth.ts";
+import { skillsStartOff } from "../skill-start-off.ts";
+import { listSkills } from "../skills.ts";
 import { Store, type BotRecord } from "../store.ts";
 import { createBotCreateRoutes, type BotCreateRouteDeps } from "./bots-create.ts";
 import { PASS, type RouteContext } from "./table.ts";
@@ -87,6 +89,18 @@ describe("where a new bot works", () => {
     expect((await fx.create({ name: "Ada", useDefaults: false, settings: { approvalMode: "auto" } })).computer).toBeUndefined();
     expect((await fixture({ newBotComputer: () => undefined }).create({ name: "Bea" })).computer).toBeUndefined();
     expect((await fixture().create({ name: "Cy" })).computer).toBeUndefined();
+  });
+});
+
+describe("a new bot's skills", () => {
+  it("start off, while a skill its New bot defaults switch on stays on", async () => {
+    const skill = (name: string, enabled: boolean) => ({ name, description: `Works with ${name}.`, warnings: [], source: "test", enabled,
+      text: `---\nname: ${name}\ndescription: Works with ${name}.\n---\n\nSteps.\n` });
+    const fx = fixture({ cfg: { newBotDefaults: { profile: {}, memory: {}, skills: [skill("weekly-report", true), skill("pdf", false)], routines: [] } } as Partial<AppConfig> });
+    const bot = await fx.create({ name: "Ada" });
+    expect(skillsStartOff(bot.id)).toBe(true);
+    expect(listSkills(bot.id).map((one) => [one.name, one.enabled])).toEqual([["pdf", false], ["weekly-report", true]]);
+    expect(skillsStartOff("bot-made-before")).toBe(false);
   });
 });
 

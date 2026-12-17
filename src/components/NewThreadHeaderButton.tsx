@@ -9,7 +9,7 @@ export function NewThreadHeaderButton({ botId }: { botId: string }) {
   const dispatch = useStoreDispatch();
   const tabs = useThreadTabsShown();
   const simplePill = !useAdvancedMode() && window.omini?.remoteClient?.active !== true;
-  const pillHasIt = useBotHasThreads(botId) && simplePill;
+  const pillHasIt = useBotHasThreads(botId) && simplePill && tabs;
   if (pillHasIt) return null;
   return (
     <button

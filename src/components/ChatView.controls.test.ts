@@ -11,7 +11,7 @@ import { en } from "@/locales";
 const fixture = vi.hoisted(() => {
   vi.stubGlobal("window", {});
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
-  return { showThreads: true, advanced: true, menus: [] as { ariaLabel: string; items: MenuRow[] }[], dispatch: vi.fn(), canWrite: null as boolean | null, showToolCalls: false, platform: "other", localReasonCode: "cua-driver-unavailable", localMessage: "", model: null as ComponentProps<typeof ModelPicker> | null,
+  return { showThreads: true, tabs: false, advanced: true, menus: [] as { ariaLabel: string; items: MenuRow[] }[], dispatch: vi.fn(), canWrite: null as boolean | null, showToolCalls: false, platform: "other", localReasonCode: "cua-driver-unavailable", localMessage: "", model: null as ComponentProps<typeof ModelPicker> | null,
   };
 });
 type MenuRow = { key: string; disabled?: boolean; heading?: string; active?: boolean; note?: string; submenu?: MenuRow[]; onSelect?: () => void };
@@ -32,6 +32,7 @@ vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 vi.mock("@/lib/thread-preferences", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/thread-preferences")>(),
   useShowThreads: () => fixture.advanced && fixture.showThreads,
+  useThreadTabs: () => fixture.tabs,
 }));
 vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => fixture.advanced, setAdvancedMode: vi.fn() }));
 // The trigger still renders, so the markup assertions in this file see the same header.
@@ -148,8 +149,16 @@ describe("the Simple header", () => {
     const busyElsewhere: Bot = { ...bot, title: "Research", mainThreadId: "other", tasks: [...bot.tasks!, { threadId: "other", title: "Other", createdAt: 0, busy: true, activity: "working" }] };
     fixture.advanced = false;
     try {
+      const listed = renderToStaticMarkup(createElement(ChatView, { bot: busyElsewhere }));
+      expect(listed, "threads listed in the sidebar leave the header to the plain pill").not.toContain("data-chathead-switch");
+      expect(listed).not.toContain("data-chathead-threads");
+      expect(listed).not.toContain("data-thread-tabs");
+      expect(listed).toContain("data-chathead-conversation");
+      fixture.tabs = true;
       const simple = renderToStaticMarkup(createElement(ChatView, { bot: busyElsewhere }));
-      const identity = simple.slice(simple.indexOf("data-chathead-identity"), simple.indexOf("data-chathead-controls"));
+      fixture.tabs = false;
+      expect(simple, "threads as tabs put the strip in the header").toContain("data-thread-tabs=");
+      const identity = simple.slice(simple.indexOf("<div data-chathead-switch"), simple.indexOf("data-chathead-controls"));
       const pill = identity.match(/<button[^>]*data-chathead-pill="true"[^>]*>([\s\S]*?)<\/button>/)!;
       const threads = identity.match(/<button[^>]*data-chathead-threads="true"[^>]*>([\s\S]*?)<\/button>/)!;
       const shell = identity.match(/<div[^>]*data-chathead-switch="closed"[^>]*>/)!;

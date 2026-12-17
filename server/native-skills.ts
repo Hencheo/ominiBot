@@ -87,9 +87,22 @@ export function nativeSkills(
   engine: SkillTurnEngine,
   options: { claudeUserSkills: boolean; cwd: string | null; home?: string },
 ): NativeSkill[] {
+  return skillsIn(engineSkillRoots(engine, options));
+}
+
+function engineSkillRoots(engine: SkillTurnEngine, options: { claudeUserSkills: boolean; cwd: string | null; home?: string }): string[] {
   const dir = ENGINE_PROJECT_DIRS[engine.driverKind];
   const project = dir && options.cwd ? projectLevels(options.cwd, options.home ?? homedir()).map((level) => join(level, dir)) : [];
-  return skillsIn([...nativeSkillFolders(engine, options), ...project]);
+  return [...nativeSkillFolders(engine, options), ...project];
+}
+
+/** The names of every skill an engine may load by itself for turns in `cwd`, whatever the app's setting for the person's
+ * own folder, less the names of skills OminiBot linked in from `dataDir`. */
+export function engineSkillNames(engine: SkillTurnEngine, options: { cwd: string | null; dataDir: string; home?: string }): string[] {
+  const roots = engineSkillRoots(engine, { ...options, claudeUserSkills: true });
+  const dataDir = resolveThroughLinks(options.dataDir);
+  const linked = new Set(skillsIn(roots, { modelOnly: true, within: dataDir }).map((skill) => skill.name));
+  return skillsIn(roots, { modelOnly: true, outside: dataDir }).map((skill) => skill.name).filter((name) => !linked.has(name));
 }
 
 const PROJECT_SKILL_DIRS = [".agents/skills", "agents/skills", ".claude/skills"];

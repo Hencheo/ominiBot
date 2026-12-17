@@ -1,6 +1,7 @@
 import type { LocaleKey } from "@/locales";
 import type { Message } from "@/state/store";
 import type { LiveStatus } from "@/state/turn-status";
+import { withoutHandedPrefix } from "../../shared/thread-title";
 import { SHARED_CHAT_TITLE } from "../../shared/wire";
 import { t } from "./i18n";
 import { turnNowPhrases, type LiveActivityPhrases } from "./live-activity";
@@ -80,10 +81,10 @@ const TITLE_MAX = 48;
  * the conversation's messages (the stand-in title a thread or fork takes from a message until its generated one
  * arrives, pasted text included). A trailing ?, ! or . is left out, so a question reads as the work. */
 export function taskSubject(title: string | undefined, texts: readonly string[]): string | undefined {
-  const name = title?.trim().replace(/^@[^·]{1,80} · /, "").replace(/[?!.？！。]+$/u, "").trim();
+  const name = title && withoutHandedPrefix(title.trim()).replace(/[?!.？！。]+$/u, "").trim();
   if (!name || FACTORY_TITLES.has(name) || name.length > TITLE_MAX || name.endsWith("…") || name.includes(" · ")) return undefined;
   if (/^(?:#|@|From\s)/.test(name)) return undefined;
-  const raw = title!.trim().replace(/^@[^·]{1,80} · /, "");
+  const raw = withoutHandedPrefix(title!.trim());
   return texts.some((text) => text.split("\n").some((line) => line.trim().startsWith(raw) || line.trim().startsWith(name))) ? undefined : name;
 }
 

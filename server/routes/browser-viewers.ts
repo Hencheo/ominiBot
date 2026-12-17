@@ -10,6 +10,7 @@ import type { IncomingMessage } from "node:http";
 import { dirname, join } from "node:path";
 import { Readable, Transform } from "node:stream";
 
+import type { BrowserThumbnails } from "../../shared/browser-thumbnail.ts";
 import { BROWSER_UPLOAD_MAX_BYTES as UPLOAD_MAX_BYTES } from "../../shared/upload-limits.ts";
 import type { Audience } from "../audience.ts";
 import { storeUploads } from "../browser-upload.ts";
@@ -27,6 +28,9 @@ const STREAM = /^\/api\/bots\/([\w-]+)\/browser\/(stream|desktop)$/;
 const UPLOAD = /^\/api\/bots\/([\w-]+)\/browser\/upload$/;
 const DOWNLOAD = /^\/api\/bots\/([\w-]+)\/browser\/download\/([\w-]{1,64})$/;
 const HOLD = /^\/api\/bots\/([\w-]+)\/browser\/hold$/;
+const THUMBNAILS = "/api/browser/thumbnails";
+const BOT_ID = /^[\w-]{1,128}$/;
+const THUMBNAIL_BOTS = 48;
 const TAB_ID = /^t\d{1,9}$/;
 const CHOOSER = /^[\w-]{1,64}$/;
 const UPLOAD_MAX_FILES = 20;
@@ -37,7 +41,7 @@ type Failure = { status: number; error: string };
 
 export interface BrowserViewerRouteDeps {
   upgrades: Upgrades;
-  viewers: Pick<LiveRouter, "open" | "action" | "stream" | "desktop" | "fileChooserOffered" | "answerFileChooser" | "download"> & Partial<Pick<LiveRouter, "hold">>;
+  viewers: Pick<LiveRouter, "open" | "action" | "stream" | "desktop" | "fileChooserOffered" | "answerFileChooser" | "download"> & Partial<Pick<LiveRouter, "hold" | "thumbnail">>;
   /** Who is watching, as a hold of the browser knows them: every view and device of one person shares their hold. */
   person(auth: RequestAuth): string;
   /** Whose browser of the bot this person's view shows (`threadId` names the conversation they look at); null when
@@ -113,7 +117,27 @@ async function answerUpload(req: IncomingMessage, deps: BrowserViewerRouteDeps, 
 export function createBrowserViewerRoutes(deps: BrowserViewerRouteDeps): RouteHandler {
   deps.upgrades.route((path) => STREAM.test(path));
   const uploading = new Set<string>();
+  /** The running browsers of the bots named, as this person sees them; a bot whose browser does not run is left out. */
+  async function thumbnails(req: IncomingMessage, auth: RequestAuth, bots: string): Promise<Failure | BrowserThumbnails> {
+    const audience = deps.audience(auth, null);
+    if (!audience) return { status: 404, error: "no such conversation" };
+    const failure = await deps.authorize(req, auth);
+    if (failure) return failure;
+    const ids = [...new Set(bots.split(",").filter((id) => BOT_ID.test(id)))].slice(0, THUMBNAIL_BOTS);
+    const shown = await Promise.all(ids.map(async (id) => {
+      const browser = await deps.browser(id, audience).catch(() => null);
+      if (!browser || "error" in browser || !deps.current(browser.botId, browser.session, auth, audience)) return null;
+      return deps.viewers.thumbnail?.(browser, browser.botId).catch(() => null) ?? null;
+    }));
+    return { browsers: shown.filter((thumbnail) => thumbnail !== null) };
+  }
   return async ({ req, res, url, path, method, auth, json, readBody }) => {
+    if (path === THUMBNAILS) {
+      res.setHeader("cache-control", "no-store");
+      if (method !== "GET") return json(res, 405, { error: "method not allowed" });
+      const answer = await thumbnails(req, auth, url.searchParams.get("bots") ?? "");
+      return "error" in answer ? json(res, answer.status, { error: answer.error }) : json(res, 200, answer);
+    }
     const live = LIVE.exec(path);
     const stream = live ? null : STREAM.exec(path);
     const upload = live || stream ? null : UPLOAD.exec(path);

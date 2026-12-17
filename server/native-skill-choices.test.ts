@@ -9,6 +9,7 @@ import { claudeDisabledNativeSkillRules } from "./drivers/claude-unusable-tools.
 import { codexDisabledNativeSkillArgs, codexTurnConfigArgs, GUEST_CONFINED_CODEX_ARGS } from "./drivers/codex-guest.ts";
 import { removeImportedSkillForBot, setImportedSkillEnabled, storeImportedSkills } from "./imported-skills.ts";
 import { deniedNativeSkills, isNativeSkillEnabled, setNativeSkillEnabled } from "./native-skill-choices.ts";
+import { markSkillsStartOff } from "./skill-start-off.ts";
 
 // HOME and the data folder are this test file's own temporary ones (server/testing/setup.ts).
 const HOME = join(DATA_DIR, "..");
@@ -18,7 +19,7 @@ const choicesFile = (botId: string) => join(DATA_DIR, "skill-state", botId, "nat
 
 afterEach(() => {
   if (!DATA_DIR.startsWith(join(tmpdir(), "omini-test-home-"))) throw new Error(`refusing to clean ${DATA_DIR}: not this test's home`);
-  for (const dir of [join(DATA_DIR, "skill-state"), join(DATA_DIR, "imported-skills"), join(HOME, ".agents"), CODEX_HOME, join(HOME, "repo"), join(HOME, "brought")]) {
+  for (const dir of [join(DATA_DIR, "skill-state"), join(DATA_DIR, "imported-skills"), join(HOME, ".agents"), join(HOME, ".claude"), CODEX_HOME, join(HOME, "repo"), join(HOME, "brought")]) {
     rmSync(dir, { recursive: true, force: true });
   }
 });
@@ -123,5 +124,36 @@ describe("Codex skills.config overrides for a bot's switched-off skills", () => 
     expect(isNativeSkillEnabled("bot-a", "rex")).toBe(true);
     expect(setImportedSkillEnabled("bot-b", "rex", true)).not.toHaveProperty("error");
     expect(isNativeSkillEnabled("bot-b", "rex")).toBe(false);
+  });
+});
+
+describe("a bot whose skills start off", () => {
+  it("has every native skill off, one that arrives later too, until it is switched on for that bot, leaving other bots on", () => {
+    markSkillsStartOff("bot-new");
+    const claudeSkills = join(HOME, ".claude", "skills");
+    plant(claudeSkills, "pdf");
+    const agents = plant(join(HOME, ".agents", "skills"), "pdf");
+    const legacy = plant(join(CODEX_HOME, "skills"), "pdf");
+
+    expect(isNativeSkillEnabled("bot-new", "pdf")).toBe(false);
+    expect(isNativeSkillEnabled("bot-a", "pdf")).toBe(true);
+    expect(claudeDisabledNativeSkillRules("bot-new")).toEqual(["Skill(pdf)"]);
+    expect(claudeDisabledNativeSkillRules("bot-a")).toEqual([]);
+    expect(paths(codexDisabledNativeSkillArgs("bot-new", env))).toEqual([agents, legacy].sort());
+    expect(codexDisabledNativeSkillArgs("bot-a", env)).toEqual([]);
+
+    expect(setNativeSkillEnabled("bot-new", "pdf", true)).toEqual({ off: [] });
+    expect(isNativeSkillEnabled("bot-new", "pdf")).toBe(true);
+    expect(claudeDisabledNativeSkillRules("bot-new")).toEqual([]);
+    expect(codexDisabledNativeSkillArgs("bot-new", env)).toEqual([]);
+
+    plant(claudeSkills, "rex");
+    expect(isNativeSkillEnabled("bot-new", "rex")).toBe(false);
+    expect(isNativeSkillEnabled("bot-a", "rex")).toBe(true);
+    expect(claudeDisabledNativeSkillRules("bot-new")).toEqual(["Skill(rex)"]);
+
+    setNativeSkillEnabled("bot-new", "pdf", false);
+    expect(isNativeSkillEnabled("bot-new", "pdf")).toBe(false);
+    expect(claudeDisabledNativeSkillRules("bot-new")).toEqual(["Skill(pdf)", "Skill(rex)"]);
   });
 });

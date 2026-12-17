@@ -44,6 +44,7 @@ it("calls a skill mid-message from what a person typed, never from a webhook, an
     const person: string = (await api("POST", "/api/auth/pair", { code: opened.code, label: "Ada's phone" })).token;
     const asker = (await api("POST", "/api/bots", { name: "Asker" })).bot;
     const scout = (await api("POST", "/api/bots", { name: "Scout" })).bot;
+    for (const name of ["standup", "review"]) await api("PATCH", `/api/bots/${scout.id}/skills/${name}`, { enabled: true });
     const say = (text: string, token?: string, extra: Record<string, unknown> = {}) =>
       api("POST", `/api/bots/${scout.id}/messages`, { threadId: scout.threadId, sendId: sendId(), text, ...extra }, token);
 

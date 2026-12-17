@@ -6,7 +6,7 @@ export const WORKSPACE_BACKUP_CLIENT_KEYS = [
   "omini-draft-send-ids",
   "omini-draft-channel-modes",
   "omini-skin",
-  "omini-show-threads",
+  "omini-thread-place",
   "omini-show-run-card",
   "omini-send-key",
   "omini-color-user-bubbles",

@@ -49,7 +49,7 @@ const { StoreProvider, useStore, openBot, openBotRow, openThread } = await impor
 const { landOnSearchHit } = await import("@/lib/focus-message");
 const { threadsWhenTreeHidden } = await import("@/components/SidebarBotActivity");
 const { setAdvancedMode } = await import("@/lib/interface-mode");
-const { setShowThreads } = await import("@/lib/thread-preferences");
+const { setThreadPlace } = await import("@/lib/thread-preferences");
 
 let root: Root;
 const settle = async () => { for (let i = 0; i < 8; i++) await new Promise((resolve) => setTimeout(resolve, 0)); };
@@ -123,7 +123,7 @@ beforeEach(async () => {
 afterEach(() => flushSync(() => root.unmount()));
 
 const threadsShown = async (shown: boolean) => {
-  flushSync(() => { setAdvancedMode(true); setShowThreads(shown); });
+  flushSync(() => { setAdvancedMode(true); setThreadPlace(shown ? "sidebar" : "tabs"); });
   await settle();
 };
 const sent = () => requests.map((request) => request.body ? `${request.path} ${request.body}` : request.path);
@@ -252,7 +252,7 @@ describe("a click on a bot's message", () => {
 describe("launching the app on a bot", () => {
   async function relaunch(shown: boolean) {
     flushSync(() => root.unmount());
-    flushSync(() => { setAdvancedMode(true); setShowThreads(shown); });
+    flushSync(() => { setAdvancedMode(true); setThreadPlace(shown ? "sidebar" : "tabs"); });
     firstBot = "scout";
     requests.length = 0;
     await launch();

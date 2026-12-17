@@ -124,7 +124,7 @@ const remoteKeys = isLocalPage ? REMOTE_SAFE : new Set([...REMOTE_SAFE, ...(upda
 // Keep in parity with shared/workspace-backup-client.ts (a sandboxed preload cannot import it).
 const COMPANY_BACKUP_CLIENT_KEYS = [
   "omini-drafts", "omini-draft-attachments", "omini-draft-send-ids", "omini-draft-channel-modes",
-  "omini-skin", "omini-show-threads", "omini-show-run-card", "omini-send-key", "omini-color-user-bubbles", "omini-chat-width", "ominibot.sidebarDensity",
+  "omini-skin", "omini-thread-place", "omini-show-run-card", "omini-send-key", "omini-color-user-bubbles", "omini-chat-width", "ominibot.sidebarDensity",
   "ominibot.sidebarToolsLayout",
   "ominibot.sidebarCollapsedSections.v1", "ominibot.sidebarSectionOrder.v1",
   "omini-analytics-opt-out", "ominibot.remote-voice.v1",

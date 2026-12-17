@@ -16,6 +16,7 @@ import { resolveBotCreationDefaults } from "../new-bot-defaults.ts";
 import { PRESET_UNAVAILABLE_MESSAGE, applyPresetToBot, presetOffered, type OrgInstallStatus, type PresetStore } from "../presets.ts";
 import { adminOnlyBotSetting, memberBotCreateViolation, type RequestAuth } from "../request-auth.ts";
 import type { RoutineManager } from "../routines.ts";
+import { markSkillsStartOff } from "../skill-start-off.ts";
 import { installOrgSkill, installSkill, parseSkillMd, setSkillEnabled } from "../skills.ts";
 import type { BotRecord, Store } from "../store.ts";
 import type { TeamPeople } from "../team-people.ts";
@@ -248,6 +249,7 @@ export function createBotCreateRoutes(deps: BotCreateRouteDeps): RouteHandler {
           autoApprove: ordinary.approvalMode === "auto",
           ...(arriving ? { movedTo: arrivalMark(arriving.team, Date.now()), hidden: true } : {}),
         } as Partial<BotRecord>);
+        if (!kept.id) markSkillsStartOff(made.id);
       } });
       const createdRoutines: Array<{ id: string; enabled: boolean }> = [];
       try {
