@@ -19,19 +19,13 @@ export function ModelSection({ bot }: { bot: Bot }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="rounded-xl bg-card p-4">
-        <ModelPicker
-          bot={bot}
-          contained
-          label={
-            <div>
-              <div className="text-[15px] font-medium text-ink">{t("model.section.default")}</div>
-              <div className="mt-0.5 text-[13px] text-ink-secondary">
-                {draft ? t("model.section.starting") : t("model.section.threads")}
-              </div>
-              <ProposalStatus bot={bot} kind="chief" />
-            </div>
-          }
-        />
+        <div className="text-[15px] font-medium text-ink">{t("model.section.default")}</div>
+        <div className="mt-0.5 text-[13px] text-ink-secondary">
+          {draft ? t("model.section.starting") : t("model.section.threads")}
+        </div>
+        <ProposalStatus bot={bot} kind="chief" />
+        {/* Under the text, not beside it: a long account name left the text one word wide. */}
+        <ModelPicker bot={bot} contained className="-ml-2 mt-2" />
         {!draft && <ThreadModelsLine bot={bot} className="mt-3" />}
         {!draft && <div className="mt-3 text-[13px] text-ink-secondary">{t("model.section.installationDefault")}</div>}
       </div>
