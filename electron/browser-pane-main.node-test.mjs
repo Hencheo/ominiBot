@@ -216,11 +216,11 @@ test("creates a sandboxed view per tab, attaches its debugger and relays its CDP
   assert.deepEqual(view.webContents.loaded, ["about:blank", "https://example.com/"]);
   const order = view.webContents.debugger.sent.map((command) => command.method);
   assert.deepEqual(order.slice(0, 4), ["Page.addScriptToEvaluateOnNewDocument", "Runtime.evaluate", "Emulation.setDeviceMetricsOverride", "Page.getFrameTree"]);
-  assert.deepEqual(view.webContents.debugger.sent[2].params, { width: 1280, height: 800, deviceScaleFactor: 0, mobile: false, scale: 1 });
+  assert.deepEqual(view.webContents.debugger.sent[2].params, { width: 1366, height: 768, deviceScaleFactor: 0, mobile: false, scale: 1 });
   assert.equal(view.background, "#121212");
   assert.equal(view.webContents.debugger.sent[0].params.worldName, undefined);
   assert.equal(view.webContents.webrtc, "disable_non_proxied_udp");
-  assert.deepEqual(view.bounds, { x: 0, y: 0, width: 1280, height: 800 });
+  assert.deepEqual(view.bounds, { x: 0, y: 0, width: 1366, height: 768 });
   assert.equal(view.visible, false);
 
   send({ op: "cdp", browser: "bot:a", req: 2, tab: "p1", method: "Runtime.evaluate", params: { expression: "1" }, session: "CHILD1" });
@@ -254,7 +254,7 @@ test("shows the bot's tab in front over the panel's rectangle and hides it under
   assert.deepEqual(await showing, { shown: true });
   const [front, back] = electron.views;
   assert.equal(front.visible, true);
-  assert.deepEqual(front.bounds, { x: 300, y: 188, width: 900, height: 563 });
+  assert.deepEqual(front.bounds, { x: 300, y: 186, width: 900, height: 567 });
   assert.equal(back.visible, false);
   assert.equal(electron.window.children.at(-1), front);
 
@@ -303,7 +303,7 @@ test("tells the server when the person uses a pane, at most four times a second"
   assert.equal(pings[0].tab, "p1");
 });
 
-test("draws a hidden pane for a screenshot, then hides it again", async () => {
+test("asks a hidden pane to draw for a screenshot without ever showing it", async () => {
   const { send, last, electron } = setup();
   send({ op: "open", browser: "bot:a", partition: PARTITION, egress: 41000, downloads: DOWNLOADS, identity: "native" });
   await tick();
@@ -311,9 +311,10 @@ test("draws a hidden pane for a screenshot, then hides it again", async () => {
   await tick();
   send({ op: "cdp", browser: "bot:a", req: 2, tab: "p1", method: "Page.captureScreenshot", params: {} });
   await tick();
-  assert.equal(last("answer").result.visibleDuring, true);
+  assert.equal(last("answer").result.visibleDuring, false);
+  assert.ok(electron.views[0].webContents.invalidated > 0);
   assert.equal(electron.views[0].visible, false);
-  assert.deepEqual(electron.views[0].bounds, { x: 0, y: 0, width: 1280, height: 800 });
+  assert.deepEqual(electron.views[0].bounds, { x: 0, y: 0, width: 1366, height: 768 });
 });
 
 test("closes a profile's views, detaches their debuggers, erases a partition and drops everything for a new server", async () => {
@@ -864,7 +865,7 @@ test("a turn's preview tick under an open alert never holds the bot's navigate: 
   assert.ok(methods.includes("Page.startScreencast"));
 });
 
-test("lays every page out at 1280x800 and draws it scaled into the panel, centred", async () => {
+test("lays every page out at a notebook's width and draws it scaled into the panel, centred", async () => {
   const { send, panes, posted, last, electron } = setup();
   send({ op: "open", browser: "bot:a", partition: PARTITION, egress: 41000, downloads: DOWNLOADS, identity: "native" });
   await tick();
@@ -872,12 +873,12 @@ test("lays every page out at 1280x800 and draws it scaled into the panel, centre
   await tick();
   const [view] = electron.views;
   const sizes = () => view.webContents.debugger.sent.filter((command) => command.method === "Emulation.setDeviceMetricsOverride").map((command) => command.params);
-  const showing = panes.show({ botId: "a", threadId: null, bounds: { x: 100, y: 50, width: 1000, height: 400 }, visible: true });
+  const showing = panes.show({ botId: "a", threadId: null, bounds: { x: 100, y: 50, width: 683, height: 384 }, visible: true });
   send({ op: "resolved", req: posted.find((message) => message.op === "which").req, browser: "bot:a" });
   assert.deepEqual(await showing, { shown: true });
   await tick();
-  assert.deepEqual(view.bounds, { x: 280, y: 50, width: 640, height: 400 });
-  assert.deepEqual(sizes().at(-1), { width: 1280, height: 800, deviceScaleFactor: 0, mobile: false, scale: 0.5 });
+  assert.deepEqual(view.bounds, { x: 100, y: 50, width: 683, height: 384 });
+  assert.deepEqual(sizes().at(-1), { width: 1366, height: 768, deviceScaleFactor: 0, mobile: false, scale: 0.5 });
   assert.ok(view.webContents.invalidated > 0);
 
   send({ op: "cdp", browser: "bot:a", req: 2, tab: "p1", method: "Input.dispatchMouseEvent", params: { type: "mousePressed", x: 640, y: 400, button: "left" } });
@@ -899,10 +900,10 @@ test("lays every page out at 1280x800 and draws it scaled into the panel, centre
   assert.equal(sizes().length, before);
   assert.deepEqual(last("answer"), { type: "ominibot:browser-pane", op: "answer", browser: "bot:a", req: 6, result: {} });
 
-  await panes.show({ botId: "a", threadId: null, bounds: { x: 100, y: 50, width: 1000, height: 400 }, visible: false });
+  await panes.show({ botId: "a", threadId: null, bounds: { x: 100, y: 50, width: 683, height: 384 }, visible: false });
   await tick();
   assert.equal(view.visible, false);
-  assert.deepEqual(view.bounds, { x: 0, y: 0, width: 1280, height: 800 });
+  assert.deepEqual(view.bounds, { x: 0, y: 0, width: 1366, height: 768 });
   assert.equal(sizes().at(-1).scale, 1);
   send({ op: "cdp", browser: "bot:a", req: 7, tab: "p1", method: "Input.dispatchMouseEvent", params: { type: "mouseMoved", x: 640, y: 400 } });
   await tick();

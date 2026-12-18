@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Globe, Hand, Loader2, LockKeyhole, Moon, X } from "lucide-react";
 import { browserUnavailableReason } from "@/lib/feature-flags";
 import { t } from "@/lib/i18n";
@@ -34,8 +34,9 @@ const NO_NAV: BrowserNav = { url: "", loading: false, canGoBack: false, canGoFor
 export type BrowserSignIn = { url: string; site: string; nonce: number; expand?: boolean };
 /** A page to open in a new tab once the view is connected and awake: a published page's Open (usePageOpener). */
 export type BrowserPage = { url: string; nonce: number };
-/** `startMaximized`: the browser opens over the whole window. `onBack`: a way back to every bot's browser. */
-type BrowserPanelProps = { bot: Bot; signIn?: BrowserSignIn; page?: BrowserPage; startMaximized?: boolean; onBack?: () => void };
+/** `startMaximized`: the browser opens over the whole window. `onBack`: a way back to every bot's browser, which making it
+ * smaller takes too. `switcher`: the other bots' browsers, above this one's tabs while it is large. */
+type BrowserPanelProps = { bot: Bot; signIn?: BrowserSignIn; page?: BrowserPage; startMaximized?: boolean; onBack?: () => void; switcher?: ReactNode };
 
 function tabsOf(value: unknown): BrowserTab[] {
   if (!Array.isArray(value)) return [];
@@ -49,7 +50,7 @@ function tabsOf(value: unknown): BrowserTab[] {
  * it, else over the v1 live view. Security: a new connection never replays old input. Only the server gives this view a
  * hold: one of the same person's, when none of their views uses it or when they take it over here.
  */
-export function LiveBrowser({ bot, signIn, page, startMaximized = false, onBack }: BrowserPanelProps) {
+export function LiveBrowser({ bot, signIn, page, startMaximized = false, onBack, switcher }: BrowserPanelProps) {
   const { state } = useStore();
   const [fallback, setFallback] = useState(false);
   const stream = state.config?.browserEngine?.engine === "chrome" && !fallback;
@@ -275,9 +276,10 @@ export function LiveBrowser({ bot, signIn, page, startMaximized = false, onBack 
     document.addEventListener("fullscreenchange", update);
     return () => document.removeEventListener("fullscreenchange", update);
   }, []);
+  const shrink = () => { if (onBack) onBack(); else setMaximized(false); };
   const toggleFullscreen = () => {
     const leaving = Boolean(panel.current) && document.fullscreenElement === panel.current;
-    if (leaving && maximized) {
+    if (leaving && maximized && !onBack) {
       setMaximized(false);
     }
     const request = leaving ? document.exitFullscreen() : panel.current?.requestFullscreen();
@@ -287,7 +289,8 @@ export function LiveBrowser({ bot, signIn, page, startMaximized = false, onBack 
     if (fullscreen && document.fullscreenElement === panel.current) {
       void document.exitFullscreen().catch(() => {});
     }
-    setMaximized((value) => !value);
+    if (maximized) shrink();
+    else setMaximized(true);
   };
   // The maximized panel swallows its Escape (defaultPrevented) so the same press cannot close a dialog beneath.
   // Capture: listeners registered before this panel must see the key already refused.
@@ -298,12 +301,14 @@ export function LiveBrowser({ bot, signIn, page, startMaximized = false, onBack 
       event.preventDefault();
       if (fullscreen && document.fullscreenElement === panel.current) {
         void document.exitFullscreen().catch(() => {});
+        if (onBack) return;
       }
-      setMaximized(false);
+      if (onBack) onBack();
+      else setMaximized(false);
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [maximized, fullscreen]);
+  }, [maximized, fullscreen, onBack]);
 
   const restart = () => {
     if (!window.confirm(t("browser.panel.confirmRestart"))) return;
@@ -379,6 +384,7 @@ export function LiveBrowser({ bot, signIn, page, startMaximized = false, onBack 
   return <div ref={panel} className={maximized
     ? "fixed inset-0 z-50 flex flex-col overflow-hidden bg-card text-ink"
     : "flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-hairline/40 bg-card text-ink"} data-browser-transport={stream ? "stream" : "live"}>
+    {maximized && switcher}
     <ChromeRow
       ref={address}
       botName={bot.name}
@@ -470,7 +476,7 @@ export function LiveBrowser({ bot, signIn, page, startMaximized = false, onBack 
         </div>
       ) : null}
     </div>
-    {maximized && <BrowserViewerPill bot={bot} you={paneMode ? paneHold.held : you} pending={takeStatus === "pending" || takeStatus === "slow"} onTake={takeControl} onStop={handBack} onDone={() => paneHold.set(false)} onCollapse={() => setMaximized(false)} />}
+    {maximized && <BrowserViewerPill bot={bot} you={paneMode ? paneHold.held : you} pending={takeStatus === "pending" || takeStatus === "slow"} onTake={takeControl} onStop={handBack} onDone={() => paneHold.set(false)} onCollapse={shrink} />}
     <dialog ref={profilesDialog} onClose={() => setShowProfiles(false)} onClick={(e) => { if (e.target === e.currentTarget) setShowProfiles(false); }} className="m-auto w-[min(420px,calc(100%-32px))] max-h-[80vh] overflow-auto rounded-2xl border border-hairline/50 bg-card p-5 text-ink shadow-2xl backdrop:bg-black/40">
       <div className="mb-4 flex items-center justify-between"><h2 className="text-[15px] font-medium">{t("browser.panel.profiles")}</h2><button className={button} aria-label={t("browser.panel.closeProfiles")} onClick={() => setShowProfiles(false)}><X size={16} /></button></div>
       {(heldElsewhere || (you && takeStatus !== "")) && <p className="mb-3 text-[12px] text-ink-secondary">{t(heldElsewhere ? "browser.profiles.heldElsewhere" : "browser.profiles.busy")}</p>}
@@ -490,7 +496,7 @@ export function LiveBrowser({ bot, signIn, page, startMaximized = false, onBack 
   </div>;
 }
 
-export function BrowserPanel({ bot, signIn, page, startMaximized, onBack }: BrowserPanelProps) {
+export function BrowserPanel({ bot, signIn, page, startMaximized, onBack, switcher }: BrowserPanelProps) {
   const { state } = useStore();
   const engine = state.config?.browserEngine;
   const [requested, setRequested] = useState(false);
@@ -505,7 +511,7 @@ export function BrowserPanel({ bot, signIn, page, startMaximized, onBack }: Brow
     finally { setRequested(false); }
   };
   if (bot.browser === false) return <div className="p-5 text-[13px] text-ink-secondary">{t("browser.panel.enableBot")}</div>;
-  if (engine?.kind === "engine" && !installing && !engine.installError) return <LiveBrowser key={bot.id} bot={bot} signIn={signIn} page={page} startMaximized={startMaximized} onBack={onBack} />;
+  if (engine?.kind === "engine" && !installing && !engine.installError) return <LiveBrowser key={bot.id} bot={bot} signIn={signIn} page={page} startMaximized={startMaximized} onBack={onBack} switcher={switcher} />;
   return <div className="flex min-h-0 flex-1 flex-col items-start justify-center gap-3 rounded-xl bg-card p-5">
     <div className="text-[15px] font-medium text-ink">{engine?.kind === "engine" ? t("browser.panel.installIncomplete") : t("browser.panel.engineNotInstalled")}</div>
     <p className="text-[13px] leading-relaxed text-ink-secondary">{engine?.kind === "engine" ? t("browser.panel.installIncompleteHelp") : engine?.installable && admin !== false ? t("browser.panel.engineNotInstalledHelp", { name: bot.name }) : browserUnavailableReason(state.config)}</p>

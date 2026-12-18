@@ -2,11 +2,12 @@
 // once its picture is chosen. Polling follows openbot-upstream packages/ui/src/features/conversation/BrowserPreviewSidebar.tsx:
 // often while something works, rarely while nothing does, never while the page is hidden.
 import { Globe } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { BrowserThumbnail, BrowserThumbnails } from "../../../shared/browser-thumbnail";
 import { BrowserPanel, type BrowserPage, type BrowserSignIn } from "../BrowserPanel";
 import { BotAvatar } from "../Avatar";
+import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { usePageVisible } from "@/lib/page-visible";
 import { api, useStore, type Bot } from "@/state/store";
@@ -14,9 +15,9 @@ import { api, useStore, type Bot } from "@/state/store";
 export type { BrowserSignIn };
 
 export const ACTIVE_POLL_MS = 3_000;
-export const IDLE_POLL_MS = 20_000;
+export const IDLE_POLL_MS = 10_000;
 
-/** Pictures of the running browsers of `bots`, fetched while `visible`: every 3 s while one is in use, else every 20 s. */
+/** Pictures of the running browsers of `bots`, fetched while `visible`: every 3 s while one is in use, else every 10 s. */
 export function useBrowserThumbnails(bots: readonly Bot[], visible: boolean): { browsers: BrowserThumbnail[] | null; failed: boolean; retry: () => void } {
   const [browsers, setBrowsers] = useState<BrowserThumbnail[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -79,6 +80,31 @@ function BrowserCard({ bot, browser, onOpen }: { bot: Bot; browser: BrowserThumb
   );
 }
 
+/** The other bots' running browsers over a large one, to go straight from one to another. */
+function BrowserSwitcher({ current, onOpen }: { current: Bot; onOpen: (botId: string) => void }) {
+  const { state } = useStore();
+  const bots = useMemo(() => state.bots.filter((one) => one.browser !== false), [state.bots]);
+  const { browsers } = useBrowserThumbnails(bots, usePageVisible());
+  const running = new Map((browsers ?? []).map((browser) => [browser.botId, browser]));
+  const shown = bots.filter((one) => one.id === current.id || running.has(one.id));
+  if (shown.length < 2) return null;
+  return (
+    <div role="group" aria-label={t("browser.grid.label")} className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-hairline/40 px-2 py-1 [scrollbar-width:none]">
+      {shown.map((one) => {
+        const on = one.id === current.id, browser = running.get(one.id);
+        return (
+          <button key={one.id} type="button" aria-pressed={on} title={browser?.title || one.name} onClick={() => { if (!on) onOpen(one.id); }}
+            className={cn("flex h-7 max-w-44 shrink-0 items-center gap-1.5 rounded-full px-2 text-[12px]", on ? "bg-ink/[0.12] font-medium text-ink" : "text-ink-secondary hover:bg-ink/[0.06] hover:text-ink")}>
+            <BotAvatar bot={one} size={18} />
+            <span className="truncate">{one.name}</span>
+            {browser?.busy && <span className="size-1.5 shrink-0 rounded-full bg-success" role="img" aria-label={t("browser.grid.working")} />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Every bot's running browser, one picture each; choosing one opens it. */
 export function BrowserGrid({ bot, onOpen }: { bot: Bot; onOpen: (botId: string) => void }) {
   const { state } = useStore();
@@ -126,11 +152,12 @@ export function BrowserPlace({ bot, signIn, page }: { bot: Bot; signIn?: Browser
   const signInNonce = signIn?.nonce;
   const pageNonce = page?.nonce;
   useEffect(() => { if (signInNonce !== undefined || pageNonce !== undefined || needsHelp) setOpened(bot.id); }, [bot.id, signInNonce, pageNonce, needsHelp]);
+  const back = useCallback(() => setOpened(null), []);
   if (!gridded) return <BrowserPanel bot={bot} signIn={signIn} page={page} />;
   const chosen = opened ? state.bots.find((one) => one.id === opened && one.browser !== false) : null;
   if (chosen) {
     const own = chosen.id === bot.id;
-    return <BrowserPanel key={chosen.id} bot={chosen} {...(own ? { signIn, page } : {})} startMaximized onBack={() => setOpened(null)} />;
+    return <BrowserPanel key={chosen.id} bot={chosen} {...(own ? { signIn, page } : {})} startMaximized onBack={back} switcher={<BrowserSwitcher current={chosen} onOpen={setOpened} />} />;
   }
   return <BrowserGrid bot={bot} onOpen={setOpened} />;
 }

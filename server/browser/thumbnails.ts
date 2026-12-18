@@ -1,5 +1,6 @@
 // The small picture of each running browser that the Computer screen's grid polls: at most one capture a second per
-// browser and tab in front, never while a bot or a person uses it; the last good picture stands in meanwhile.
+// browser and tab in front, between a working bot's steps too; the last good picture stands in while a capture is refused
+// (during a step, while a person holds the browser or a secret is on the page).
 import type { BrowserThumbnail } from "../../shared/browser-thumbnail.ts";
 
 export const THUMBNAIL_MAX_AGE_MS = 1_000;
@@ -42,7 +43,7 @@ export class ThumbnailCache {
     }
     const last = this.#pictures.get(session) ?? null;
     const fresh = last && last.tab === state.tab && this.#now() - last.at < this.#maxAgeMs;
-    const picture = fresh || state.busy ? last : await this.#take(session, state.tab);
+    const picture = fresh ? last : await this.#take(session, state.tab);
     const shown = picture ?? last;
     return {
       botId, tabs: state.tabs, title: state.title, url: state.url,

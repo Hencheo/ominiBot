@@ -16,6 +16,8 @@ import { fitPage, PANE_BACKGROUND, PANE_PAGE, pageMetrics, scaledInput, SIZES_PA
 
 const { normalizeDesktopWorkspaceBounds } = desktopWorkspace;
 const PERSON_INPUT = new Set(["mouseDown", "keyDown", "rawKeyDown", "char", "mouseWheel", "gestureScrollBegin", "touchStart"]);
+/** How often a hidden page is asked to draw while it is captured. */
+const REPAINT_MS = 60;
 const PING_MS = 250;
 const RESOLVE_MS = 5_000;
 /** A window.open this soon after the person's own press or key, with Chromium's user gesture, is the person's. */
@@ -154,12 +156,13 @@ export function createBrowserPanes({ createView, createPopup = null, createParki
     return session;
   }
 
-  /** Draws the page at `scale` once it has a document to draw; the size it is laid out at never changes. */
-  function rescale(entry, scale) {
-    if (entry.popup || entry.scale === scale) return;
+  /** Lays the page out at `page`'s size and draws it at `scale`, once it has a document to draw. */
+  function rescale(entry, scale, page = entry.page) {
+    if (entry.popup || (entry.scale === scale && entry.page.height === page.height)) return;
     entry.scale = scale;
+    entry.page = page;
     if (!entry.sized) return;
-    void entry.contents.debugger.sendCommand("Emulation.setDeviceMetricsOverride", pageMetrics(scale))
+    void entry.contents.debugger.sendCommand("Emulation.setDeviceMetricsOverride", pageMetrics(scale, page))
       .then(() => entry.contents.invalidate(), (error) => log(`browser pane: could not scale ${entry.tab}: ${error?.message ?? error}`));
   }
 
@@ -174,12 +177,12 @@ export function createBrowserPanes({ createView, createPopup = null, createParki
           if (visible) {
             const fitted = fitPage(panel.bounds);
             entry.view.setBounds(fitted.bounds);
-            rescale(entry, fitted.scale);
+            rescale(entry, fitted.scale, fitted.page);
             if (entry.window !== shownIn) place(entry, shownIn);
             else if (!entry.visible) shownIn.contentView.addChildView(entry.view);
             entry.contents.invalidate();
           } else if (entry.visible) {
-            entry.view.setBounds({ x: 0, y: 0, ...PANE_PAGE });
+            entry.view.setBounds({ x: 0, y: 0, width: entry.page.width, height: entry.page.height });
             rescale(entry, 1);
           }
           entry.view.setVisible(visible);
@@ -192,22 +195,17 @@ export function createBrowserPanes({ createView, createPopup = null, createParki
   }
 
   /**
-   * Known open risk: Chromium draws nothing for a view it does not show, and a screenshot of an undrawn page waits for a
-   * frame that never comes. A hidden pane is shown for the capture with all but one pixel past the window's corner; one
-   * in a window that draws nothing (parked, minimised or hidden) is captured with captureUndrawn instead.
+   * Chromium draws a hidden view only when asked, and a screenshot of it waits for a frame that may never come. It is asked
+   * again and again while the capture runs (measured on Electron 43: 0.1 to 0.2 s, against seconds or never), and the view
+   * stays hidden, so nothing flashes in the window. One in a window that draws nothing (parked, minimised or hidden) is
+   * captured with captureUndrawn instead.
    */
   function paintHold(entry) {
-    const win = entry.window;
-    if (entry.visible || entry.popup || !win || win.isDestroyed() || win === parking) return () => {};
-    const [width, height] = win.getContentSize();
-    const page = PANE_PAGE;
-    entry.view.setBounds({ x: Math.max(0, width - 1), y: Math.max(0, height - 1), ...page });
-    entry.view.setVisible(true);
-    return () => {
-      if (entry.visible) return;
-      entry.view.setVisible(false);
-      entry.view.setBounds({ x: 0, y: 0, ...page });
-    };
+    if (entry.visible || entry.popup) return () => {};
+    const paint = () => { try { entry.contents.invalidate(); } catch {} };
+    paint();
+    const timer = setInterval(paint, REPAINT_MS);
+    return () => clearInterval(timer);
   }
 
   function ping(key, entry) {
@@ -264,7 +262,7 @@ export function createBrowserPanes({ createView, createPopup = null, createParki
     entry.agent = agent;
     if (agent) await presentAs(entry, agent);
     if (entry.popup) return;
-    await entry.contents.debugger.sendCommand("Emulation.setDeviceMetricsOverride", pageMetrics(entry.scale)).catch((error) => log(`browser pane: could not size ${entry.tab}: ${error?.message ?? error}`));
+    await entry.contents.debugger.sendCommand("Emulation.setDeviceMetricsOverride", pageMetrics(entry.scale, entry.page)).catch((error) => log(`browser pane: could not size ${entry.tab}: ${error?.message ?? error}`));
     entry.sized = true;
   }
 
@@ -348,7 +346,7 @@ export function createBrowserPanes({ createView, createPopup = null, createParki
     contents.setWebRTCIPHandlingPolicy("disable_non_proxied_udp");
     const entry = {
       tab: `p${++tabCount}`, view, popup, contents, window: null, target: null, visible: false, echoes: createEchoes(now), botInputAt: -Infinity,
-      personAt: -Infinity, windowOpen: null, agent: null, scale: 1, sized: false, ...(opener ? { opener } : {}),
+      personAt: -Infinity, windowOpen: null, agent: null, scale: 1, page: PANE_PAGE, sized: false, ...(opener ? { opener } : {}),
       gate: createDialogGate({ apply: (method, params) => contents.debugger.sendCommand(method, params) }),
     };
     entry.dialogs = takeDialogs(contents, { opened: () => entry.gate.open, warn: log });

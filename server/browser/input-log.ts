@@ -20,7 +20,7 @@ export type ClientReason = typeof CLIENT_REASONS[number];
 
 export const BOT_REASONS = [
   "person_holds_control", "browser_stuck", "browser_starting", "call_lost", "browser_closing", "browser_busy", "no_room", "target_not_found",
-  "target_not_actionable", "timed_out", "typed_not_landed", "engine_error", "threw",
+  "target_not_actionable", "timed_out", "typed_not_landed", "bad_selector", "ambiguous_target", "page_changed", "engine_error", "threw",
 ] as const;
 export type BotReason = typeof BOT_REASONS[number];
 
@@ -61,6 +61,9 @@ const BOT_TEXT: Array<[RegExp, BotReason]> = [
   [/browser is closing/i, "browser_closing"],
   [/browsers are already open|no room/i, "no_room"],
   [/busy with another|still busy|still running|another (?:thread|conversation)/i, "browser_busy"],
+  [/not a valid CSS selector|cannot read the role selector|selector is empty/i, "bad_selector"],
+  [/strict mode violation/i, "ambiguous_target"],
+  [/context was destroyed|cannot find context|target closed|session (?:closed|detached)|navigated/i, "page_changed"],
   [/not found|no element matches|could not locate|unknown ref|no such element|does not exist|stale/i, "target_not_found"],
   [/not visible|hidden|disabled|not (?:interactable|editable|enabled|clickable)|outside (?:of )?the viewport|covered|intercepts|obscured|cannot be (?:filled|typed|checked)|not an? (?:input|checkbox|select)/i, "target_not_actionable"],
   [/timed? ?out|timeout/i, "timed_out"],

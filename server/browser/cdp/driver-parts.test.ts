@@ -196,13 +196,14 @@ describe("small rules", () => {
     ]).map((check) => check.kind)).toEqual(["Cloudflare Turnstile", "reCAPTCHA", "hCaptcha"]);
   });
 
-  it("draws a picture one pixel per CSS pixel up to 1280 wide, 1568 tall and 1.2 megapixels, and in hundredths below that", () => {
+  it("draws a picture one pixel per CSS pixel up to 1366 wide, 1568 tall and 1.2 megapixels, and in hundredths below that", () => {
     expect(pictureScale({ width: 1280, height: 800 })).toBe(1);
+    expect(pictureScale({ width: 1366, height: 860 })).toBe(1);
     expect(pictureScale({ width: 390, height: 844 })).toBe(1);
     expect(pictureScale({ width: 1280, height: 937 })).toBe(1);
     expect(pictureScale({ width: 1280, height: 2400 })).toBe(0.62);
     expect(pictureScale({ width: 1280, height: 2560 })).toBe(0.6);
-    expect(pictureScale({ width: 2400, height: 1300 })).toBe(0.53);
+    expect(pictureScale({ width: 2400, height: 1300 })).toBe(0.56);
     expect(pictureScale({ width: 1280, height: 16_384 })).toBe(0.09);
     expect(pictureScale({ width: 0, height: 0 })).toBe(1);
   });

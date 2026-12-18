@@ -43,13 +43,16 @@ describe("ThumbnailCache", () => {
     expect(f.shots()).toBe(1);
   });
 
-  it("answers the last good picture while a bot or a person uses the browser, without capturing", async () => {
+  it("keeps taking pictures while a bot works, and shows the last good one while a capture is refused", async () => {
     const f = fixture();
     await f.cache.get("bot-a", "a");
     f.advance(5_000);
     f.set({ busy: true, title: "Checkout" });
-    expect(await f.cache.get("bot-a", "a")).toMatchObject({ image: "shot-1", at: 1_000, busy: true, title: "Checkout" });
-    expect(f.shots()).toBe(1);
+    expect(await f.cache.get("bot-a", "a")).toMatchObject({ image: "shot-2", at: 6_000, busy: true, title: "Checkout" });
+    f.advance(5_000);
+    f.fail(true);
+    expect(await f.cache.get("bot-a", "a")).toMatchObject({ image: "shot-2", at: 6_000, busy: true });
+    expect(f.shots()).toBe(2);
   });
 
   it("answers the last good picture when a capture is refused, and none before the first", async () => {
@@ -69,6 +72,6 @@ describe("ThumbnailCache", () => {
     f.set(null);
     expect(await f.cache.get("bot-a", "a")).toBeNull();
     f.set({ tab: "t1", tabs: 1, title: "", url: "about:blank", busy: true });
-    expect(await f.cache.get("bot-a", "a")).toMatchObject({ image: null });
+    expect(await f.cache.get("bot-a", "a")).toMatchObject({ image: "shot-2" });
   });
 });
