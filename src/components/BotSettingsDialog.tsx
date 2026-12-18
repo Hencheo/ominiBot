@@ -136,9 +136,9 @@ export function BotSettingsDialog({ bot, overlay = false }: {
       case "slack":
         return slackUrl ? <SlackSection managementUrl={slackUrl} /> : null;
       case "teach-rules":
-        return <div className="flex flex-col gap-3"><TeachRulesPage bot={bot} /></div>;
+        return <TeachRulesPage bot={bot} />;
       case "rules":
-        return <div className="flex flex-col gap-3"><RulesPage bot={bot} /></div>;
+        return <div className="flex flex-col gap-4"><RulesPage bot={bot} /></div>;
       case "skills":
         return <SkillsSection bot={bot} />;
       case "memory":
