@@ -192,6 +192,19 @@ export function parseBotRules(value: unknown): BotRules {
   return rules;
 }
 
+/** Os ids que uma página aberta conhece, para o servidor saber o que ela não viu. */
+export function ruleIds(rules: BotRules): string[] {
+  return [...rules.custom, ...rules.reminders ?? []].map((item) => item.id);
+}
+
+/** O que a página salvou, mais o que o Chefe de Gabinete instalou depois que ela abriu: sem isso, salvar apagaria a regra nova. */
+export function keepUnseenRules(saved: BotRules, stored: BotRules, seen: readonly string[]): BotRules {
+  const missed = <T extends { id: string; request?: string }>(items: readonly T[], kept: readonly T[]) =>
+    items.filter((item) => item.request !== undefined && !seen.includes(item.id) && !kept.some((other) => other.id === item.id));
+  const reminders = [...saved.reminders ?? [], ...missed(stored.reminders ?? [], saved.reminders ?? [])];
+  return { ...saved, custom: [...saved.custom, ...missed(stored.custom, saved.custom)], ...(reminders.length ? { reminders } : {}) };
+}
+
 /** O preset com o que a pessoa editou por cima. */
 export function effectivePreset(rules: BotRules, preset: RulePreset): { enabled: boolean; words: string[]; message: string } {
   const state = rules.presets.find((rule) => rule.id === preset.id);
