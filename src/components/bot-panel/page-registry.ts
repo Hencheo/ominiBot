@@ -13,13 +13,13 @@ export const TAB_LABEL: Record<PanelTab, LocaleKey> = {
 export type PageId =
   | "settings" | "where"
   | "setup" | "model" | "instructions" | "approvals" | "always" | "routines" | "apps"
-  | "memory" | "skills" | "rules"
+  | "memory" | "skills" | "rules" | "teach-rules"
   | "browser" | "folder" | "android"
   | "voice" | "blurb" | "team" | "chiefteams" | "mcp" | "tools" | "webhooks" | "visibility" | "slack"
   | "overview" | "prompt" | "history";
 
 /** The pages Simple mode draws; a link to any other page lands where its section does. */
-export const SIMPLE_PAGES = ["settings", "apps", "routines", "visibility", "memory", "skills", "rules", "folder", "browser", "where"] as const satisfies readonly PageId[];
+export const SIMPLE_PAGES = ["settings", "apps", "routines", "visibility", "memory", "skills", "rules", "teach-rules", "folder", "browser", "where"] as const satisfies readonly PageId[];
 export type SimplePageId = (typeof SIMPLE_PAGES)[number];
 
 export function isSimplePage(page: PageId): page is SimplePageId {
@@ -44,6 +44,7 @@ export const PAGES: Record<PageId, PageMeta> = {
   memory: { title: "botPanel.memoryRow", home: "details" },
   skills: { title: "botSettings.simple.skills", home: "details", intro: "botSettings.simple.skillsHint" },
   rules: { title: "botPanel.page.rules", home: "details" }, // OminiBot
+  "teach-rules": { title: "teachRules.title", home: "details" }, // OminiBot: só no Chefe de Gabinete
   browser: { title: "settings.sites.title", home: "computer" },
   folder: { title: "computer.files.folder", home: "details", intro: "botPanel.folder.intro" },
   android: { title: "botPanel.page.android", home: "computer" },

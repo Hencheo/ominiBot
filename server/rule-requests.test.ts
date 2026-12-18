@@ -9,6 +9,7 @@ import { readBotRules, saveBotRules } from "./bot-rules.ts";
 import { createRuleRequestRoutes, RULE_INSTALL_PATH } from "./routes/rule-requests.ts";
 import { PASS } from "./routes/table.ts";
 import { createRuleRequests, namesBot } from "./rule-requests.ts";
+import { buildSystemPrompt } from "./system-prompt.ts";
 import type { BotRecord } from "./store.ts";
 
 const CHIEF = "chief", ANA = "ana", BOB = "bob";
@@ -142,6 +143,24 @@ describe("instalar", () => {
     expect(shown.ignored.map((part) => part.why)).toEqual([{ code: "already", bot: "Ana" }, { code: "full", bot: "Zé Bob" }]);
     expect(shown.locks).toEqual([]);
     expect(rules(ANA).custom).toHaveLength(1);
+  });
+});
+
+describe("lembretes no prompt", () => {
+  const built = (id: string) => buildSystemPrompt("P", "", [{ id: "reminders", label: "Reminders", text: remindersPrompt(rules(id)) }]);
+
+  it("entram na parte estável só do bot que os tem; nos outros não mudam um byte", async () => {
+    await open([ANA]);
+    await tool(good);
+    expect(built(ANA).stable).toContain("- Responda em português");
+    expect(built(ANA).volatile).toBe("");
+    expect(built(BOB).text).toBe(buildSystemPrompt("P", "", []).text);
+  });
+
+  it("os três lugares que montam o prompt os incluem: conversa, sala e pré-visualização", () => {
+    const source = readFileSync(join(import.meta.dirname, "index.ts"), "utf8");
+    expect(source.match(/= buildSystemPrompt\(/g)).toHaveLength(3);
+    expect(source.match(/remindersPart\(bot\.id\)/g)).toHaveLength(3);
   });
 });
 
