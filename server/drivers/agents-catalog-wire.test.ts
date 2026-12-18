@@ -71,6 +71,8 @@ function profiles(): Record<string, Profile> {
   // one among them, still pin the rest of the list but no longer ship as they are: see the Gemini check below.
   all["skills+shared+voice+x+team+board"] = { env: { ...all["skills+shared+voice+x+team"]!.env, OMINI_TEAM_BOARD: "1" } };
   all["default+room+board"] = { env: { ...all["default+room"]!.env, OMINI_TEAM_PEOPLE: "1", OMINI_TEAM_BOARD: "1" } };
+  // The conversation of a request from the Chief's Rules area: install_rules, and nothing else.
+  all["default+rule-request"] = { env: { ...all.default!.env, OMINI_RULE_REQUEST: "1" } };
   // A bot whose person turned groups off; the fullest profile has every group on.
   all["default+tools-off"] = { env: { ...all.default!.env, OMINI_TOOLS_OFF: "pages,meetings" } };
   return all;
@@ -84,6 +86,7 @@ const CHIEF_SKILLS_TARGET = " A Chief of Staff may switch teammates' skills in o
 const TEAMWORK_TOOLS = ["list_room_targets", "coordinate_bots", "assignment_status", "list_bots", "list_rooms", "list_threads", "close_thread", "start_thread", "post_to_room"];
 const OMINIBOT_TOOLS = ["list_unread_notifications", "mark_notifications_read"];
 const BOARD_TOOLS = ["board_add", "board_list", "board_update"];
+const RULE_TOOLS = ["install_rules"];
 /** OminiBot's tools may make its list at most this much longer than the same Chief's without them. */
 const OMINIBOT_ADDS = 0.02;
 const RESEARCH_TOOLS = ["x_search", "research_search", "research_endpoint", "research_call"];
@@ -127,6 +130,7 @@ const BUDGET_BASELINE: Record<string, number> = {
   "default+tools-off": 57807,
   "skills+shared+voice+x+team+board": 73662,
   "default+room+board": 59189,
+  "default+rule-request": 65788,
 };
 
 const RPC_PREFIX = '{"jsonrpc":"2.0","id":1,"result":';
@@ -231,6 +235,7 @@ describe("agents proxy tools/list golden", () => {
         if (profile.env.OMINI_CHIEF_OF_STAFF === "0" && (CHIEF_TARGET_TOOLS.includes(tool.name) || tool.name === "skill_manage")) continue;
         if (profile.env.OMINI_OMINIBOT === "1" && OMINIBOT_TOOLS.includes(tool.name)) continue;
         if (profile.env.OMINI_TEAM_BOARD === "1" && BOARD_TOOLS.includes(tool.name)) continue;
+        if (profile.env.OMINI_RULE_REQUEST === "1" && RULE_TOOLS.includes(tool.name)) continue;
         expect(JSON.stringify(tool), `${name}: ${tool.name}`).toBe(full.get(tool.name));
       }
     }
@@ -294,6 +299,14 @@ describe("agents proxy tools/list golden", () => {
     for (const [name, profile] of Object.entries(PROFILES)) {
       for (const tool of BOARD_TOOLS) expect(names(wires[name]!).includes(tool), `${name}: ${tool}`).toBe(profile.env.OMINI_TEAM_BOARD === "1");
     }
+  });
+
+  it("mounts install_rules only in a Chief's Rules request, and adds nothing else", () => {
+    const names = (wire: string) => toolsOf(wire).map((tool) => tool.name);
+    expect(names(wires["default+rule-request"]!).filter((tool) => !RULE_TOOLS.includes(tool))).toEqual(names(wires.default!));
+    for (const [name, profile] of Object.entries(PROFILES)) expect(names(wires[name]!).includes("install_rules"), name).toBe(profile.env.OMINI_RULE_REQUEST === "1");
+    const other = catalogProfileFromEnv({ ...PROFILES["non-chief"]!.env, OMINI_RULE_REQUEST: "1" });
+    expect(availableTools(other).map((tool) => tool.name)).not.toContain("install_rules");
   });
 
   it("fits a Team Cloud's real fullest list, the board tools included, under Gemini's list budget with every name kept", async () => {

@@ -1,5 +1,5 @@
 // OminiBot: onde ficam as regras de cada bot (página "Regras" do painel) e qual arquivo o hook do Claude lê.
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 import { writeFileAtomic } from "./atomic.ts";
@@ -30,6 +30,7 @@ export function saveBotRules(botId: string, value: unknown, dataDir: string = DA
   const file = botRulesFile(botId, dataDir);
   if (!file) throw new Error("invalid bot id");
   const rules = parseBotRules(value);
+  mkdirSync(botRulesDir(dataDir), { recursive: true, mode: 0o700 });
   writeFileAtomic(file, `${JSON.stringify(rules, null, 2)}\n`, { mode: 0o600 });
   return rules;
 }

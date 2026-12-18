@@ -16,6 +16,8 @@ export interface AgentsConversation {
   teamComputer: boolean;
   /** Only bots or automation drive it (`botDrivenConversation`): no turn in it is a person's own message to pick a computer for. */
   botDriven?: boolean;
+  /** The conversation of a request from the Chief's Rules area, for as long as it exists. */
+  ruleRequest?: boolean;
   /** `x`: a research credential is held (a treg key or a plan's); `research`: research works for it too; `appHosting`:
    * the plan's included app hosting reaches this server. */
   host: { skillAuthoring: boolean; skillBurger?: boolean; sharedComputers: boolean; cloudHome: boolean; team: boolean; voiceNotes: boolean; x: boolean; research: boolean; imageGeneration: boolean; meetings?: boolean; appHosting?: boolean; localVm: boolean; board?: boolean };
@@ -50,6 +52,7 @@ export function agentsServerEnv(conversation: AgentsConversation, turn: AgentsTu
     OMINI_X_RESEARCH: flag(host.x && bot.xResearch !== false),
     OMINI_RESEARCH: flag(host.x && host.research && bot.xResearch !== false),
     ...roleToolEnv(bot),
+    ...(conversation.ruleRequest ? { OMINI_RULE_REQUEST: "1" } : {}),
     OMINI_IMAGE_GENERATION: flag(host.imageGeneration),
     OMINI_MEETINGS: flag(host.meetings === true && !conversation.room),
     OMINI_APP_HOSTING: flag(host.appHosting === true),
