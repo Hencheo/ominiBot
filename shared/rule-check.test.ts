@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkBotRules, judgeAction, parseBotRules, proveRule, remindersPrompt, type BotRules } from "./bot-rules";
+import { checkBotRules, judgeAction, keepUnseenRules, parseBotRules, proveRule, remindersPrompt, ruleIds, type BotRules } from "./bot-rules";
 import { patternProblem, readRuleWhen } from "./rule-check";
 
 const rule = (when: unknown, extra: object = {}): BotRules => parseBotRules({ custom: [{ id: "r1", title: "T", enabled: true, message: "não", when, ...extra }] });
@@ -110,5 +110,17 @@ describe("compatibilidade, lembretes e prova", () => {
     expect(proveRule(one!, { command: "ls" }, { command: "ls" })).toContain("not caught");
     expect(proveRule(one!, { command: "deploy" }, { command: "deploy x" })).toContain("allowed example");
     expect(proveRule(one!, { file: "x" }, { command: "ls" })).toContain("need command");
+  });
+});
+
+describe("saving the Rules page while the Chief installs", () => {
+  const rule = (id: string, request?: string) => ({ id, title: id, enabled: true, words: ["x"], message: "m", ...(request ? { request } : {}) });
+  const rules = (custom: ReturnType<typeof rule>[], reminders: Array<{ id: string; text: string; enabled: boolean; request?: string }> = []) => ({ version: 1 as const, presets: [], custom, ...(reminders.length ? { reminders } : {}) });
+
+  it("keeps what was installed after the page opened, and removes what the person removed", () => {
+    const stored = rules([rule("mine"), rule("old", "p1"), rule("new", "p2")], [{ id: "l1", text: "Be kind", enabled: true, request: "p2" }]);
+    const kept = keepUnseenRules(rules([rule("mine")]), stored, ["mine", "old"]);
+    expect(ruleIds(kept)).toEqual(["mine", "new", "l1"]);
+    expect(keepUnseenRules(rules([]), stored, ruleIds(stored))).toEqual(rules([]));
   });
 });

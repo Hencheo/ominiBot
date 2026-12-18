@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import type { Bot } from "@/state/store";
-import { effectivePreset, emptyBotRules, type BotReminder, type BotRules, type CustomRule, type RulePreset } from "../../../shared/bot-rules";
+import { effectivePreset, emptyBotRules, ruleIds, type BotReminder, type BotRules, type CustomRule, type RulePreset } from "../../../shared/bot-rules";
 import { useBotEditor } from "../bot-settings/BotEditorContext";
 import { HelpTip } from "../HelpTip";
 import { Block, buttonCls, ColRow, LinkRow, NoteRow, SwitchRow, TrashButton } from "./rows";
@@ -44,7 +44,7 @@ export function RulesPage({ bot }: { bot: Bot }) {
     setSaving(true);
     setError("");
     try {
-      const result = await api<{ rules: BotRules }>(`/api/bots/${bot.id}/rules`, { method: "PUT", body: JSON.stringify(next) });
+      const result = await api<{ rules: BotRules }>(`/api/bots/${bot.id}/rules`, { method: "PUT", body: JSON.stringify({ ...next, seen: rules ? ruleIds(rules) : [] }) });
       setRules(result.rules);
       return true;
     } catch {
@@ -53,7 +53,7 @@ export function RulesPage({ bot }: { bot: Bot }) {
     } finally {
       setSaving(false);
     }
-  }, [api, bot.id]);
+  }, [api, bot.id, rules]);
 
   if (!rules) return <Block><NoteRow>{t("botPanel.rules.loading")}</NoteRow></Block>;
 
