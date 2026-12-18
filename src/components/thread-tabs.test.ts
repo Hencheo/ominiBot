@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Task } from "@/state/store";
 import { newChatThreadId } from "@/state/new-chat";
-import { botShowsTabs, MOST_TABS, neighbourOf, showsTabs, splitTabs, stripTabs, threadTabs, type TabsBot } from "./thread-tabs";
+import { botShowsTabs, MOST_TABS, neighbourOf, showsTabs, splitTabs, stripTabs, tabMark, threadTabs, topMark, type TabsBot } from "./thread-tabs";
 
 const task = (threadId: string, at: number, extra: Partial<Task> = {}): Task => ({ threadId, title: threadId, createdAt: at, lastThreadOrderAt: at, ...extra });
 
@@ -22,6 +22,27 @@ describe("thread tabs", () => {
     expect(threadTabs(bot(tasks, { threadId: "mine" })).map((tab) => tab.threadId)).toEqual(["mine"]);
     expect(threadTabs(bot(tasks, { threadId: "gone" })).map((tab) => tab.threadId)).toEqual(["mine", "gone"]);
     expect(threadTabs(bot(tasks, { threadId: "mine", switchingTo: "run" })).map((tab) => tab.threadId)).toEqual(["mine", "run"]);
+  });
+
+  it("gives a tab to every thread behind the bot's own dot, even a snoozed or closed one, but not archived or routine ones", () => {
+    const lead = { botId: "b", name: "Rio", at: 1 };
+    const tasks = [
+      task("mine", 9), task("later", 8, { snoozedUntil: 0, unread: true }), task("closed", 7, { closedBy: lead, waitingForTeammates: true }),
+      task("gone", 6, { archivedAt: 1, unread: true }), task("run", 5, { routineRunId: "r1", unread: true }),
+    ];
+    expect(threadTabs(bot(tasks)).map((tab) => [tab.threadId, tabMark(tab)])).toEqual([["mine", undefined], ["later", "unread"], ["closed", "teammate"]]);
+  });
+
+  it("marks the most pressing thing: waiting on you, working, waiting on a bot, unread", () => {
+    const all = { unread: true, waitingForTeammates: true, busy: true };
+    const marks = (extra: Partial<Task>) => tabMark(threadTabs(bot([task("a", 1, extra)]))[0]!);
+    expect(marks({ ...all, activity: "waiting-on-you" })).toBe("you");
+    expect(marks(all)).toBe("working");
+    expect(marks({ ...all, busy: false })).toBe("teammate");
+    expect(marks({ unread: true })).toBe("unread");
+    expect(marks({})).toBeUndefined();
+    expect(topMark(threadTabs(bot([task("a", 1), task("b", 2, { unread: true }), task("c", 3, { waitingForTeammates: true })])))).toBe("teammate");
+    expect(topMark(threadTabs(bot([task("a", 1)])))).toBeUndefined();
   });
 
   it("leaves out a thread another bot opened until it needs a look, as the sidebar does", () => {

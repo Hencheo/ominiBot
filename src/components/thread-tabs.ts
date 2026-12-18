@@ -6,11 +6,15 @@ import { isArchived, isSnoozed, isWorking, orderedThreadList, partitionHelperThr
 /** The factory title a thread starts with, shown localized. */
 const UNTITLED = "New thread";
 
+/** Why a tab wants a look: it waits on the person, on another bot, or has a reply they have not read. */
+export type TabNeed = "you" | "teammate" | "unread";
+
 export interface ThreadTab {
   threadId: string;
   title: string;
   pinned: boolean;
   working: boolean;
+  need?: TabNeed;
   /** The blank New thread chat, which has no thread yet. */
   draft: boolean;
   closable: boolean;
@@ -28,8 +32,28 @@ export const openTabId = (bot: Pick<Bot, "threadId" | "switchingTo">): string =>
 /** A thread someone is still talking in, whoever opened it: not a routine's run or a burst's, and not ended, archived or snoozed. */
 const stillOpen = (task: Task) => !task.routineRunId && !task.openedBy?.burstId && !isArchived(task) && !isSnoozed(task) && !task.closedBy;
 
+const needOf = (task: Task): TabNeed | undefined =>
+  task.activity === "waiting-on-you" ? "you" : task.waitingForTeammates === true ? "teammate" : task.unread ? "unread" : undefined;
+
+/** The threads behind the bot's own dot and status in the sidebar, so neither points at a thread with no tab. */
+const marksItsBot = (task: Task) => needOf(task) !== undefined && !task.routineRunId && !isArchived(task);
+
 const tabbed = (task: Task, open: string, main: string | undefined) =>
-  task.threadId === open || task.threadId === main || task.pinned === true || stillOpen(task);
+  task.threadId === open || task.threadId === main || task.pinned === true || stillOpen(task) || marksItsBot(task);
+
+export type TabMark = TabNeed | "working";
+
+/** The one mark a tab shows, the most pressing first: waiting on the person, working, waiting on a bot, unread. */
+export const tabMark = (tab: Pick<ThreadTab, "need" | "working">): TabMark | undefined =>
+  tab.need === "you" ? "you" : tab.working ? "working" : tab.need;
+
+const MARK_ORDER: readonly TabMark[] = ["you", "working", "teammate", "unread"];
+
+/** The most pressing mark among tabs out of sight. */
+export function topMark(tabs: readonly ThreadTab[]): TabMark | undefined {
+  const marks = new Set(tabs.map(tabMark));
+  return MARK_ORDER.find((mark) => marks.has(mark));
+}
 
 /**
  * A bot's threads as tabs, in its sidebar order: pinned first, then by recent use. The blank New thread chat sits where
@@ -44,8 +68,9 @@ export function threadTabs(bot: TabsBot): ThreadTab[] {
   const real = tasks.length;
   const tabs: ThreadTab[] = tasks.map((task) => {
     const working = isWorking(task) || (task.threadId === bot.threadId && Boolean(bot.busy));
+    const need = needOf(task);
     return {
-      threadId: task.threadId, title: task.title, pinned: task.pinned === true, working, draft: false,
+      threadId: task.threadId, title: task.title, pinned: task.pinned === true, working, ...(need ? { need } : {}), draft: false,
       closable: real > 1 && task.threadId !== main && !task.sharedChat && !working,
       renamable: !task.sharedChat,
     };
@@ -59,7 +84,7 @@ export function threadTabs(bot: TabsBot): ThreadTab[] {
 }
 
 const sameTab = (a: ThreadTab, b: ThreadTab) => a.threadId === b.threadId && a.title === b.title && a.pinned === b.pinned
-  && a.working === b.working && a.draft === b.draft && a.closable === b.closable && a.renamable === b.renamable;
+  && a.working === b.working && a.need === b.need && a.draft === b.draft && a.closable === b.closable && a.renamable === b.renamable;
 
 /** Whether two strips draw the same tabs in the same order. */
 export function sameTabs(a: readonly ThreadTab[], b: readonly ThreadTab[]): boolean {

@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type WheelEvent as ReactWheelEvent } from "react";
-import { ChevronDown, Pin, Plus, X } from "lucide-react";
+import { ChevronDown, Clock3, Pin, Plus, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { sameDrawnBot } from "@/lib/drawn-bots";
@@ -12,7 +12,7 @@ import type { Bot } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { BotAvatar } from "./Avatar";
 import { reducedMotion, useMenuMotion } from "./MenuMotion";
-import { botShowsTabs, neighbourOf, openTabId, sameTabs, splitTabs, stripTabs, type ThreadTab } from "./thread-tabs";
+import { botShowsTabs, neighbourOf, openTabId, sameTabs, splitTabs, stripTabs, tabMark, topMark, type TabMark, type ThreadTab } from "./thread-tabs";
 import { MENU_GUTTER, MENU_LABEL, MENU_ROW, MENU_SHEET } from "./menu-recipe";
 import { nextMenuIndex } from "./SidebarPopoverMenu";
 import { useSlidingIndicator, useTabMotion } from "./thread-tab-motion";
@@ -43,6 +43,19 @@ export function HeaderThreadTabs({ bot }: { bot: Bot }) {
   return <Strip bot={bot} tabs={shown} more={more} active={active} />;
 }
 
+const markLabel = (mark: TabMark) =>
+  mark === "you" ? t("chat.handoff.waitingOnYou") : mark === "working" ? t("chat.activity.working") : mark === "teammate" ? t("task.waitingOnTeammate") : t("task.unread");
+
+/** A tab's state: an orange dot waits on the person, a green one works, a clock waits on a bot, an accent one is unread. */
+function TabMarkIcon({ mark }: { mark: TabMark }) {
+  const label = markLabel(mark);
+  if (mark === "teammate") return <Clock3 size={11} role="img" aria-label={label} data-tab-mark={mark} className="shrink-0 text-ink-secondary" />;
+  return <span role="img" aria-label={label} data-tab-mark={mark}
+    className={cn("size-1.5 shrink-0 rounded-full", mark === "you" ? "bg-warning" : mark === "working" ? "animate-pulse bg-success motion-reduce:animate-none" : "bg-accent")} />;
+}
+
+const tabHint = (title: string, mark: TabMark | undefined) => mark ? `${title} · ${markLabel(mark)}` : title;
+
 /** The tabs past the strip's room, in a menu at its end. */
 function MoreTabsMenu({ tabs, onPick }: { tabs: readonly ThreadTab[]; onPick: (tab: ThreadTab) => void }) {
   const [open, setOpen] = useState(false);
@@ -56,6 +69,7 @@ function MoreTabsMenu({ tabs, onPick }: { tabs: readonly ThreadTab[]; onPick: (t
     if (open) menu.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
   }, [open]);
   const label = t("task.moreThreads");
+  const hidden = topMark(tabs);
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Tab") { event.preventDefault(); close(); return; }
     const items = Array.from(menu.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? []);
@@ -66,8 +80,9 @@ function MoreTabsMenu({ tabs, onPick }: { tabs: readonly ThreadTab[]; onPick: (t
   };
   return (
     <div ref={root} data-thread-tabs-more className="relative mb-0.5 shrink-0">
-      <button ref={trigger} type="button" aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen((shown) => !shown)}
+      <button ref={trigger} type="button" aria-haspopup="menu" aria-expanded={open} aria-label={tabHint(label, hidden)} title={tabHint(label, hidden)} onClick={() => setOpen((shown) => !shown)}
         className="flex h-8 items-center gap-1 rounded-full px-2.5 text-[13px] leading-[18px] text-ink-secondary transition-colors duration-[120ms] hover:bg-ink/[0.06] hover:text-ink active:bg-ink/[0.08] aria-expanded:text-ink motion-reduce:transition-none">
+        {hidden && <TabMarkIcon mark={hidden} />}
         <span>{t("sidebar.threads.more", { count: tabs.length })}</span>
         <ChevronDown size={12} aria-hidden="true" className="shrink-0 text-ink-tertiary" />
       </button>
@@ -77,11 +92,12 @@ function MoreTabsMenu({ tabs, onPick }: { tabs: readonly ThreadTab[]; onPick: (t
           <div className={MENU_LABEL}>{label}</div>
           {tabs.map((tab) => {
             const title = tab.draft ? t("task.newShort") : localizedTaskTitle(tab.title);
+            const mark = tabMark(tab);
             return (
-              <button key={tab.threadId} type="button" role="menuitem" data-thread-tabs-more-item={tab.threadId} title={title}
+              <button key={tab.threadId} type="button" role="menuitem" data-thread-tabs-more-item={tab.threadId} title={tabHint(title, mark)}
                 onClick={() => { setOpen(false); onPick(tab); }} className={MENU_ROW}>
                 <span className={MENU_GUTTER}>
-                  {tab.working ? <span role="img" aria-label={t("chat.activity.working")} className="size-1.5 animate-pulse rounded-full bg-success motion-reduce:animate-none" />
+                  {mark ? <TabMarkIcon mark={mark} />
                     : tab.pinned ? <Pin size={12} role="img" aria-label={t("task.pinned")} className="text-ink-tertiary" /> : null}
                 </span>
                 <span dir="auto" className="min-w-0 flex-1 truncate">{title}</span>
@@ -218,9 +234,10 @@ const Strip = memo(function Strip({ bot, tabs, more, active }: StripProps) {
         {shown.map((tab) => {
           const selected = tab.threadId === active && !tab.leaving;
           const title = tab.draft ? t("task.newShort") : localizedTaskTitle(tab.title);
+          const mark = tabMark(tab);
           const closable = tab.closable && canWrite && !tab.leaving;
           return (
-            <div key={tab.threadId} role="tab" data-tab-id={tab.threadId} aria-selected={selected} tabIndex={selected ? 0 : -1} title={title}
+            <div key={tab.threadId} role="tab" data-tab-id={tab.threadId} aria-selected={selected} tabIndex={selected ? 0 : -1} title={tabHint(title, mark)}
               data-entering={entering.has(tab.threadId) ? "" : undefined} data-leaving={tab.leaving ? "" : undefined} aria-hidden={tab.leaving || undefined}
               onClick={() => { if (renaming !== tab.threadId) open(tab); }} onDoubleClick={() => startRename(tab)}
               onMouseDown={(event) => { if (event.button === 1) event.preventDefault(); }} onAuxClick={(event) => onAuxClick(event, tab)}
@@ -236,7 +253,7 @@ const Strip = memo(function Strip({ bot, tabs, more, active }: StripProps) {
                   className="-ms-1.5 h-6 w-32 min-w-0 rounded-md border border-focus bg-transparent px-1.5 text-[13px] text-ink outline-none" />
               ) : (
                 <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
-                  {tab.working ? <span role="img" aria-label={t("chat.activity.working")} className="size-1.5 shrink-0 animate-pulse rounded-full bg-success motion-reduce:animate-none" />
+                  {mark ? <TabMarkIcon mark={mark} />
                     : tab.pinned ? <Pin size={10} role="img" aria-label={t("task.pinned")} className="shrink-0 text-ink-tertiary" /> : null}
                   <span data-tab-label className="grid min-w-0">
                     <span dir="auto" className="col-start-1 row-start-1 truncate">{title}</span>
