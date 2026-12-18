@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, createElement } from "react";
+import { act, createElement, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,7 +14,7 @@ const fixture = vi.hoisted(() => ({
   visible: true,
   answers: [] as Array<BrowserThumbnail[] | Error>,
   asked: [] as string[],
-  panels: [] as Array<{ bot: string; startMaximized?: boolean; signIn?: unknown; onBack?: () => void }>,
+  panels: [] as Array<{ bot: string; startMaximized?: boolean; signIn?: unknown; onBack?: () => void; switcher?: ReactNode }>,
 }));
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
@@ -32,9 +32,9 @@ vi.mock("@/state/store", async (importOriginal) => {
 vi.mock("@/lib/page-visible", () => ({ usePageVisible: () => fixture.visible }));
 vi.mock("../Avatar", () => ({ BotAvatar: () => null }));
 vi.mock("../BrowserPanel", () => ({
-  BrowserPanel: (props: { bot: Bot; startMaximized?: boolean; signIn?: unknown; onBack?: () => void }) => {
+  BrowserPanel: (props: { bot: Bot; startMaximized?: boolean; signIn?: unknown; onBack?: () => void; switcher?: ReactNode }) => {
     fixture.panels.push({ bot: props.bot.id, startMaximized: props.startMaximized, signIn: props.signIn, onBack: props.onBack });
-    return createElement("div", { "data-testid": "panel" }, `PANEL ${props.bot.id}`);
+    return createElement("div", { "data-testid": "panel" }, `PANEL ${props.bot.id}`, props.switcher);
   },
 }));
 
@@ -103,6 +103,18 @@ describe("the Computer screen's browser grid", () => {
     expect(cards()).toHaveLength(1);
   });
 
+  it("goes straight from one bot's large browser to another's", async () => {
+    fixture.answers = [[picture("ada"), picture("scout")]];
+    await render();
+    flushSync(() => cards()[0]!.click());
+    await settle();
+    const others = [...host.querySelectorAll<HTMLButtonElement>('[role="group"] button')];
+    expect(others.map((one) => [one.textContent, one.getAttribute("aria-pressed")])).toEqual([["Scout", "false"], ["Ada", "true"]]);
+    flushSync(() => others[0]!.click());
+    await settle();
+    expect(fixture.panels.at(-1)).toMatchObject({ bot: "scout", startMaximized: true });
+  });
+
   it("says no bot has its browser open, and opens this bot's from there", async () => {
     fixture.answers = [[]];
     await render();
@@ -122,7 +134,7 @@ describe("the Computer screen's browser grid", () => {
     expect(cards()).toHaveLength(1);
   });
 
-  it("asks every 20 s while nothing is in use, every 3 s while a browser is, and not while the page is hidden", async () => {
+  it("asks every 10 s while nothing is in use, every 3 s while a browser is, and not while the page is hidden", async () => {
     vi.useFakeTimers();
     fixture.answers = [[picture("ada")]];
     await render();

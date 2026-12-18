@@ -11,7 +11,7 @@ export const ACK_PACE_MS = 100;
  * megapixels before the model sees it, without saying so, which would move every point the model reads off it; past
  * 8000 pixels it refuses the image.
  */
-export const PICTURE_LIMITS = { maxWidth: 1280, maxHeight: 1568, maxPixels: 1_200_000 } as const;
+export const PICTURE_LIMITS = { maxWidth: 1366, maxHeight: 1568, maxPixels: 1_200_000 } as const;
 
 /** A picture's pixels per CSS pixel of a region of `size`: one, or in hundredths below one as PICTURE_LIMITS needs. */
 export function pictureScale(size: { width: number; height: number }): number {

@@ -1,18 +1,28 @@
-// A pane's page keeps one size, whatever the panel showing it measures: the panel shows it scaled to fit, as DevTools'
-// device mode does, so sites keep their desktop layout and the bot's screenshots keep their width.
+// A pane's page keeps one width, a 14-inch notebook's, whatever the panel showing it measures: the panel shows it scaled,
+// as DevTools' device mode does, so sites keep their desktop layout and the bot's screenshots keep their width. Its height
+// follows the panel's shape within limits, so a large panel is filled edge to edge.
 
-export const PANE_PAGE = Object.freeze({ width: 1280, height: 800 });
+export const PANE_PAGE = Object.freeze({ width: 1366, height: 768 });
 export const PANE_BACKGROUND = "#121212";
 
+const PAGE_HEIGHTS = Object.freeze({ min: 540, max: 860 });
+
+/** The page shown in `bounds`: as tall as the panel's shape asks, within PAGE_HEIGHTS. */
+export function pageIn(bounds) {
+  if (!(bounds.width > 0 && bounds.height > 0)) return PANE_PAGE;
+  return { width: PANE_PAGE.width, height: Math.min(PAGE_HEIGHTS.max, Math.max(PAGE_HEIGHTS.min, Math.round((PANE_PAGE.width * bounds.height) / bounds.width))) };
+}
+
 /** The page's place in `bounds`: as large as fits whole, centred, and the scale it is drawn at. */
-export function fitPage(bounds, page = PANE_PAGE) {
+export function fitPage(bounds, page = pageIn(bounds)) {
   const scale = Math.min(bounds.width / page.width, bounds.height / page.height);
-  if (!(scale > 0)) return { bounds: { x: bounds.x, y: bounds.y, width: page.width, height: page.height }, scale: 1 };
+  if (!(scale > 0)) return { bounds: { x: bounds.x, y: bounds.y, width: page.width, height: page.height }, scale: 1, page };
   const width = Math.max(1, Math.round(page.width * scale));
   const height = Math.max(1, Math.round(page.height * scale));
   return {
     bounds: { x: bounds.x + Math.floor((bounds.width - width) / 2), y: bounds.y + Math.floor((bounds.height - height) / 2), width, height },
     scale,
+    page,
   };
 }
 
