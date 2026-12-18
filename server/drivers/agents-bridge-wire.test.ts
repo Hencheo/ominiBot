@@ -74,6 +74,7 @@ function profiles(): Record<string, Record<string, string>> {
   all["default+hosting"] = { ...all.default!, OMINI_APP_HOSTING: "1" };
   all["skills+shared+voice+x+team+board"] = { ...all["skills+shared+voice+x+team"]!, OMINI_TEAM_BOARD: "1" };
   all["default+room+board"] = { ...all["default+room"]!, OMINI_TEAM_PEOPLE: "1", OMINI_TEAM_BOARD: "1" };
+  all["default+rule-request"] = { ...all.default!, OMINI_RULE_REQUEST: "1" };
   all["default+tools-off"] = { ...all.default!, OMINI_TOOLS_OFF: "pages,meetings" };
   return all;
 }
@@ -122,6 +123,7 @@ const BUDGET_BASELINE: Record<string, number> = {
   "default+tools-off": 16419,
   "skills+shared+voice+x+team+board": 19047,
   "default+room+board": 16855,
+  "default+rule-request": 18338,
 };
 
 type RpcAnswer = { id: number; result?: { tools?: unknown[]; content?: Array<{ text: string }>; isError?: boolean }; error?: { code: number; message: string } };

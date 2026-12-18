@@ -64,6 +64,7 @@ describe("agents tools deferred on a Claude turn", () => {
     const names = new Set([
       ...listed(PROFILES.fullest!).map((tool) => tool.name),
       ...listed({ ...BASE, OMINI_BOT_ID: WATCHER_OPTIONS_CARD_BOT_ID }).map((tool) => tool.name),
+      ...listed({ ...BASE, OMINI_RULE_REQUEST: "1" }).map((tool) => tool.name),
     ]);
     expect([...CLAUDE_CHIEF_ALWAYS_LOADED_TOOL_NAMES].filter((name) => !names.has(name))).toEqual([]);
   });

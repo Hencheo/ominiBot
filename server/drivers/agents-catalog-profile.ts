@@ -41,6 +41,8 @@ export interface CatalogProfile {
   meetings?: boolean;
   /** The plan's included app hosting reaches this server: publish_app is mounted. */
   appHosting?: boolean;
+  /** The conversation of a request from the Chief's Rules area: install_rules is mounted. Absent means off. */
+  ruleRequest?: boolean;
   /** The tool groups this bot's person turned off: none of their tools is mounted. */
   toolsOff?: readonly ToolGroup[];
 }
@@ -67,6 +69,7 @@ export function catalogProfileFromEnv(env: NodeJS.ProcessEnv): CatalogProfile {
     imageGeneration: env.OMINI_IMAGE_GENERATION === "1",
     meetings: env.OMINI_MEETINGS === "1",
     appHosting: env.OMINI_APP_HOSTING === "1",
+    ruleRequest: env.OMINI_RULE_REQUEST === "1",
     toolsOff: toolsOffFromEnv(env.OMINI_TOOLS_OFF),
   };
 }

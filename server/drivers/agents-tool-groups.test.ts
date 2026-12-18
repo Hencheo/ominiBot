@@ -13,7 +13,7 @@ import { CORE_TOOLS, OWN_SWITCH_TOOLS, serverTurnedOff, TOOL_GROUP_MEMBERS, tool
 const FULLEST = {
   OMINI_BOT_ID: "bot-full", OMINI_SKILL_AUTHORING_ENABLED: "1", OMINI_SHARED_COMPUTERS_ENABLED: "1", OMINI_VOICE_NOTES: "1", OMINI_CHIEF_OF_STAFF: "1",
   OMINI_COMPUTER_SELECTION: "1", OMINI_X_RESEARCH: "1", OMINI_RESEARCH: "1", OMINI_TEAM_PEOPLE: "1", OMINI_IMAGE_GENERATION: "1", OMINI_APP_HOSTING: "1",
-  OMINI_MEETINGS: "1", OMINI_OMINIBOT: "1", OMINI_TEAM_BOARD: "1",
+  OMINI_MEETINGS: "1", OMINI_OMINIBOT: "1", OMINI_TEAM_BOARD: "1", OMINI_RULE_REQUEST: "1",
 };
 const listed = (env: Record<string, string>) => availableTools(catalogProfileFromEnv(env));
 const names = (env: Record<string, string>) => listed(env).map((tool) => tool.name);
