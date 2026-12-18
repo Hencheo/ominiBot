@@ -5,9 +5,11 @@ import {
   Coins,
   Cpu,
   Eye,
+  GraduationCap,
   History,
   LayoutDashboard,
   Library,
+  Lock,
   type LucideIcon,
   Mic,
   Network,
@@ -31,10 +33,13 @@ export const BOT_SECTIONS: Array<{
   /** Headings shown inside the section, matched in the person's language. */
   headingKeys?: LocaleKey[];
 }> = [
+  // OminiBot: só o Chefe de Gabinete tem esta (BotSettingsDialog).
+  { id: "teach-rules", label: "Teach your bots a rule", labelKey: "teachRules.title", icon: GraduationCap, keywords: ["teach", "rule", "rules", "document", "pdf", "never", "always"] },
   { id: "overview", label: "Overview", labelKey: "botSettings.sections.overview", icon: LayoutDashboard, keywords: ["summary", "status", "what it does", "won't", "prompt", "what the model sees"] },
   { id: "identity", label: "Identity", labelKey: "botSettings.sections.identity", icon: User, keywords: ["name", "title", "avatar", "blurb", "instructions"] },
   { id: "slack", label: "Slack", icon: Slack, keywords: ["slack", "slack app", "admin", "message", "direct messages", "mentions"] },
   { id: "soul", label: "Soul", labelKey: "botSettings.sections.soul", icon: Sparkles, keywords: ["standing instructions", "instructions", "persona", "rules", "soul.md"] },
+  { id: "rules", label: "Rules", labelKey: "botPanel.page.rules", icon: Lock, keywords: ["rules", "block", "reminders", "never", "always"] },
   { id: "skills", label: "Skills", labelKey: "botSettings.sections.skills", icon: BookOpen, keywords: ["skills", "learned", "procedures", "teach"] },
   { id: "memory", label: "Memory", labelKey: "botSettings.sections.memory", icon: Brain, keywords: ["memory", "notes", "remember", "topics"] },
   { id: "library", label: "Library", labelKey: "botPanel.tab.library", icon: Library, keywords: ["library", "made", "pages", "apps", "files", "published"] },

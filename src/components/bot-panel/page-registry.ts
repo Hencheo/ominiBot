@@ -74,6 +74,8 @@ export interface PanelTarget {
 }
 
 const SECTION_TARGET: Record<BotSettingsSection, PanelTarget> = {
+  "teach-rules": { tab: "details", page: "teach-rules" },
+  rules: { tab: "details", page: "rules" },
   overview: { tab: "details" },
   identity: { tab: "details" },
   slack: { tab: "details" },

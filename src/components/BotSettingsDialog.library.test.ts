@@ -31,6 +31,14 @@ describe("Advanced bot settings", () => {
     expect(markup).toContain('data-panel-tabpanel="library"');
   });
 
+  it("has Rules for every bot, and the area to teach one first in the Chief of Staff only", () => {
+    expect(renderToStaticMarkup(dialog())).toContain('data-bot-settings-section="rules"');
+    expect(renderToStaticMarkup(dialog())).not.toContain('data-bot-settings-section="teach-rules"');
+    const chief = { ...bot, chiefOfStaff: true } as Bot;
+    const markup = renderToStaticMarkup(createElement(DesktopCapabilitiesProvider, null, createElement(BotSettingsDialog, { bot: chief })));
+    expect(/data-bot-settings-section="([^"]+)"/.exec(markup)?.[1]).toBe("teach-rules");
+  });
+
   it("keeps memory, skills and the folder in their own sections, not as rows in Library, and their headers open them", async () => {
     const host = document.createElement("div");
     document.body.append(host);
