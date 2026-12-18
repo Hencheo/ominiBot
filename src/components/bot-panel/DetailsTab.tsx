@@ -1,4 +1,4 @@
-import { ChevronRight, Sparkles } from "lucide-react";
+import { ChevronRight, GraduationCap, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -11,7 +11,7 @@ import { BotConversations } from "./Conversations";
 import { BotKeeps } from "./Keeps";
 import type { SimplePageId } from "./page-registry";
 import { TryAsking } from "./TryAsking";
-import { CardLabel, RowIcon, rowCls, RowText } from "./rows";
+import { CardLabel, NavRow, RowIcon, rowCls, RowText } from "./rows";
 import { useStoreSelector } from "@/state/store-select";
 import { newChatBot } from "@/state/new-chat";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
@@ -88,6 +88,12 @@ export function DetailsTab({ bot, derived, onOpen }: {
           label={<span className="flex shrink-0 items-center gap-2.5"><RowIcon icon={Sparkles} /><RowText title={t("model.simple.reasoning")} /></span>}
         />
       </section>
+
+      {bot.chiefOfStaff && (
+        <section data-panel-card="teach-rules">
+          <NavRow data-panel-page="teach-rules" icon={GraduationCap} title={t("teachRules.title")} hint={t("teachRules.rowHint")} onClick={() => onOpen("teach-rules")} />
+        </section>
+      )}
 
       <BotKeeps bot={bot} routines={derived.botRoutines} onOpen={onOpen} />
 

@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 
+import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { useAdvancedMode } from "@/lib/interface-mode";
 import type { Bot } from "@/state/store";
-import { effectivePreset, emptyBotRules, type BotRules, type CustomRule, type RulePreset } from "../../../shared/bot-rules";
+import { effectivePreset, emptyBotRules, type BotReminder, type BotRules, type CustomRule, type RulePreset } from "../../../shared/bot-rules";
 import { useBotEditor } from "../bot-settings/BotEditorContext";
-import { buttonCls, Card, ColRow, LinkRow, NoteRow, SwitchRow, TrashButton } from "./rows";
+import { HelpTip } from "../HelpTip";
+import { Block, buttonCls, ColRow, LinkRow, NoteRow, SwitchRow, TrashButton } from "./rows";
 
 type Editing = { kind: "preset"; id: string } | { kind: "custom"; id: string | null };
 interface Draft { title: string; words: string; message: string }
@@ -20,8 +23,10 @@ const lines = (text: string) => text.split(/\r?\n/).map((line) => line.trim()).f
 
 export function RulesPage({ bot }: { bot: Bot }) {
   const { request: api } = useBotEditor();
+  const advanced = useAdvancedMode();
   const [rules, setRules] = useState<BotRules | null>(null);
   const [presets, setPresets] = useState<readonly RulePreset[]>([]);
+  const [enforced, setEnforced] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -29,8 +34,8 @@ export function RulesPage({ bot }: { bot: Bot }) {
 
   useEffect(() => {
     let live = true;
-    api<{ rules: BotRules; presets: RulePreset[] }>(`/api/bots/${bot.id}/rules`)
-      .then((result) => { if (live) { setRules(result.rules); setPresets(result.presets); } })
+    api<{ rules: BotRules; presets: RulePreset[]; enforced?: boolean }>(`/api/bots/${bot.id}/rules`)
+      .then((result) => { if (live) { setRules(result.rules); setPresets(result.presets); setEnforced(result.enforced !== false); } })
       .catch(() => { if (live) { setRules(emptyBotRules()); setError(t("botPanel.rules.loadFailed")); } });
     return () => { live = false; };
   }, [api, bot.id]);
@@ -50,7 +55,7 @@ export function RulesPage({ bot }: { bot: Bot }) {
     }
   }, [api, bot.id]);
 
-  if (!rules) return <Card><NoteRow>{t("botPanel.rules.loading")}</NoteRow></Card>;
+  if (!rules) return <Block><NoteRow>{t("botPanel.rules.loading")}</NoteRow></Block>;
 
   const presetState = (id: string) => rules.presets.find((rule) => rule.id === id);
   const withPreset = (id: string, change: (current: { id: string; enabled: boolean; words?: string[]; message?: string }) => { id: string; enabled: boolean; words?: string[]; message?: string } | null): BotRules => {
@@ -65,6 +70,13 @@ export function RulesPage({ bot }: { bot: Bot }) {
   const removeCustom = (rule: CustomRule) => {
     if (!window.confirm(t("botPanel.rules.removeConfirm", { name: rule.title }))) return;
     void save({ ...rules, custom: rules.custom.filter((item) => item.id !== rule.id) });
+  };
+
+  const reminders = rules.reminders ?? [];
+  const toggleReminder = (reminder: BotReminder) => void save({ ...rules, reminders: reminders.map((item) => item.id === reminder.id ? { ...item, enabled: !item.enabled } : item) });
+  const removeReminder = (reminder: BotReminder) => {
+    if (!window.confirm(t("botPanel.rules.removeConfirm", { name: reminder.text }))) return;
+    void save({ ...rules, reminders: reminders.filter((item) => item.id !== reminder.id) });
   };
 
   const openPreset = (preset: RulePreset) => {
@@ -139,8 +151,9 @@ export function RulesPage({ bot }: { bot: Bot }) {
 
   return (
     <>
-      <p className="mx-1 text-[13px] leading-normal text-ink-secondary">{t("botPanel.rules.intro")}</p>
-      <Card label={t("botPanel.rules.presets")} anchor="rule-presets">
+      <p className={cn("text-[13px] leading-normal text-ink-secondary", !advanced && "mx-1")}>{t("botPanel.rules.intro")}</p>
+      {!enforced && <Block><div role="note"><NoteRow tone="warn">{t("botPanel.rules.notEnforced")}</NoteRow></div></Block>}
+      <Block title={t("botPanel.rules.presets")} anchor="rule-presets">
         {presets.map((preset) => {
           const rule = effectivePreset(rules, preset);
           return (
@@ -159,21 +172,21 @@ export function RulesPage({ bot }: { bot: Bot }) {
             </div>
           );
         })}
-      </Card>
-      <Card label={t("botPanel.rules.custom")} anchor="rule-custom">
+      </Block>
+      <Block title={t("botPanel.rules.custom")} anchor="rule-custom">
         {rules.custom.length === 0 && editing?.kind !== "custom" && <NoteRow>{t("botPanel.rules.customHint")}</NoteRow>}
         {rules.custom.map((rule) => (
           <div key={rule.id}>
             <SwitchRow
               data-panel-row={`rule:${rule.id}`}
               title={rule.title}
-              hint={rule.words.length ? rule.words.join(", ") : t("botPanel.rules.noWords")}
+              hint={rule.when ? t(rule.effect === "warn" ? "botPanel.rules.fromChiefWarns" : "botPanel.rules.fromChief") : rule.words.length ? rule.words.join(", ") : t("botPanel.rules.noWords")}
               color={bot.color}
               checked={rule.enabled}
               disabled={saving}
               onChange={() => toggleCustom(rule)}
               extra={<>
-                {editButton(() => openCustom(rule), rule.title)}
+                {!rule.when && editButton(() => openCustom(rule), rule.title)}
                 <TrashButton label={t("botPanel.rules.remove", { name: rule.title })} disabled={saving} onClick={() => removeCustom(rule)} />
               </>}
             />
@@ -181,9 +194,29 @@ export function RulesPage({ bot }: { bot: Bot }) {
           </div>
         ))}
         {editing?.kind === "custom" && editing.id === null ? editor() : <LinkRow data-panel-link="new-rule" icon={Plus} onClick={() => openCustom(null)}>{t("botPanel.rules.add")}</LinkRow>}
-      </Card>
-      {error && <Card><NoteRow tone="warn">{error}</NoteRow></Card>}
-      <p className="mx-1 text-[12px] leading-normal text-ink-tertiary">{t("botPanel.rules.footer")}</p>
+      </Block>
+      {reminders.length > 0 && (
+        <Block
+          title={t("botPanel.rules.reminders")}
+          help={<HelpTip label={t("teachRules.reminder.helpLabel")}><p>{t("teachRules.reminder.help.1")}</p><p>{t("teachRules.reminder.help.2")}</p></HelpTip>}
+          anchor="rule-reminders"
+        >
+          {reminders.map((reminder) => (
+            <SwitchRow
+              key={reminder.id}
+              data-panel-row={`reminder:${reminder.id}`}
+              title={reminder.text}
+              color={bot.color}
+              checked={reminder.enabled}
+              disabled={saving}
+              onChange={() => toggleReminder(reminder)}
+              extra={<TrashButton label={t("botPanel.rules.remove", { name: reminder.text })} disabled={saving} onClick={() => removeReminder(reminder)} />}
+            />
+          ))}
+        </Block>
+      )}
+      {error && <Block><NoteRow tone="warn">{error}</NoteRow></Block>}
+      <p className={cn("text-[12px] leading-normal text-ink-tertiary", !advanced && "mx-1")}>{t("botPanel.rules.footer")}</p>
     </>
   );
 }

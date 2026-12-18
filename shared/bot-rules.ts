@@ -2,11 +2,17 @@
 // DATA_DIR/bot-rules/<botId>.json; o hook PreToolUse (server/hooks/omini-rules-hook.ts) lê esse arquivo a cada ação
 // e barra o comando ou a edição que uma regra ligada proíbe. Vale para bots que rodam no Claude.
 
+import { readRuleWhen, ruleCatches, type PatternMatcher, type RuleAction, type RuleWhen } from "./rule-check.ts";
+
 export const BOT_RULES_VERSION = 1 as const;
 export const MAX_RULE_WORDS = 50;
 export const MAX_RULE_WORD = 200;
 export const MAX_RULE_MESSAGE = 600;
 export const MAX_CUSTOM_RULES = 30;
+export const MAX_RULE_TITLE = 120;
+/** Lembretes entram no prompt do bot a cada conversa, por isso poucos e curtos. */
+export const MAX_REMINDERS = 12;
+export const MAX_REMINDER = 160;
 
 export interface RulePreset {
   id: string;
@@ -34,12 +40,27 @@ export interface CustomRule {
   enabled: boolean;
   words: string[];
   message: string;
+  /** A condição de uma regra instalada pelo Chefe de Gabinete. Com ela, `words` não é usado. */
+  when?: RuleWhen;
+  /** "warn" deixa a ação seguir e só avisa o bot. Sem o campo, barra. */
+  effect?: "warn";
+  /** O pedido da área de regras que a instalou. */
+  request?: string;
+}
+
+/** Uma frase que o bot lê e tenta seguir; nada a garante. */
+export interface BotReminder {
+  id: string;
+  text: string;
+  enabled: boolean;
+  request?: string;
 }
 
 export interface BotRules {
   version: typeof BOT_RULES_VERSION;
   presets: PresetRuleState[];
   custom: CustomRule[];
+  reminders?: BotReminder[];
 }
 
 /** Marca que libera um SQL de escrita depois do OK da pessoa (mesmo esquema do mod do Moderna.Net). */
@@ -105,6 +126,26 @@ function cleanMessage(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim().slice(0, MAX_RULE_MESSAGE) : undefined;
 }
 
+export function defaultRuleMessage(title: string, effect?: "warn"): string {
+  return effect === "warn"
+    ? `Regra do OminiBot "${title}": confira se o que você está fazendo respeita esta regra antes de seguir.`
+    : `Regra do OminiBot "${title}": ação bloqueada. Avise o usuário.`;
+}
+
+const ITEM_ID = /^[\w-]{1,64}$/;
+const requestOf = (value: unknown): { request?: string } => typeof value === "string" && ITEM_ID.test(value) ? { request: value } : {};
+
+/** Uma linha só, sem marca de lista. */
+export function reminderLine(value: unknown): string {
+  return typeof value === "string" ? value.replace(/[\p{Cc}\p{Zl}\p{Zp}\s]+/gu, " ").replace(/^[-*•\s]+/, "").trim() : "";
+}
+
+/** Os lembretes ligados, para a parte estável do prompt; vazio quando não há nenhum. */
+export function remindersPrompt(rules: BotRules): string {
+  const lines = (rules.reminders ?? []).filter((reminder) => reminder.enabled).map((reminder) => `- ${reminder.text}`);
+  return lines.length ? `\n\nReminders from the person, to follow in all your work:\n${lines.join("\n")}\n` : "";
+}
+
 /** Aceita só o formato conhecido; o que vier a mais é descartado. */
 export function parseBotRules(value: unknown): BotRules {
   const rules = emptyBotRules();
@@ -123,15 +164,30 @@ export function parseBotRules(value: unknown): BotRules {
     for (const item of raw.custom) {
       if (!item || typeof item !== "object" || rules.custom.length >= MAX_CUSTOM_RULES) continue;
       const entry = item as Record<string, unknown>;
-      const id = typeof entry.id === "string" && /^[\w-]{1,64}$/.test(entry.id) ? entry.id : null;
-      const title = typeof entry.title === "string" ? entry.title.trim().slice(0, 120) : "";
+      const id = typeof entry.id === "string" && ITEM_ID.test(entry.id) ? entry.id : null;
+      const title = typeof entry.title === "string" ? entry.title.trim().slice(0, MAX_RULE_TITLE) : "";
       if (!id || !title || rules.custom.some((rule) => rule.id === id)) continue;
+      const read = entry.when === undefined ? null : readRuleWhen(entry.when);
+      if (read && "problem" in read) continue;
+      const effect = entry.effect === "warn" ? "warn" as const : undefined;
       rules.custom.push({
         id, title, enabled: entry.enabled === true,
         words: cleanWords(entry.words) ?? [],
-        message: cleanMessage(entry.message) ?? `Regra do OminiBot "${title}": ação bloqueada. Avise o usuário.`,
+        message: cleanMessage(entry.message) ?? defaultRuleMessage(title, effect),
+        ...(read ? { when: read.when } : {}), ...(effect ? { effect } : {}), ...requestOf(entry.request),
       });
     }
+  }
+  if (Array.isArray((raw as { reminders?: unknown }).reminders)) {
+    const reminders: BotReminder[] = [];
+    for (const item of (raw as { reminders: unknown[] }).reminders) {
+      if (!item || typeof item !== "object" || reminders.length >= MAX_REMINDERS) continue;
+      const entry = item as Record<string, unknown>;
+      const text = reminderLine(entry.text).slice(0, MAX_REMINDER);
+      if (typeof entry.id !== "string" || !ITEM_ID.test(entry.id) || !text || reminders.some((reminder) => reminder.id === entry.id)) continue;
+      reminders.push({ id: entry.id, text, enabled: entry.enabled === true, ...requestOf(entry.request) });
+    }
+    if (reminders.length) rules.reminders = reminders;
   }
   return rules;
 }
@@ -154,6 +210,8 @@ export interface RuleCheckContext {
   /** Lê um arquivo citado num comando (o SQL de um -i); null quando não dá. */
   readFile?: (path: string) => string | null;
   cwd?: string;
+  /** Roda uma expressão regular com tempo limitado (server/rule-pattern.ts). */
+  matchPattern?: PatternMatcher;
 }
 
 function normalize(text: string): string {
@@ -230,8 +288,55 @@ function toolText(tool: string, input: Record<string, unknown>): { command: stri
   return { command: null, path: null };
 }
 
+const str = (value: unknown): string | null => typeof value === "string" ? value : null;
+
+/** O arquivo depois das trocas, ou null quando ele não pode ser lido ou o trecho não está nele. */
+function afterEdits(file: string | null, edits: ReadonlyArray<Record<string, unknown>>): string | null {
+  let text = file === null ? null : file.replaceAll("\r\n", "\n");
+  for (const edit of edits) {
+    const from = str(edit.old_string)?.replaceAll("\r\n", "\n") ?? null, to = str(edit.new_string)?.replaceAll("\r\n", "\n") ?? null;
+    if (from === null || to === null) return null;
+    if (from === "") { text = to; continue; }
+    const at = text?.indexOf(from) ?? -1;
+    if (text === null || at === -1) return null;
+    text = edit.replace_all === true ? text.split(from).join(to) : text.slice(0, at) + to + text.slice(at + from.length);
+  }
+  return text;
+}
+
+function actionOf(tool: string, input: Record<string, unknown>, context: RuleCheckContext): RuleAction {
+  const { command, path } = toolText(tool, input);
+  const none = () => null;
+  if (path === null) return { command, path, content: null, result: none };
+  if (tool === "Write") { const content = str(input.content); return { command, path, content, result: () => content }; }
+  if (tool === "NotebookEdit") return { command, path, content: str(input.new_source), result: none };
+  const edits = tool === "MultiEdit" && Array.isArray(input.edits)
+    ? input.edits.filter((edit): edit is Record<string, unknown> => Boolean(edit) && typeof edit === "object") : [input];
+  const added = edits.map((edit) => str(edit.new_string)).filter((text) => text !== null);
+  const where = isAbsolutePath(path) || !context.cwd ? path : joinPath(context.cwd, path);
+  return { command, path, content: added.length ? added.join("\n") : null, result: () => afterEdits(context.readFile?.(where) ?? null, edits) };
+}
+
+export interface RuleVerdict {
+  /** O motivo para barrar, ou null. */
+  block: string | null;
+  /** O que avisar ao bot sem barrar. */
+  warnings: string[];
+}
+
 /** O motivo para barrar a ação, ou null quando nenhuma regra ligada a proíbe. */
 export function checkBotRules(rules: BotRules, tool: string, input: Record<string, unknown>, context: RuleCheckContext = {}): string | null {
+  return judgeAction(rules, tool, input, context).block;
+}
+
+/** O que as regras ligadas dizem desta ação. É a função que o hook usa e que prova os exemplos antes de instalar. */
+export function judgeAction(rules: BotRules, tool: string, input: Record<string, unknown>, context: RuleCheckContext = {}): RuleVerdict {
+  const warnings: string[] = [];
+  const block = blockReason(rules, tool, input, context, warnings);
+  return { block, warnings: block === null ? warnings : [] };
+}
+
+function blockReason(rules: BotRules, tool: string, input: Record<string, unknown>, context: RuleCheckContext, warnings: string[]): string | null {
   if (!anyRuleEnabled(rules)) return null;
   const { command, path } = toolText(tool, input);
   if (command === null && path === null) return null;
@@ -244,8 +349,36 @@ export function checkBotRules(rules: BotRules, tool: string, input: Record<strin
     if (preset.id === "git-arquivos-proibidos") { if (command !== null && checkGitFiles(command, rule.words)) return rule.message; continue; }
     if (command !== null && rule.words.some((word) => mentions(command, word))) return rule.message;
   }
+  const action = actionOf(tool, input, context);
   for (const rule of rules.custom) {
-    if (rule.enabled && rule.words.some((word) => mentions(text, word))) return rule.message;
+    if (!rule.enabled) continue;
+    if (!(rule.when ? ruleCatches(rule.when, action, context.matchPattern) : rule.words.some((word) => mentions(text, word)))) continue;
+    if (rule.effect !== "warn") return rule.message;
+    warnings.push(rule.message);
   }
   return null;
+}
+
+// ---------------------------------------------------------------- prova com exemplos
+
+export interface RuleExample { command?: string; file?: string; content?: string }
+
+function tryExample(rule: CustomRule, example: RuleExample, context: RuleCheckContext): boolean | null {
+  const on = rule.when?.on;
+  const shown = on === "command" ? example.command : on === "content" ? example.content : example.file;
+  if (!shown?.trim() || (on !== "command" && !example.file?.trim())) return null;
+  const [tool, input] = on === "command"
+    ? ["Bash", { command: shown }] as const
+    : ["Write", { file_path: example.file, content: example.content ?? "" }] as const;
+  const verdict = judgeAction({ ...emptyBotRules(), custom: [{ ...rule, enabled: true }] }, tool, input, context);
+  return verdict.block === rule.message || verdict.warnings.includes(rule.message);
+}
+
+/** Roda a regra nos dois exemplos que vieram com ela. null quando ela pega o primeiro e deixa passar o segundo. */
+export function proveRule(rule: CustomRule, caught: RuleExample, allowed: RuleExample, context: RuleCheckContext = {}): string | null {
+  const needs = rule.when?.on === "command" ? "command" : rule.when?.on === "content" ? "file and content" : "file";
+  const first = tryExample(rule, caught, context), second = tryExample(rule, allowed, context);
+  if (first === null || second === null) return `both examples need ${needs}`;
+  if (!first) return "the caught example was not caught by the rule";
+  return second ? "the allowed example was caught by the rule" : null;
 }

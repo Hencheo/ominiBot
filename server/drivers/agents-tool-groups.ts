@@ -34,6 +34,7 @@ export const CORE_TOOLS: ReadonlySet<string> = new Set([
   "extract", "what_changed", "message_person", "report_bug", "retry_thread", "session_search", "trigger_info", "trigger", "delete_trigger",
   "wait_until", "list_waits", "cancel_wait", "check_back", "board_add", "board_list", "board_update", "propose_profile", "propose_model", "propose_team_memory", "skills_list",
   "skill_manage", "run_workflow", "workflow_edit", "mcp_server", "app_settings", "list_unread_notifications", "mark_notifications_read",
+  "install_rules",
 ]);
 
 /** The agents tools the groups in `off` leave out. */

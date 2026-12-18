@@ -25,6 +25,8 @@ import { VisibilitySection } from "./bot-settings/VisibilitySection";
 import { t } from "@/lib/i18n";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { BotPanel } from "./bot-panel/PanelShell";
+import { RulesPage } from "./bot-panel/RulesPage";
+import { TeachRulesPage } from "./bot-panel/TeachRulesPage";
 import { LibraryTab } from "./bot-panel/LibraryTab";
 import { BOT_PANEL_ID, sidePanelCls, useSidePanelLeave } from "./bot-panel/side-panel";
 import { HistoryRollbackDialog, useBotHistory, useBotOverview } from "./bot-settings/useBotOverview";
@@ -58,6 +60,7 @@ export function BotSettingsDialog({ bot, overlay = false }: {
   const ownerOrAdmin = useOwnerOrAdmin();
   const teamName = useTeamName();
   const sections = BOT_SECTIONS
+    .filter((entry) => entry.id !== "teach-rules" || bot.chiefOfStaff === true)
     .filter((entry) => entry.id !== "slack" || slackUrl !== null)
     .filter((entry) => entry.id !== "visibility" || (!window.omini && ownerOrAdmin === true && !teamName));
   // Connected apps load only once the person searches; their names find the Access section.
@@ -132,6 +135,10 @@ export function BotSettingsDialog({ bot, overlay = false }: {
         return <SoulSection bot={bot} patch={derived.patch} />;
       case "slack":
         return slackUrl ? <SlackSection managementUrl={slackUrl} /> : null;
+      case "teach-rules":
+        return <TeachRulesPage bot={bot} />;
+      case "rules":
+        return <div className="flex flex-col gap-4"><RulesPage bot={bot} /></div>;
       case "skills":
         return <SkillsSection bot={bot} />;
       case "memory":

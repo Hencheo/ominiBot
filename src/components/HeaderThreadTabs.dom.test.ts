@@ -46,6 +46,19 @@ describe("thread tab strip", () => {
     expect(document.querySelector("[data-thread-tabs]")).toBeNull();
   });
 
+  it("marks the tab that waits or has news, and says why on hover", () => {
+    render(kiwi([task("main", "Sales", 3), task("ask", "Invoice", 2, { activity: "waiting-on-you" }), task("wait", "Trip", 1, { waitingForTeammates: true }), task("new", "Notes", 0, { unread: true })], "main"));
+    const markOf = (title: string) => tab(title).querySelector("[data-tab-mark]")?.getAttribute("data-tab-mark") ?? null;
+    expect(["Sales", "Invoice", "Trip", "Notes"].map(markOf)).toEqual([null, "you", "teammate", "unread"]);
+    expect(tab("Sales").title).toBe("Sales");
+    expect(tab("Trip").title).toBe("Trip · Waiting on teammate");
+  });
+
+  it("marks More threads when a thread inside it has news", () => {
+    render(kiwi([task("main", "Main", 99), ...Array.from({ length: MOST_TABS + 1 }, (_, i) => task(`t${i}`, `Thread ${i}`, 50 - i, i === MOST_TABS ? { unread: true } : {}))], "main"));
+    expect(document.querySelector("[data-thread-tabs-more] > button [data-tab-mark]")?.getAttribute("data-tab-mark")).toBe("unread");
+  });
+
   it("shows for a bot with one thread while threads show as tabs: one tab with no close, and the + for a new one", () => {
     render(kiwi([task("main", "Only", 1)], "main"));
     expect(document.querySelector("[data-thread-tabs]")).not.toBeNull();

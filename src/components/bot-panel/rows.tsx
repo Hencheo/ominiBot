@@ -58,6 +58,28 @@ export function Card({ label, action, anchor, children }: { label?: ReactNode; a
   );
 }
 
+/** A card that follows the mode it is in: Advanced settings keep the title and its help inside the card, as Permissions
+ * does; the Simple panel labels its cards from outside. Rows line up with the title in both. */
+export function Block({ title, hint, help, anchor, children }: { title?: ReactNode; hint?: ReactNode; help?: ReactNode; anchor?: string; children: ReactNode }) {
+  const advanced = useAdvancedMode();
+  const tip = help && <span className="-me-1 flex shrink-0">{help}</span>;
+  if (!advanced) return <Card label={title} action={tip} anchor={anchor}>{hint && <NoteRow>{hint}</NoteRow>}{children}</Card>;
+  return (
+    <section data-panel-card={anchor} className="rounded-xl bg-card p-4">
+      {title && (
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="text-[15px] font-medium text-ink">{title}</div>
+            {hint && <div className="mt-0.5 text-[13px] leading-normal text-ink-secondary">{hint}</div>}
+          </div>
+          {tip}
+        </div>
+      )}
+      <div className={cn("-mx-3.5 -mb-[11px] divide-y divide-ink/[0.05]", !title && "-mt-[11px]")}>{children}</div>
+    </section>
+  );
+}
+
 export function RowText({ title, hint }: { title: ReactNode; hint?: ReactNode }) {
   return (
     <div className="min-w-0 flex-1">
