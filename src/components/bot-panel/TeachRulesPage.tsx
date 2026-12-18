@@ -6,12 +6,13 @@ import { FileText, Lock, MessageSquareText, Paperclip, Undo2, X } from "lucide-r
 import { fileAttachmentFromFile, imageAttachmentFromFile, isImageFile, type FileAttachment, type ImageAttachment } from "@/lib/composer-attachments";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { useAdvancedMode } from "@/lib/interface-mode";
 import { openThread, useStore, type Bot } from "@/state/store";
 import { MAX_RULE_REQUEST_FILES, MAX_RULE_REQUEST_TEXT, type IgnoredPart, type RuleRequestWire } from "../../../shared/rule-requests";
 import { BotAvatar } from "../Avatar";
 import { useBotEditor } from "../bot-settings/BotEditorContext";
 import { HelpTip } from "../HelpTip";
-import { Card, ColRow, NoteRow } from "./rows";
+import { Block, ColRow, NoteRow } from "./rows";
 
 type Targets = "ask" | "all" | string[];
 type Attached = FileAttachment | ImageAttachment;
@@ -106,10 +107,10 @@ function RequestRow({ request, bots, busy, onTargets, onUndo, onOpen }: {
   const waiting = state === "reading" || state === "stopped";
   return (
     <ColRow data-panel-row={`rule-request:${state}`}>
-      <p className="line-clamp-2 text-[13px] text-ink-secondary" title={name}>{name}</p>
       <p role="status" className={cn("text-[14px] font-medium", state === "stopped" ? "text-warning" : "text-ink")}>
         {t(state === "done" && !installed ? "teachRules.state.nothing" : `teachRules.state.${state}`)}
       </p>
+      <p className="-mt-1.5 line-clamp-2 text-[13px] leading-[18px] text-ink-secondary" title={name}>{name}</p>
       {installed && <p className="text-[13px] text-ink-secondary">{t("teachRules.result.bots", { bots: request.bots.map((bot) => bot.name).join(", ") })}</p>}
       {(state === "done" || state === "choose") && <ResultList request={request} />}
       {installed && locks.length > 0 && loose.length > 0 && (
@@ -121,7 +122,7 @@ function RequestRow({ request, bots, busy, onTargets, onUndo, onOpen }: {
           <BotTargets bots={bots} value={targets} onChange={setTargets} disabled={busy} />
         </>
       )}
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      {(waiting || installed || state === "choose") && <div className="flex flex-wrap items-center justify-end gap-2">
         {waiting && <button type="button" onClick={onOpen} className="ui-button ui-button-md">{t("teachRules.openChat")}</button>}
         {(waiting || state === "choose") && <button type="button" data-panel-action="rule-drop" disabled={busy} onClick={onUndo} className="ui-button ui-button-md">{t("teachRules.drop")}</button>}
         {state === "choose" && (
@@ -130,10 +131,10 @@ function RequestRow({ request, bots, busy, onTargets, onUndo, onOpen }: {
         {installed && (
           <>
             <button type="button" data-panel-action="rule-undo" disabled={busy} onClick={onUndo} className="ui-button ui-button-md"><Undo2 size={14} aria-hidden="true" />{t("teachRules.undo")}</button>
-            <HelpTip label={t("teachRules.undo.helpLabel")}>{helpParagraphs(t("teachRules.undo.help"))}</HelpTip>
+            <span className="-me-1 flex"><HelpTip label={t("teachRules.undo.helpLabel")}>{helpParagraphs(t("teachRules.undo.help"))}</HelpTip></span>
           </>
         )}
-      </div>
+      </div>}
     </ColRow>
   );
 }
@@ -141,6 +142,7 @@ function RequestRow({ request, bots, busy, onTargets, onUndo, onOpen }: {
 export function TeachRulesPage({ bot }: { bot: Bot }) {
   const { request: api } = useBotEditor();
   const { state, dispatch } = useStore();
+  const advanced = useAdvancedMode();
   const bots = state.bots.filter((one) => !one.hidden);
   const [requests, setRequests] = useState<RuleRequestWire[] | null>(null);
   const [text, setText] = useState("");
@@ -225,12 +227,9 @@ export function TeachRulesPage({ bot }: { bot: Bot }) {
   const empty = !text.trim() && files.length === 0;
 
   return (
-    <div data-own-file-drop="" onDragEnter={drag(true)} onDragOver={drag(true)} onDragLeave={drag(false)} onDrop={(event) => { drag(false)(event); void add([...event.dataTransfer.files]); }}>
-      <div className="mx-1 mt-1.5 flex items-start gap-1">
-        <p className="min-w-0 flex-1 text-[13px] leading-normal text-ink">{t("teachRules.intro")}</p>
-        <HelpTip label={t("teachRules.helpLabel")}>{helpParagraphs(t("teachRules.help.1"), t("teachRules.help.2"), t("teachRules.help.3"))}</HelpTip>
-      </div>
-      <Card anchor="teach-rule">
+    <div data-own-file-drop="" className={advanced ? "flex flex-col gap-4" : undefined} onDragEnter={drag(true)} onDragOver={drag(true)} onDragLeave={drag(false)} onDrop={(event) => { drag(false)(event); void add([...event.dataTransfer.files]); }}>
+      <Block anchor="teach-rule" title={t("teachRules.write")} hint={t("teachRules.intro")}
+        help={<HelpTip label={t("teachRules.helpLabel")}>{helpParagraphs(t("teachRules.help.1"), t("teachRules.help.2"), t("teachRules.help.3"))}</HelpTip>}>
         <ColRow>
           <textarea
             value={text}
@@ -239,13 +238,13 @@ export function TeachRulesPage({ bot }: { bot: Bot }) {
             aria-label={t("teachRules.write")}
             placeholder={t("teachRules.placeholder")}
             onChange={(event) => setText(event.target.value)}
-            className="w-full resize-y rounded-lg border border-hairline bg-inset px-2.5 py-2 text-[13px] leading-5 text-ink outline-none placeholder:text-ink-tertiary focus:border-accent-border"
+            className="w-full resize-none rounded-lg border border-hairline/40 bg-inset px-3 py-2.5 text-[14px] leading-5 text-ink outline-none placeholder:text-ink-secondary focus:border-accent-border"
           />
           <button
             type="button"
             data-panel-action="rule-file"
             onClick={() => input.current?.click()}
-            className={cn("flex min-h-16 w-full items-center justify-center gap-2 rounded-lg border border-dashed px-3 text-[13px]", dragging ? "border-accent-border bg-ink/[0.06] text-ink" : "border-hairline text-ink-secondary hover:bg-ink/[0.03] hover:text-ink")}
+            className={cn("flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed px-3 text-[13px]", dragging ? "border-accent-border bg-ink/[0.06] text-ink" : "border-hairline text-ink-secondary hover:bg-ink/[0.03] hover:text-ink")}
           >
             <Paperclip size={14} aria-hidden="true" className="shrink-0" />
             {t(adding > 0 ? "teachRules.adding" : dragging ? "teachRules.dropNow" : "teachRules.dropHint")}
@@ -260,27 +259,27 @@ export function TeachRulesPage({ bot }: { bot: Bot }) {
           ))}
         </ColRow>
         <ColRow>
-          <div className="flex items-center gap-1">
-            <span className="text-[14px] font-medium text-ink">{t("teachRules.who")}</span>
-            <HelpTip label={t("teachRules.who.helpLabel")}>{helpParagraphs(t("teachRules.who.help.1"), t("teachRules.who.help.2"))}</HelpTip>
+          <div className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 text-[14px] font-medium text-ink">{t("teachRules.who")}</span>
+            <span className="-me-1 flex"><HelpTip label={t("teachRules.who.helpLabel")}>{helpParagraphs(t("teachRules.who.help.1"), t("teachRules.who.help.2"))}</HelpTip></span>
           </div>
           <BotTargets ask bots={bots} value={targets} onChange={setTargets} disabled={busy} />
           <button type="button" data-panel-action="teach-rule" disabled={busy || adding > 0 || empty} onClick={() => void send()} className="ui-button ui-button-lg ui-button-primary">{t(busy ? "teachRules.sending" : "teachRules.send")}</button>
         </ColRow>
-      </Card>
-      {error && <Card><div role="alert"><NoteRow tone="warn">{error}</NoteRow></div></Card>}
-      <Card anchor="rule-kinds">
+      </Block>
+      {error && <Block><div role="alert"><NoteRow tone="warn">{error}</NoteRow></div></Block>}
+      <Block anchor="rule-kinds" title={t("teachRules.kinds")}>
         <ColRow>
           {([["lock", Lock], ["reminder", MessageSquareText]] as const).map(([kind, Icon]) => (
             <div key={kind} className="flex items-center gap-2 text-[13px] leading-[18px] text-ink">
               <Icon size={14} aria-hidden="true" className="shrink-0 text-ink-secondary" />
               <span className="min-w-0 flex-1">{t(`teachRules.${kind}`)}</span>
-              <HelpTip label={t(`teachRules.${kind}.helpLabel`)}>{helpParagraphs(t(`teachRules.${kind}.help.1`), t(`teachRules.${kind}.help.2`))}</HelpTip>
+              <span className="-me-1 flex"><HelpTip label={t(`teachRules.${kind}.helpLabel`)}>{helpParagraphs(t(`teachRules.${kind}.help.1`), t(`teachRules.${kind}.help.2`))}</HelpTip></span>
             </div>
           ))}
         </ColRow>
-      </Card>
-      <Card label={t("teachRules.sent")} anchor="rule-requests">
+      </Block>
+      <Block title={t("teachRules.sent")} anchor="rule-requests">
         {requests === null && <NoteRow>{t("teachRules.loading")}</NoteRow>}
         {requests?.length === 0 && <NoteRow>{t("teachRules.empty")}</NoteRow>}
         {shown.map((request) => (
@@ -294,7 +293,7 @@ export function TeachRulesPage({ bot }: { bot: Bot }) {
             onOpen={() => openThread(dispatch, { botId: bot.id, threadId: request.threadId }, state, false)}
           />
         ))}
-      </Card>
+      </Block>
       {!all && (requests?.length ?? 0) > SHOWN_REQUESTS && <button type="button" onClick={() => setAll(true)} className="ui-button mt-2">{t("teachRules.more")}</button>}
     </div>
   );
